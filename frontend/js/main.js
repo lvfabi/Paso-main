@@ -1,51 +1,65 @@
 (() => {
   const root = document.getElementById("contenido");
-  Paso.access.connect();
-  const homeControl = document.getElementById("portal-home");
-  document.getElementById("portal-catalog").addEventListener("click", () => goHome(true));
-  homeControl.addEventListener("click", () => goHome());
+  const catalogControl = document.getElementById("portal-catalog");
+  const folderControl = document.getElementById("portal-folder");
   let normal = Paso.state.create();
   let session = normal;
+  const screens = { home: Paso.home, mission: Paso.practice, file: Paso.office.file,
+    folder: Paso.office.folder, end: Paso.results, team: Paso.team, summary: Paso.showSummary };
 
   function render(focus = true) {
+    const screen = session.portalView ?? session.screen;
     root.replaceChildren();
-    root.className = "stack screen-" + session.screen;
-    if (session.screen === "home") homeControl.setAttribute("aria-current", "page");
-    else homeControl.removeAttribute("aria-current");
+    root.className = "stack screen-" + screen;
+    catalogControl.removeAttribute("aria-current");
+    folderControl.removeAttribute("aria-current");
+    if (screen === "home") catalogControl.setAttribute("aria-current", "page");
+    if (screen === "folder") folderControl.setAttribute("aria-current", "page");
     if (session.demo) root.append(Paso.ui.el("p", "Solo demostración · Datos de demostración", "kicker"));
-    const screens = { home: Paso.home, mission: Paso.practice, end: Paso.results,
-      team: Paso.team, summary: Paso.showSummary };
-    screens[session.screen](root, context());
+    screens[screen](root, context());
+    document.title = root.querySelector("h1").textContent + " · Paso";
     if (focus) Paso.access.focusTitle(root);
   }
 
-  function goHome(catalog = false) {
-    if (session.screen !== "home") {
-      session.pausedScreen = session.screen;
-      const form = root.querySelector(".task-form");
-      session.pausedFields = form ? new FormData(form) : null;
-    }
-    session.screen = "home";
-    render(!catalog);
-    if (catalog) document.getElementById("catalogo").focus();
+  function saveDraft() {
+    const form = root.querySelector(".task-form");
+    if (form) session.draft = Object.fromEntries(new FormData(form));
+  }
+
+  function view(screen) {
+    saveDraft();
+    session.portalView = screen;
+    render();
   }
 
   function resume() {
-    session.screen = session.pausedScreen;
-    session.pausedScreen = null;
+    session.portalView = null;
     render();
-    if (session.pausedFields) {
-      for (const [name, value] of session.pausedFields) {
-        root.querySelector(".task-form").elements.namedItem(name).value = value;
-      }
-      session.pausedFields = null;
-    }
   }
 
   function start(level, exercise) {
-    session.pausedScreen = null;
     Paso.state.start(session, level, Paso.mission.setup(level, exercise));
     render();
+  }
+
+  function openFile() {
+    session.screen = "file";
+    render();
+  }
+
+  function firstServiceAttempt() {
+    if (!session.scenario) {
+      Paso.state.start(session, 1, Paso.mission.setup(1));
+      session.screen = "home";
+    }
+  }
+
+  function openFromCatalog(id) {
+    firstServiceAttempt();
+    session.portalView = null;
+    const errors = Paso.state.submit(session, id);
+    if (errors.choice) render();
+    else openFile();
   }
 
   function advance() {
@@ -54,15 +68,14 @@
       session.reviewing = false;
       Paso.state.enter(session, session.index + 1);
     } else if (session.returnTo !== null) {
-      const screen = session.returnTo;
+      session.screen = session.returnTo;
       session.returnTo = null;
-      session.screen = screen;
       session.recommendation = Paso.adaptation.recommend(session.attempts);
     } else if (session.index + 1 < session.scenario.steps.length) {
       Paso.state.enter(session, session.index + 1);
     } else {
       if (session.level === 3) session.level3 = "Completado";
-      if (session.level === 2 && step.id !== "refuerzo") session.recommendation = Paso.adaptation?.recommend(session.attempts);
+      if (session.level === 2 && step.id !== "refuerzo") session.recommendation = Paso.adaptation.recommend(session.attempts);
       session.screen = "end";
     }
     render();
@@ -71,13 +84,18 @@
   function reset() {
     if (!window.confirm("¿Quiere empezar de nuevo? Se borrará el progreso de esta práctica.")) return;
     session = Paso.state.create(session.demo);
-    if (!session.demo) normal = session;
-    else session.screen = "team";
+    if (session.demo) session.screen = "team";
+    else normal = session;
     render();
   }
 
   function context() {
-    return { session, start, advance, reset, resume, repeat: () => { Paso.state.repeat(session); render(); },
+    return { session, start, advance, reset, resume, openFile, openFromCatalog,
+      recordIntroExample: () => {
+        firstServiceAttempt();
+        session.active.aids.push("ejemplo");
+      },
+      catalog: () => view("home"), repeat: () => { Paso.state.repeat(session); render(); },
       correct: () => {
         const index = session.scenario.steps.findIndex(step => step.id === "formulario");
         if (index >= 0) {
@@ -108,6 +126,7 @@
 
   function route() {
     if (location.hash === "#equipo") {
+      saveDraft();
       session = Paso.state.create(true);
       session.screen = "team";
       render();
@@ -117,10 +136,13 @@
     }
   }
 
+  catalogControl.onclick = () => view("home");
+  folderControl.onclick = () => view("folder");
   document.querySelector('footer a[href="#equipo"]').addEventListener("click", event => {
     if (location.hash === "#equipo") { event.preventDefault(); route(); }
   });
   window.addEventListener("hashchange", route);
+  Paso.access.connect();
   render(false);
   if (location.hash === "#equipo") route();
 })();

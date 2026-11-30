@@ -13,15 +13,15 @@
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
 <header class="header"><div class="header-inner">
-<div class="brand"><span class="mark" aria-hidden="true">↗</span><div>Paso <span class="brand-caption">Portal Ciudadano de Práctica</span></div></div>
+<div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><div>Paso<span class="brand-caption">Portal Ciudadano de Práctica</span></div></div>
 <div class="settings" role="group" aria-label="Ajustes de accesibilidad">
 <button id="smaller" aria-label="Reducir tamaño del texto">A−</button>
 <button id="larger" aria-label="Aumentar tamaño del texto">A+</button>
 <button id="contrast" aria-pressed="false">Contraste</button>
 </div></div>
 <nav class="portal-nav" aria-label="Navegación del portal"><div class="portal-nav-inner">
-<button id="portal-home" type="button" aria-current="page">Inicio</button>
-<button id="portal-catalog" type="button">Catálogo de trámites</button>
+<button id="portal-catalog" type="button" aria-current="page">Trámites y servicios</button>
+<button id="portal-folder" type="button">Mis solicitudes</button>
 </div></nav></header>
 <div class="notice">SIMULACIÓN · Datos ficticios · No se realiza ningún trámite real</div>
 <main id="contenido" tabindex="-1"></main>
@@ -29,14 +29,18 @@
 <noscript>Active JavaScript en su navegador para iniciar la práctica.</noscript>
 <script src="js/config.js"></script>
 <script src="js/data/mission.js"></script>
+<script src="js/data/guidance.js"></script>
 <script src="js/core/metrics.js"></script>
 <script src="js/core/state.js"></script>
 <script src="js/core/adaptation.js"></script>
 <script src="js/services/scenario-provider.js"></script>
 <script src="js/services/summary.js"></script>
+<script src="js/services/receipts.js"></script>
 <script src="js/ui/components.js"></script>
+<script src="js/ui/guide.js"></script>
 <script src="js/ui/accessibility.js"></script>
 <script src="js/screens/home.js"></script>
+<script src="js/screens/office.js"></script>
 <script src="js/screens/mission.js"></script>
 <script src="js/screens/results.js"></script>
 <script src="js/screens/team.js"></script>

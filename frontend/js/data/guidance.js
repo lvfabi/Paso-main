@@ -1,0 +1,61 @@
+// Las muestras enseñan el gesto con datos distintos de los que evalúa el escenario.
+(() => {
+  const service = {
+    direction: "Para conseguir el comprobante de un taller, busque la sección de certificados.",
+    explanation: "El directorio agrupa los servicios por lo que puede hacer en cada uno. Lea la descripción antes de elegir.",
+    example: [["Si necesita", "Saber a qué hora abre una oficina"], ["Busque en el directorio", "Horarios de atención"]],
+    hints: ["Lea los nombres de los servicios.", "Busque la sección que entrega documentos.", "El control marcado abre Certificados."]
+  };
+  const form = {
+    direction: "Lea un dato de la ficha y escríbalo en el campo que tiene el mismo nombre.",
+    explanation: "Puede comparar una línea a la vez. Al comprobar el formulario, verá qué campo necesita atención.",
+    example: [["La ficha de ejemplo dice", "taller@example.com"], ["En el campo Correo se escribe", "taller@example.com"]],
+    hints: ["Revise un campo a la vez.", "Compare el dato del campo con el que aparece en la ficha.", "Revise el campo marcado y copie el dato de su ficha."]
+  };
+  const point = {
+    ...form,
+    direction: "Compare el final del correo con el de la ficha antes de continuar.",
+    example: [["Correo con un punto ausente", "taller@examplecom"], ["Correo corregido con el punto", "taller@example.com", "."]],
+    explanation: "Un punto también forma parte del correo. Busque dónde aparece en la ficha y escríbalo en el mismo lugar."
+  };
+  const digit = {
+    ...form,
+    direction: "Compare los números del correo con los de la ficha.",
+    example: [["Correo con el número cambiado", "taller9@example.com", "9"], ["La ficha indica un 2. Así queda corregido", "taller2@example.com", "2"]],
+    explanation: "Los caracteres que están antes de la arroba también identifican el correo. Compare el número en ambos."
+  };
+  Paso.guidance = {
+    servicio: service,
+    ficha: {
+      direction: "Lea qué documento recibirá y qué datos usará. Cuando esté listo, inicie la solicitud.",
+      explanation: "La ficha explica para qué sirve este servicio. El botón Iniciar solicitud abre la verificación.",
+
+      hints: ["Busque qué recibirá al terminar.", "El botón para empezar está al final de la ficha.", "El botón marcado inicia la solicitud."]
+    },
+    verificacion: {
+      direction: "Copie los cuatro números del mensaje en el mismo orden.",
+      explanation: "El mensaje está dentro de Paso. Puede volver a mirarlo mientras escribe. Este código no caduca.",
+      example: [["Si el mensaje mostrara", "8153"], ["En el campo Código escribiría", "8153"]],
+      hints: ["Lea el mensaje de esta página.", "Compare el primer y el último número.", "Escriba el código del mensaje en el campo marcado."]
+    },
+    documento: {
+      direction: "Compare el nombre de su objetivo con el título de cada documento.",
+      explanation: "Participación, asistencia e inscripción describen cosas distintas. Lea qué acredita cada certificado.",
+      example: [["Si quisiera acreditar", "Que reservó un cupo"], ["Elegiría", "Certificado de inscripción"]],
+      hints: ["Revise el objetivo del taller.", "Busque la palabra del objetivo en los títulos.", "El documento marcado coincide con el objetivo."]
+    },
+    formulario: form, correo_punto: point, correo_digito: digit,
+    revision: {
+      direction: "Lea el documento elegido y los datos. Puede corregir la información antes de enviarla.",
+      explanation: "La solicitud todavía es un borrador. Si vuelve a corregir un dato, encontrará el formulario con lo que ya escribió.",
+      example: [["Si ve en el borrador", "Un correo distinto al de la ficha"], ["Antes de confirmar", "Elija Corregir información"]],
+      hints: ["Lea el resumen de la solicitud.", "Compruebe el nombre y el correo con la ficha.", "Cuando coincidan los datos, use el botón marcado para enviar."]
+    },
+    resultado: {
+      direction: "Lea el estado y busque el folio. Ese número identifica su solicitud.",
+      explanation: "Un folio es el número que permite reconocer un comprobante. En Mis solicitudes puede volver a encontrarlo durante esta sesión.",
+      example: [["Estado de ejemplo", "Emitido"], ["Folio de ejemplo", "EJ-028"]],
+      hints: ["Lea el estado del comprobante.", "Busque el número que empieza con PASO.", "La respuesta marcada reúne el estado y el número."]
+    }
+  };
+})();

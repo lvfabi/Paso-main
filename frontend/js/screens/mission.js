@@ -1,47 +1,50 @@
 (() => {
-  const { el, button, box, list } = Paso.ui;
+  const { el, button, list, pageHead, split } = Paso.ui;
 
-  function dataCard(session, fields) {
-    const data = Object.fromEntries(fields.map(key => [
-      Paso.mission.fields[key], session.scenario.profile[key]
-    ]));
-    return box(el("h2", "Use estos datos de práctica"), list(data));
-  }
-
-  function field(form, key, value) {
+  function field(form, key, session) {
     const wrapper = el("div", "", "field");
-    const input = el("input");
-    input.id = "campo-" + key;
-    input.name = key;
-    input.value = value ?? "";
-    input.autocomplete = "off";
-    input.spellcheck = false;
-    if (key === "codigo") input.inputMode = "numeric";
-    if (key === "correo") input.inputMode = "email";
+    const control = el("input");
+    control.id = "campo-" + key;
+    control.name = key;
+    control.value = session.draft?.[key] ?? session.values[key] ?? "";
+    control.autocomplete = "off";
+    control.spellcheck = false;
+    if (key === "codigo") control.inputMode = "numeric";
+    if (key === "correo") control.inputMode = "email";
     const label = el("label", Paso.mission.fields[key] ?? "Código de cuatro números");
-    label.htmlFor = input.id;
-    const message = el("p", "", "error");
-    message.id = input.id + "-error";
-    input.setAttribute("aria-describedby", message.id);
-    wrapper.append(label, input, message);
+    label.htmlFor = control.id;
+    wrapper.append(label);
+    const descriptions = key === "codigo" ? ["codigo-mensaje"] : [];
+    if (key !== "codigo") {
+      const reference = el("p", "Dato de la ficha · ", "field-reference");
+      reference.id = control.id + "-dato";
+      reference.append(el("strong", session.scenario.profile[key]));
+      wrapper.append(reference);
+      descriptions.push(reference.id);
+    }
+    const error = el("p", "", "error");
+    error.id = control.id + "-error";
+    descriptions.push(error.id);
+    control.setAttribute("aria-describedby", descriptions.join(" "));
+    wrapper.append(control, error);
     form.append(wrapper);
-    return input;
+    return control;
   }
 
-  function fields(root, session, step, finish, targets) {
+  function fields(panel, session, step, finish) {
+    const verify = step.id === "verificacion";
+    if (verify) {
+      const message = el("section", "", "sample-message");
+      message.append(el("h3", "Mensaje de verificación simulado"),
+        el("p", "Su código de ingreso"), el("strong", session.scenario.expected.codigo, "verification-code"));
+      message.querySelector(".verification-code").id = "codigo-mensaje";
+      panel.append(message);
+    }
     const form = el("form", "", "stack task-form");
     form.noValidate = true;
-    if (step.id === "verificacion") {
-      const message = box(el("h2", "Mensaje de práctica"),
-        el("p", "Su código de verificación es"),
-        el("p", session.scenario.expected.codigo, "verification-code"));
-      message.classList.add("verification-message");
-      root.append(message);
-    }
-    else root.append(dataCard(session, step.fields));
-    if (session.active.obstacle) form.append(el("p", "Revise el correo que aparece escrito y compárelo con la tarjeta.", "muted"));
-    for (const key of step.fields) targets.push(field(form, key, session.values[key]));
-    const submit = el("button", step.id === "verificacion" ? "Verificar código" : "Comprobar información", "primary");
+    form.append(el("h3", verify ? "Ingrese el código" : "Use estos datos de práctica"));
+    const controls = step.fields.map(key => field(form, key, session));
+    const submit = el("button", verify ? "Verificar código" : "Comprobar información", "primary");
     submit.type = "submit";
     form.append(submit);
     form.addEventListener("submit", event => {
@@ -50,125 +53,123 @@
       const errors = finish(values);
       if (!Object.keys(errors).length) return;
       let first;
-      for (const input of targets) {
-        const error = errors[input.name];
-        document.getElementById(input.id + "-error").textContent = error ?? "";
-        if (error) {
-          input.setAttribute("aria-invalid", "true");
-          first ??= input;
-        } else input.removeAttribute("aria-invalid");
+      for (const control of controls) {
+        const key = control.name;
+        const invalid = Boolean(errors[key]);
+        const message = document.getElementById(control.id + "-error");
+        let tip = Paso.mission.fieldMessages[key];
+        const obstacle = session.scenario.challenge;
+        if (invalid && session.active.obstacle && obstacle?.field === key &&
+            values[key].trim() === obstacle.corrupt(session.scenario.expected[key])) tip = obstacle.feedback;
+        message.textContent = invalid ? tip : "";
+        if (invalid) {
+          control.setAttribute("aria-invalid", "true");
+          first ??= control;
+        } else control.removeAttribute("aria-invalid");
       }
       first?.focus();
     });
-    root.append(form);
+    panel.append(form);
+    const focusKey = session.active.obstacle ? session.scenario.challenge?.field : step.fields[0];
+    return controls.filter(input => input.name === focusKey);
   }
 
-  function choices(root, session, step, finish, targets) {
-    const tiles = step.id === "servicio" || step.id === "documento";
-    const options = el("div", "", tiles ? "portal-options" : "stack compact");
-    const message = el("p", "", "error");
-    message.setAttribute("role", "status");
+  function choices(panel, session, step, finish) {
+    const options = el("div", "", "choice-list");
+    let lastFeedback;
     const expected = session.scenario.selections?.[step.id] ?? step.expected;
+    const targets = [];
     for (const [id, label] of step.options) {
-      const control = button(label, () => { message.textContent = finish(id).choice ?? ""; }, tiles ? "portal-option" : "");
-      if (tiles) {
-        const icon = el("span", "", "service-icon " + (id === "horarios" ? "calendar" : id === "consultas" ? "tracking" : "document"));
-        const arrow = el("span", "→", "option-arrow");
-        icon.setAttribute("aria-hidden", "true");
+      const row = el("div", "", "choice-container");
+      const feedback = el("p", "", "choice-feedback");
+      feedback.id = "mensaje-" + id;
+      feedback.setAttribute("role", "status");
+      const control = button(label, () => {
+        const errors = finish(id);
+        if (errors.choice) {
+          if (lastFeedback && lastFeedback !== feedback) lastFeedback.textContent = "";
+          lastFeedback = feedback;
+          feedback.textContent = step.id === "documento"
+            ? "Revise el tipo de certificado que figura en su objetivo y elija ese documento."
+            : step.id === "resultado"
+              ? "Mire el estado y el número que aparecen en el comprobante."
+              : "Ese servicio tiene otra función. Busque el que entrega documentos de talleres.";
+        }
+      }, "choice-row");
+      control.setAttribute("aria-describedby", feedback.id);
+      if (step.id !== "resultado") {
+        const copy = el("span", "", "choice-copy");
+        const description = el("span", Paso.mission.descriptions[id], "choice-description");
+        copy.append(el("strong", label), description);
+        const arrow = el("span", "→", "row-arrow");
         arrow.setAttribute("aria-hidden", "true");
-        control.replaceChildren(icon, el("span", label), arrow);
+        control.replaceChildren(copy, arrow);
         control.setAttribute("aria-label", label);
+        description.id = "desc-" + id;
+        control.setAttribute("aria-describedby", description.id + " " + feedback.id);
       }
       if (id === expected) targets.push(control);
-      options.append(control);
+      row.append(control, feedback);
+      options.append(row);
     }
-    root.append(options, message);
+    panel.append(options);
+    return targets;
   }
 
-  function review(root, session, context, finish, targets) {
-    const confirm = button("Confirmar información", () => finish("confirmar"), "primary");
-    targets.push(confirm);
-    root.append(dataCard(session, Object.keys(Paso.mission.fields)), box(
-      el("h2", "Información ingresada"),
-      list(Object.fromEntries(Object.entries(Paso.mission.fields).map(([key, label]) => [label, session.values[key] ?? "Sin completar"])))
-    ), confirm, button("Corregir información", context.correct));
+  function review(panel, session, context, finish) {
+    const entries = Object.entries(Paso.mission.fields);
+    panel.append(list({ "Documento solicitado": session.scenario.target,
+      ...Object.fromEntries(entries.map(([key, label]) => [label, session.values[key]])) }));
+    const reference = el("details", "", "reference-details");
+    reference.append(el("summary", "Consultar la ficha de práctica"),
+      list(Object.fromEntries(entries.map(([key, label]) => [label, session.scenario.profile[key]]))));
+    const confirm = button("Confirmar y enviar solicitud", () => finish("confirmar"), "primary");
+    panel.append(reference, button("Corregir información", context.correct), confirm);
+    return [confirm];
   }
 
-  function download() {
-    const url = URL.createObjectURL(new Blob(["DOCUMENTO DE PRÁCTICA · SIN VALIDEZ\nPortal Ciudadano de Práctica\nSolicitud de práctica PASO-006\n"], { type: "text/plain;charset=utf-8" }));
-    const link = el("a");
-    link.href = url;
-    link.download = "documento-de-practica.txt";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  function itinerary(session) {
-    const rail = el("aside", "", "card stack itinerary");
-    rail.append(el("h2", "Etapas de la solicitud"));
-    const steps = el("ol");
-    const names = ["Servicio", "Verificación", "Documento", "Información", "Revisión", "Resultado"];
-    names.forEach((name, index) => {
-      const item = el("li");
-      if (index === session.index) item.setAttribute("aria-current", "step");
-      item.append(el("span", String(index + 1), "stage-number"), el("span", name));
-      item.firstElementChild.setAttribute("aria-hidden", "true");
-      steps.append(item);
-    });
-    rail.append(steps);
-    return rail;
-  }
-
-  function confirmation() {
-    const panel = box(el("h2", "Solicitud de práctica completada"),
-      el("p", "Número de práctica PASO-006"),
-      button("Descargar documento de práctica", download, "primary"));
-    panel.classList.add("confirmation");
-    return panel;
-  }
+  const panelTitles = {
+    servicio: "Directorio de servicios", verificacion: "Ingreso al servicio",
+    documento: "Documentos disponibles", formulario: "Ficha del solicitante", refuerzo: "Revisión del correo",
+    revision: "Borrador de la solicitud"
+  };
 
   function mission(root, context) {
     const session = context.session;
     const step = Paso.state.current(session);
-    const count = session.scenario.steps.length;
-    const layout = el("div", "", "application-layout");
-    const task = el("section", "", "card stack task-panel");
-    task.setAttribute("aria-labelledby", "task-title");
-    const title = el("h1", step.title);
-    title.id = "task-title";
-    task.append(el("p", count === 1 ? "Refuerzo de formulario" : `Paso ${session.index + 1} de 6 · Nivel ${session.level}`, "kicker"),
-      title);
-    if (step.id === "resultado") task.append(confirmation());
-    task.append(el("p", step.prompt, "muted"));
-
+    const panel = el("section", "", "work-panel stack");
+    if (step.id === "resultado") {
+      panel.append(Paso.office.receiptCard(session.receipt), el("h3", "Para terminar la práctica"));
+    } else {
+      panel.append(el("h2", panelTitles[step.id]));
+    }
+    panel.append(el("p", step.prompt));
+    if (step.id === "documento") {
+      panel.append(el("p", "Su objetivo · " + session.scenario.target, "goal-note"));
+    }
     const finish = value => {
       const errors = Paso.state.submit(session, value);
-      if (!Object.keys(errors).length) context.advance();
+      if (Object.keys(errors).length) return errors;
+      if (step.id === "servicio" && !session.returnTo) context.openFile();
+      else {
+        if (step.kind === "review") Paso.receipts.issue(session);
+        context.advance();
+      }
       return errors;
     };
-    if (step.id === "documento") {
-      const goal = box(el("h2", "Su objetivo"), el("p", session.scenario.target));
-      goal.classList.add("goal-card");
-      task.append(goal);
-    }
-    const targets = [];
-    if (step.kind === "fields") fields(task, session, step, finish, targets);
-    if (step.kind === "choice") choices(task, session, step, finish, targets);
-    if (step.kind === "review") review(task, session, context, finish, targets);
-    if (session.level === 1 && !session.hiddenHelp) {
-      const guidance = el("p", step.help[2][2], "kicker");
-      guidance.id = "indicacion";
-      task.append(guidance);
-      targets.forEach(node => node.classList.add("guided"));
-    }
-    Paso.renderHelp(task, session, step, targets);
-    const actions = el("div", "", "actions practice-actions");
-    actions.append(button("Repetir este paso", context.repeat), button("Empezar de nuevo", context.reset));
-    task.append(actions);
-    const trail = el("p", count === 1 ? "Certificados / Refuerzo" : (step.id === "servicio" ? "Inicio / Servicios en línea" : "Servicios en línea / Certificados"), "breadcrumb");
-    layout.append(task);
-    if (count === 6) layout.append(itinerary(session));
-    root.append(trail, layout);
+    let targets;
+    if (step.kind === "fields") targets = fields(panel, session, step, finish);
+    else if (step.kind === "review") targets = review(panel, session, context, finish);
+    else targets = choices(panel, session, step, finish);
+
+    const exercise = session.scenario.steps.length === 1;
+    const stage = exercise ? "Refuerzo de formulario" : "Paso " + (session.index + 1) + " de 6";
+    const guideKey = step.guide || (step.usesChallenge && session.scenario.guide) || step.id;
+    const guide = Paso.guide.forStep(session, guideKey, targets);
+    const tools = el("div", "", "actions practice-actions");
+    tools.append(button("Repetir este paso", context.repeat, "subtle"), button("Empezar de nuevo", context.reset, "subtle"));
+    root.append(pageHead(step.title, stage + " · Nivel " + session.level + " · " + Paso.mission.levels[session.level - 1].title),
+      split(guide, panel), tools);
   }
   Paso.practice = mission;
 })();

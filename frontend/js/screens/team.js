@@ -12,6 +12,7 @@
         session.active.corrections = 1;
       }
     });
+    Paso.receipts.issue(session);
     session.recommendation = Paso.adaptation.recommend(session.attempts);
     session.screen = "end";
   }

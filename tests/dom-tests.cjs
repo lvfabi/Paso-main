@@ -37,10 +37,14 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
     window.URL.revokeObjectURL = () => {};
     window.HTMLAnchorElement.prototype.click = function () { downloadLabel = this.download; };
     click("A+");
-    click("Iniciar trámite");
+    click("Ver un ejemplo");
+    assert.match(window.document.querySelector("#ejemplo-inicial").textContent, /Muestra de certificado/);
+    click("Ver ficha de certificados");
     assert.equal(window.document.activeElement.tagName, "H1");
     for (const level of [1, 2, 3]) {
-      click("Certificados");
+      if (level > 1) click("Certificados");
+      assert.equal(title(), "Certificados de talleres");
+      click("Iniciar solicitud");
       fill("codigo", "0000");
       click("Verificar código");
       assert.equal(window.document.activeElement.name, "codigo");
@@ -61,12 +65,12 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
       click("Comprobar información");
       if (level === 1) {
         click("Corregir información");
-        assert.equal(title(), "Complete la información");
+        assert.equal(title(), "Datos del solicitante");
         assert.equal(window.document.querySelector('[name="correo"]').value, "practica01@example.com");
         click("Comprobar información");
-        assert.equal(title(), "Revise antes de confirmar");
+        assert.equal(title(), "Revisión de la solicitud");
       }
-      click("Confirmar información");
+      click("Confirmar y enviar solicitud");
       click("Descargar documento de práctica");
       click("Hay una confirmación y un número");
       if (level === 1) click("Continuar al Nivel 2");
@@ -82,14 +86,16 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
       }
     }
     assert.equal(title(), "Terminó el nivel Aplicar");
-    assert.equal(downloadLabel, "documento-de-practica.txt");
+    assert.equal(downloadLabel, "certificado-PASO-0003.txt");
+    assert.match(await download.text(), /Certificado de asistencia/);
     assert.match(await download.text(), /DOCUMENTO DE PRÁCTICA · SIN VALIDEZ/);
     click("Ver resumen de la sesión");
     assert.match(window.document.querySelector("textarea").value, /Resultado del Nivel 3: Completado/);
     assert.match(window.document.querySelector("textarea").value, /Respaldo revisado/);
+    assert.match(window.document.querySelector("textarea").value, /Intento 1 · Nivel 1 · Servicios en línea[^\n]*\n[^\n]*Otras ayudas: ejemplo/);
     assert.equal(requests, 0);
     click("Empezar de nuevo");
-    assert.match(title(), /Practique trámites/);
+    assert.equal(title(), "Trámites en línea");
     assert.equal(window.document.documentElement.style.fontSize, "150%");
   } finally {
     dom.window.close();
@@ -99,16 +105,21 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
 test("Modo equipo muestra datos ficticios y puede volver a la práctica normal", () => {
   const { dom, window, click, title } = setup();
   try {
-    click("Iniciar trámite");
+    click("Ver ficha de certificados");
     window.location.hash = "equipo";
     window.dispatchEvent(new window.HashChangeEvent("hashchange"));
     click("Cargar desempeño ficticio y ver recomendación");
+    click("Mis solicitudes");
+    assert.match(window.document.querySelector(".receipt").textContent, /PASO-0001/);
+    click("Retomar mi práctica");
     click("Ver resumen de la sesión");
     assert.match(window.document.querySelector("textarea").value, /^Datos de demostración/);
     window.dispatchEvent(new window.HashChangeEvent("hashchange"));
     click("Volver a la sesión normal");
-    assert.equal(title(), "Servicios en línea");
+    assert.equal(title(), "Certificados de talleres");
     assert.doesNotMatch(window.document.querySelector("main").textContent, /Datos de demostración/);
+    click("Mis solicitudes");
+    assert.equal(window.document.querySelectorAll(".receipt").length, 0);
   } finally {
     dom.window.close();
   }
@@ -148,17 +159,98 @@ test("El catálogo filtra y permite retomar un paso con el dato ingresado", () =
     click("Ver todos");
     assert.equal(document.querySelectorAll(".service-card:not([hidden])").length, 3);
 
-    click("Iniciar trámite");
-    click("Certificados");
-    assert.equal(document.querySelector('[aria-current="step"]').textContent, "2Verificación");
+    click("Ver ficha de certificados");
+    click("Iniciar solicitud");
+    assert.match(document.querySelector('[aria-current="step"]').textContent, /Verificación/);
     fill("codigo", "4261");
-    click("Catálogo de trámites");
-    assert.equal(document.activeElement.id, "catalogo");
+    click("Trámites y servicios");
+    assert.equal(document.activeElement.tagName, "H1");
     click("Retomar mi práctica");
     assert.equal(title(), "Verificación de ingreso");
     assert.equal(document.querySelector('[name="codigo"]').value, "4261");
     click("Verificar código");
     assert.equal(title(), "Seleccione un certificado");
+  } finally {
+    dom.window.close();
+  }
+});
+
+test("El ejemplo enseña con otros datos, conserva el foco y permite volver al mismo borrador", () => {
+  const { dom, window, click, fill } = setup();
+  const { document } = window;
+  try {
+    click("Ver ficha de certificados");
+    click("Iniciar solicitud");
+    fill("codigo", "42");
+    const code = document.querySelector('[name="codigo"]');
+    code.focus();
+    click("Ir a la guía de práctica");
+    assert.equal(document.activeElement.id, "guide-heading");
+    click("Volver al trámite");
+    assert.equal(document.activeElement, code);
+    click("Ver un ejemplo");
+    const example = document.querySelector("#ejemplo-paso");
+    assert.equal(example.hidden, false);
+    assert.match(example.textContent, /8153/);
+    assert.equal(document.activeElement.textContent, "Ocultar ejemplo");
+    assert.equal(document.querySelector('[name="codigo"]').value, "42");
+    click("Mis solicitudes");
+    assert.match(document.querySelector("main").textContent, /en preparación/);
+    assert.equal(document.querySelectorAll(".receipt").length, 0);
+    click("Retomar mi práctica");
+    assert.equal(document.querySelector('[name="codigo"]').value, "42");
+    click("Necesito ayuda");
+    click("Intentarlo sin indicaciones");
+    assert.equal(document.querySelectorAll(".guided").length, 0);
+    assert.equal(document.activeElement.textContent, "Necesito ayuda");
+    fill("codigo", "4261");
+    click("Verificar código");
+    click("Certificado de participación");
+    fill("nombre", "Persona Demo");
+    fill("documento", "DEMO-2401");
+    fill("correo", "practica01@example.com");
+    click("Comprobar información");
+    click("Confirmar y enviar solicitud");
+    const issued = document.querySelector(".receipt").textContent;
+    click("Mis solicitudes");
+    assert.equal(document.querySelector(".receipt").textContent, issued);
+    click("Retomar mi práctica");
+    click("Repetir este paso");
+    assert.equal(document.querySelector(".receipt").textContent, issued);
+    click("Hay una confirmación y un número");
+    click("Ver resumen de la sesión");
+    const report = document.querySelector("textarea").value;
+    assert.match(report, /Otras ayudas: ejemplo, ocultar indicaciones/);
+    assert.match(report, /Intentos incorrectos: 0/);
+    click("Empezar de nuevo");
+    click("Mis solicitudes");
+    assert.equal(document.querySelectorAll(".receipt").length, 0);
+  } finally {
+    dom.window.close();
+  }
+});
+
+test("El error del correo precargado explica la corrección y queda vinculado al campo", () => {
+  const { dom, window, click, fill } = setup();
+  try {
+    window.location.hash = "equipo";
+    window.dispatchEvent(new window.HashChangeEvent("hashchange"));
+    click("Ir al Nivel 2 · Practicar");
+    click("Certificados");
+    click("Iniciar solicitud");
+    fill("codigo", "4261");
+    click("Verificar código");
+    click("Certificado de participación");
+    fill("nombre", "Persona Demo");
+    fill("documento", "DEMO-2401");
+    click("Comprobar información");
+    const input = window.document.activeElement;
+    assert.equal(input.name, "correo");
+    assert.match(input.getAttribute("aria-describedby"), /campo-correo-dato campo-correo-error/);
+    assert.match(window.document.getElementById("campo-correo-error").textContent, /punto antes de com/);
+    click("Ver un ejemplo");
+    assert.match(window.document.querySelector("#ejemplo-paso").textContent, /taller@examplecom/);
+    assert.match(window.document.querySelector("#ejemplo-paso").textContent, /taller@example\.com/);
   } finally {
     dom.window.close();
   }

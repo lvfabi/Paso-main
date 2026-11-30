@@ -1,23 +1,26 @@
 (() => {
   const { el, button } = Paso.ui;
   const services = [
-    { title: "Certificados", description: "Solicite un certificado de un taller y guarde su comprobante.", icon: "document", available: true },
+    { title: "Certificados de talleres", description: "Obtenga un certificado de participación, asistencia o inscripción.", icon: "document", available: true },
     { title: "Reserva de horas", description: "Practique cómo elegir un día y una hora de atención.", icon: "calendar" },
-    { title: "Seguimiento de solicitudes", description: "Practique cómo consultar el estado de una solicitud.", icon: "tracking" }
+    { title: "Inscripción a talleres", description: "Practique cómo elegir un taller y reservar un cupo.", icon: "tracking" }
   ];
 
   function serviceCard(service, context) {
     const card = el("article", "", "card service-card");
     const icon = el("span", "", "service-icon " + service.icon);
     icon.setAttribute("aria-hidden", "true");
-    card.append(icon, el("h3", service.title), el("p", service.description, "muted"));
+    const info = el("div", "", "service-copy");
+    info.append(el("h3", service.title), el("p", service.description));
+    card.append(icon, info);
     if (service.available) {
-      const paused = context.session.pausedScreen;
-      card.append(paused
-        ? button("Retomar mi práctica", context.resume, "primary")
-        : button("Iniciar trámite", () => context.start(1), "primary"));
+      card.classList.add("available");
+      const resume = context.session.screen !== "home";
+      info.append(resume
+        ? el("p", "Práctica iniciada", "service-status")
+        : button("Ver ficha de certificados", () => context.openFromCatalog("certificados"), "primary"));
     } else {
-      card.append(el("p", "Próximamente", "service-status"));
+      info.append(el("p", "Próximamente", "service-status"));
     }
     return { card, service };
   }
@@ -70,29 +73,18 @@
     const empty = el("p", "Pruebe con otra palabra o seleccione Ver todos.", "card");
     empty.hidden = true;
 
-    const hero = el("section", "", "portal-hero");
-    const intro = el("div", "", "hero-copy stack");
-    intro.append(el("h1", "Practique trámites en línea"),
-      el("p", "Solicite un certificado de un taller y guárdelo en su dispositivo. Use los datos ficticios del portal y avance a su ritmo."),
-      search(entries, status, empty));
-    const art = el("div", "", "portal-art");
-    art.setAttribute("aria-hidden", "true");
-    const sheet = el("span", "", "art-document");
-    sheet.append(el("span", "", "art-lines"), el("span", "✓", "art-stamp"));
-    art.append(sheet);
-    hero.append(intro, art);
-
-    const directory = el("section", "", "stack");
-    const heading = el("h2", "Catálogo de trámites");
+    const heading = el("h2", "Directorio de servicios");
     heading.id = "catalogo";
     heading.tabIndex = -1;
+    const directory = el("section", "", "work-panel stack");
     directory.setAttribute("aria-labelledby", heading.id);
-    const grid = el("div", "", "service-grid");
-    grid.append(...entries.map(entry => entry.card));
-    const results = el("div");
-    results.append(status, empty, grid);
-    directory.append(heading, results);
-    root.append(hero, directory);
+    const rows = el("div", "", "service-directory");
+    rows.append(...entries.map(entry => entry.card));
+    directory.append(heading, search(entries, status, empty), status, empty, rows);
+    const title = Paso.ui.pageHead("Trámites en línea", "Oficina virtual");
+    if (context.session.screen === "home") title.append(el("p", "Su encargo es conseguir un certificado de un taller de cerámica."));
+    root.append(title, Paso.ui.split(Paso.guide.introduction(context), directory));
+
   }
 
   Paso.home = home;

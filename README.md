@@ -6,7 +6,7 @@ El prototipo incluye una misión ficticia de seis pasos, tres niveles, ayudas a 
 
 ## Abrir sin conexión
 
-Descomprima la carpeta completa y abra `frontend/index.html` con un navegador moderno que admita JavaScript y Blob. Mantenga las carpetas CSS y JS junto al archivo. En el catálogo, elija **Iniciar trámite** en Certificados. Puede volver al catálogo con la navegación superior y elegir **Retomar mi práctica**. El recorrido usa scripts clásicos y contenido local. En este modo el refuerzo usa el catálogo revisado sin solicitudes de red.
+Desde la carpeta clonada de Paso-main, abra `frontend/index.html` con un navegador moderno que admita JavaScript y Blob. Mantenga las carpetas CSS y JS junto al archivo. En el directorio, elija **Ver ficha de certificados** y luego **Iniciar solicitud**. La guía ofrece un ejemplo para cada paso. **Mis solicitudes** permite consultar el borrador o descargar un certificado emitido. **Retomar mi práctica** vuelve al paso que estaba realizando. Para actualizar una copia clonada desde GitHub puede ejecutar `git pull --ff-only` y recargar la página. El recorrido usa scripts clásicos y contenido local. En este modo el refuerzo usa el catálogo revisado sin solicitudes de red.
 
 ## Iniciar con el backend
 
@@ -69,14 +69,18 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/js/config.js | Plazo del cliente y ajustes | Accesibilidad y proveedor | Cambia la escala de texto |
 | frontend/js/main.js | Composición, pantallas y sesiones | Motor y pantallas | Cambia una transición |
 | frontend/js/data/mission.js | Niveles, perfil, textos y catálogo | Motor, pantalla de práctica y proveedor | Cambia la misión |
+| frontend/js/data/guidance.js | Indicaciones, explicaciones, ejemplos y pistas | Guía y misión | Cambia una ayuda didáctica |
 | frontend/js/core/state.js | Intentos y evaluación de acciones | Contenido y métricas | Se agrega un tipo de interacción |
 | frontend/js/core/metrics.js | Estructura e historial de intentos | Estado, resumen, adaptación | Cambia un evento |
 | frontend/js/core/adaptation.js | Selección del repaso y motivo | Métricas y resultados | Cambia el umbral |
 | frontend/js/services/scenario-provider.js | Solicitud y respaldo local | Configuración, catálogo y backend | Cambia la ruta o contrato |
+| frontend/js/services/receipts.js | Emitir y descargar certificados ficticios | Solicitud, carpeta y modo equipo | Cambia el contenido del comprobante |
 | frontend/js/services/summary.js | Agregados y texto copiable | Métricas y resultados | Cambia un indicador |
-| frontend/js/ui/components.js | Controles y panel de ayuda | Pantallas y contenido | Cambia un componente compartido |
+| frontend/js/ui/guide.js | Guía de práctica, ejemplos resueltos y registro de ayudas | Contenido y pantallas | Cambia la interacción con la guía |
+| frontend/js/ui/components.js | Controles, columnas y acceso por teclado a los paneles | Pantallas y contenido | Cambia un componente compartido |
 | frontend/js/ui/accessibility.js | Tamaño, contraste y foco | Ajustes y controlador | Cambia una preferencia |
 | frontend/js/screens/home.js | Portada, buscador y catálogo | Controlador | Cambia el inicio |
+| frontend/js/screens/office.js | Ficha de servicio, comprobante y carpeta de solicitudes | Motor y comprobantes | Cambia la presentación de una solicitud |
 | frontend/js/screens/mission.js | Seis pasos y refuerzo | Motor, contenido y componentes | Se agrega un control de práctica |
 | frontend/js/screens/results.js | Recomendación, cierre y resumen | Adaptación y proveedor | Cambian acciones posteriores al nivel |
 | frontend/js/screens/team.js | Navegación y datos de demo | Motor y controlador | Cambia el caso de muestra |
@@ -92,7 +96,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | tests/test_backend.py | Contrato, servicio y respaldo | FastAPI y escenarios | Cambia el contrato |
 | .git/, .venv/, __pycache__/ | Metadatos y archivos generados | Git y Python | Los mantiene cada herramienta |
 
-- Para cambiar una instrucción, edite `prompt` o `help` del paso en `mission.js`.
+- Para cambiar una instrucción, edite `prompt` en `mission.js`. Los ejemplos y pistas de la guía están en `guidance.js`.
 - Para agregar un perfil, añádalo a `profiles` con datos ficticios y dominio reservado `example.com`. Selecciónelo en `levels`. Si se ofrece en el refuerzo, actualice ambos catálogos.
 - Para cambiar el umbral de tres pistas más intentos incorrectos, edite `adaptation.js` y compruebe sus pruebas.
 - Para agregar una plantilla de ejercicio, actualice contratos y catálogo de backend, validador de frontend, caso de respaldo y representación. Pruebe combinaciones válidas e inválidas.

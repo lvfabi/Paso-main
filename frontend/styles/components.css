@@ -5,7 +5,7 @@
 .settings button { font-size: .8rem; min-width: 48px; text-align: center; }
 .settings button[aria-disabled="true"] { color: var(--muted); cursor: default; }
 .notice { background: var(--soft); color: var(--ink); padding: .45rem .85rem; text-align: center; font-size: .8rem; font-weight: 650; }
-.stack { display: grid; gap: .75rem; min-width: 0; }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; min-width: 0; }
 .compact { gap: .45rem; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: .85rem; padding: .85rem; }
 .primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }

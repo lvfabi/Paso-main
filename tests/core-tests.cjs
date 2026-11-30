@@ -71,3 +71,13 @@ test("Los tres niveles y el refuerzo usan las mismas reglas", () => {
   assert.equal(session.attempts.filter(entry => entry.obstacle).length, 2);
   assert.equal(session.attempts.at(-1).origin, "reviewed_fallback");
 });
+
+test("Acepta diferencias de formato del perfil y todavía exige el correo correcto", () => {
+  const session = formSession();
+  const formatted = { nombre: "persona  DEMO", documento: "demo-2401", correo: "practica01@EXAMPLE.COM" };
+  assert.ok(state.submit(session, { ...formatted, correo: "practica09@example.com" }).correo);
+  assert.equal(session.active.incorrect, 1);
+  assert.equal(Object.keys(state.submit(session, formatted)).length, 0);
+  assert.equal(session.values.nombre, "Persona Demo");
+  assert.equal(session.values.correo, "practica01@example.com");
+});

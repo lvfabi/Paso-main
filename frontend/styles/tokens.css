@@ -1,5 +1,8 @@
 :root {
-  --page: #edf3f9;
+  --page: #f2f5f8;
+  --edge: #b0bccb;
+  --guide-bg: #fff8e4;
+  --guide-line: #9c8452;
   --surface: #ffffff;
   --ink: #10263f;
   --muted: #42566c;
@@ -10,7 +13,7 @@
   --error: #8c2041;
   --error-bg: #fceef2;
   --focus: #8b2c09;
-  --banner: #003777;
+  --banner: #09395f;
   --on-banner: #ffffff;
   --warm: #ffd04d;
   --on-warm: #252000;
@@ -19,6 +22,9 @@
 }
 :root[data-contrast="true"] {
   --page: #000000;
+  --edge: #ffffff;
+  --guide-bg: #181710;
+  --guide-line: #ffdf62;
   --surface: #101010;
   --ink: #ffffff;
   --muted: #eeeeee;

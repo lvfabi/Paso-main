@@ -7,15 +7,15 @@ h2 { font-size: 1.2rem; line-height: 1.35; }
 h3 { font-size: 1rem; }
 button, input, textarea { font: inherit; }
 button, input, textarea, a { touch-action: manipulation; }
-button, input { min-height: 48px; max-width: 100%; }
-button { background: var(--surface); color: var(--accent); border: 1px solid var(--line); border-radius: .65rem; padding: .42rem .75rem; cursor: pointer; text-align: left; font-weight: 650; }
+button, input { min-height: 48px; min-width: 48px; max-width: 100%; }
+button { appearance: none; width: auto; white-space: normal; background: var(--surface); color: var(--accent); border: 1px solid var(--line); border-radius: .32rem; padding: .42rem .75rem; cursor: pointer; text-align: left; font-weight: 650; }
 button:disabled { cursor: default; }
 a { color: var(--accent); display: inline-flex; min-height: 48px; min-width: 48px; align-items: center; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 input, textarea { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: .45rem; width: 100%; padding: .45rem; }
 header, footer { background: var(--surface); }
-main { width: min(100%, 480px); margin-inline: auto; padding: 1.15rem .85rem 1.6rem; }
-main.wide { width: min(100%, 760px); }
+main { width: 100%; max-width: 480px; margin-inline: auto; padding: 1.15rem .85rem 1.6rem; }
+main.wide { width: 100%; max-width: 760px; }
 footer { padding: .6rem .85rem; text-align: center; color: var(--muted); font-size: .85rem; }
 [hidden] { display: none !important; }
 .skip { position: absolute; top: 0; left: .5rem; transform: translateY(-110%); background: var(--surface); padding: .5rem; }

@@ -1,11 +1,12 @@
 (() => {
   function create(demo = false) {
     return { demo, level: 1, index: 0, attempts: [], values: {}, scenario: null, screen: "home",
-      pausedScreen: null, recommendation: null, level3: "Pendiente", hiddenHelp: false, returnTo: null };
+      portalView: null, receipts: [], receipt: null, draft: null, recommendation: null, level3: "Pendiente", hiddenHelp: false, returnTo: null };
   }
 
   function enter(session, index, preserve = false) {
     session.index = index;
+    session.draft = null;
     const step = current(session);
     const obstacle = !preserve && step.usesChallenge ? session.scenario.challenge : undefined;
     session.active = Paso.metrics.attempt(session, step, session.scenario, obstacle);
@@ -18,7 +19,7 @@
   }
 
   function start(session, level, scenario) {
-    Object.assign(session, { level, scenario, values: {}, returnTo: null, reviewing: false });
+    Object.assign(session, { level, scenario, values: {}, receipt: null, portalView: null, returnTo: null, reviewing: false });
     if (level === 3) session.level3 = "En curso";
     enter(session, 0);
   }
@@ -33,11 +34,12 @@
     let explicitError = false;
     if (step.kind === "fields") {
       for (const field of step.fields) {
-        const written = value[field].trim();
-        if (written === session.scenario.expected[field]) continue;
+        const normalize = session.scenario.normalize?.[field] ?? (text => text.trim());
+        const written = normalize(value[field]);
+        if (written === normalize(session.scenario.expected[field])) continue;
         const baseline = session.scenario.challenge;
         if (!session.active.obstacle || baseline?.field !== field ||
-            written !== baseline.corrupt(session.scenario.expected[field])) explicitError = true;
+            written !== normalize(baseline.corrupt(session.scenario.expected[field]))) explicitError = true;
         errors[field] = written ? "Revise este dato con la información de práctica." : "Complete este campo con el dato de práctica.";
       }
     } else if (value !== (session.scenario.selections?.[step.id] ?? step.expected)) {
