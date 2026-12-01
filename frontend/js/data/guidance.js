@@ -7,24 +7,26 @@
     hints: ["Lea los nombres de los servicios.", "Busque la sección que entrega documentos.", "El control marcado abre Certificados."]
   };
   const form = {
-    direction: "Lea un dato de la ficha y escríbalo en el campo que tiene el mismo nombre.",
-    explanation: "Puede comparar una línea a la vez. Al comprobar el formulario, verá qué campo necesita atención.",
+    direction: "Lea el recuadro «Copie este dato» y escriba su contenido en el campo.",
+    explanation: "La ficha muestra un dato a la vez. Puede volver al dato anterior para revisarlo.",
     example: [["La ficha de ejemplo dice", "taller@example.com"], ["En el campo Correo se escribe", "taller@example.com"]],
-    hints: ["Revise un campo a la vez.", "Compare el dato del campo con el que aparece en la ficha.", "Revise el campo marcado y copie el dato de su ficha."]
+    hints: ["Mire el recuadro que dice «Copie este dato».", "Escriba en el campo lo mismo que aparece en el recuadro.", "Compare lo que escribió en el campo marcado con el dato del recuadro."]
   };
   const point = {
     ...form,
     direction: "Compare el final del correo con el de la ficha antes de continuar.",
     example: [["Correo con un punto ausente", "taller@examplecom"], ["Correo corregido con el punto", "taller@example.com", "."]],
-    explanation: "Un punto también forma parte del correo. Busque dónde aparece en la ficha y escríbalo en el mismo lugar."
+    explanation: "Un punto también forma parte del correo. Busque dónde aparece en la ficha y escríbalo en el mismo lugar.",
+    hints: ["Compare el final de los dos correos.", "En el recuadro hay un punto antes de las letras ce, o, eme.", "En el campo marcado, agregue el punto que falta antes de com."]
   };
   const digit = {
     ...form,
     direction: "Compare los números del correo con los de la ficha.",
     example: [["Correo con el número cambiado", "taller9@example.com", "9"], ["La ficha indica un 2. Así queda corregido", "taller2@example.com", "2"]],
-    explanation: "Los caracteres que están antes de la arroba también identifican el correo. Compare el número en ambos."
+    explanation: "Los caracteres que están antes de la arroba también identifican el correo. Compare el número en ambos.",
+    hints: ["Mire los números que aparecen antes de la arroba.", "Compare el último número antes de la arroba con el del recuadro.", "En el campo marcado, cambie el número antes de la arroba por el del recuadro."]
   };
-  Paso.guidance = {
+  const guides = {
     servicio: service,
     ficha: {
       direction: "Lea qué documento recibirá y qué datos usará. Cuando esté listo, inicie la solicitud.",
@@ -39,10 +41,9 @@
       hints: ["Lea el mensaje de esta página.", "Compare el primer y el último número.", "Escriba el código del mensaje en el campo marcado."]
     },
     documento: {
-      direction: "Compare el nombre de su objetivo con el título de cada documento.",
-      explanation: "Participación, asistencia e inscripción describen cosas distintas. Lea qué acredita cada certificado.",
-      example: [["Si quisiera acreditar", "Que reservó un cupo"], ["Elegiría", "Certificado de inscripción"]],
-      hints: ["Revise el objetivo del taller.", "Busque la palabra del objetivo en los títulos.", "El documento marcado coincide con el objetivo."]
+      direction: "Lea «Su objetivo» y elija ese mismo título en la lista.",
+      explanation: "Participación indica que tomó parte en el taller. Asistencia indica que estuvo presente. Inscripción indica que se anotó.",
+      example: [["Si quisiera acreditar", "Que reservó un cupo"], ["Elegiría", "Certificado de inscripción"]]
     },
     formulario: form, correo_punto: point, correo_digito: digit,
     revision: {
@@ -58,4 +59,14 @@
       hints: ["Lea el estado del comprobante.", "Busque el número que empieza con PASO.", "La respuesta marcada reúne el estado y el número."]
     }
   };
+  function forStep(key, scenario) {
+    if (key !== "documento") return { ...guides[key], audioGroup: key };
+    return { ...guides.documento, audioGroup: "documento-" + scenario.selections.documento,
+      hints: [
+        "Lea el nombre del certificado bajo «Su objetivo».",
+        `Busque «${scenario.targetWord}». La opción dice «${scenario.target}».`,
+        `Elija «${scenario.target}», la opción marcada en la lista.`
+      ] };
+  }
+  Paso.guidance = { forStep };
 })();

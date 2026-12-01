@@ -10,7 +10,8 @@ const pairs = [
   ["on-warm", "warm"], ["warm", "banner", 3], ["success-ink", "success-bg"],
   ["focus", "success-bg", 3], ["accent", "success-bg", 3],
   ["ink", "guide-bg"], ["muted", "guide-bg"], ["accent", "guide-bg"], ["focus", "guide-bg", 3],
-  ["surface", "ink"], ["on-banner", "banner", 3], ["line", "guide-bg", 3]
+  ["surface", "ink"], ["on-banner", "banner", 3], ["line", "guide-bg", 3],
+  ["copy-ink", "copy-bg"], ["ink", "copy-bg"]
 ];
 function luminance(hex) {
   const [r, g, b] = hex.match(/../g).map(byte => {

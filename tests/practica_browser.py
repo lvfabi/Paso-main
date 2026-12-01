@@ -1,0 +1,192 @@
+"""Pruebas opcionales de la interfaz con Chromium y archivos locales en un origen de prueba."""
+
+import mimetypes
+import os
+import shutil
+import unittest
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+
+FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
+ORIGIN = "http://paso.test"
+
+
+class PracticeBrowserTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.driver = sync_playwright().start()
+        cls.browser = cls.driver.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or shutil.which("chromium"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.driver.stop()
+
+    def setUp(self):
+        self.page = self.browser.new_page(viewport={"width": 360, "height": 640})
+        self.page.set_default_timeout(5000)
+        self.requests = []
+        self.errors = []
+        self.page.on("pageerror", lambda error: self.errors.append(str(error)))
+        self.page.route("**/*", self.serve_asset)
+        self.page.goto(ORIGIN)
+
+    def tearDown(self):
+        self.page.close()
+        self.assertEqual(self.errors, [])
+
+    def serve_asset(self, route):
+        url = urlsplit(route.request.url)
+        self.requests.append(url.path)
+        path = (FRONTEND / (url.path.lstrip("/") or "index.html")).resolve()
+        if url.hostname != "paso.test" or not path.is_relative_to(FRONTEND) or not path.is_file():
+            self.errors.append("Recurso inesperado: " + route.request.url)
+            route.abort()
+            return
+        route.fulfill(path=str(path), content_type=mimetypes.guess_type(path.name)[0] or "application/octet-stream")
+
+    def button(self, name):
+        return self.page.get_by_role("button", name=name, exact=True)
+
+    def open_documents(self):
+        self.button("Ver ficha de certificados").click()
+        self.button("Iniciar solicitud").click()
+        self.page.get_by_label("Código de cuatro números").fill("4261")
+        self.button("Verificar código").click()
+
+    def no_horizontal_scroll(self):
+        self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+
+    def in_view(self, locator):
+        box = locator.bounding_box()
+        self.assertIsNotNone(box)
+        self.assertGreaterEqual(box["y"], -1)
+        self.assertLessEqual(box["y"] + box["height"], self.page.viewport_size["height"] + 1)
+
+    def test_document_and_form_fit(self):
+        for width, height in [(320, 640), (360, 640), (1280, 800), (1527, 859)]:
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.page.reload()
+                self.open_documents()
+                self.in_view(self.button("Certificado de inscripción"))
+                self.no_horizontal_scroll()
+                self.button("Certificado de participación").click()
+                for name, value, action in [
+                    ("Nombre", "Persona Demo", "Siguiente dato"),
+                    ("Documento", "DEMO-2401", "Siguiente dato"),
+                    ("Correo de práctica", "practica01@example.com", "Comprobar información"),
+                ]:
+                    self.in_view(self.page.locator(".field-reference"))
+                    self.in_view(self.button(action))
+                    self.no_horizontal_scroll()
+                    self.assertEqual(self.page.locator(".task-form input").count(), 1)
+                    self.page.get_by_label(name, exact=True).fill(value)
+                    self.button(action).click()
+                expect(self.page.locator("h1")).to_have_text("Revisión de la solicitud")
+
+    def test_guide_audio_motion_and_return(self):
+        self.open_documents()
+        self.assertFalse(any(p.endswith(".mp3") for p in self.requests))
+        self.button("Necesito ayuda con este paso").click()
+        expect(self.page.locator(".work-panel")).to_be_hidden()
+        self.button("Pedir una pista").click()
+        self.button("Pedir una pista").click()
+        self.button("Escuchar pista").click()
+        guide = self.page.locator(".is-speaking")
+        expect(guide).to_be_visible()
+        self.assertIn("/audio/documento-participacion-2.mp3", self.requests)
+        self.assertIn("Certificado de participación", guide.locator(".guide-feedback").inner_text())
+        beak = self.page.locator(".loica-beak")
+        animation = "el => getComputedStyle(el, '::after').animationName"
+        self.assertEqual(beak.evaluate(animation), "loica-voz")
+        self.page.emulate_media(reduced_motion="reduce")
+        self.assertEqual(beak.evaluate(animation), "none")
+        self.button("Detener voz").click()
+        expect(guide).to_have_count(0)
+        self.activate("Escuchar pista")
+        expect(guide).to_be_visible()
+        expect(self.button("Escuchar pista")).to_be_visible(timeout=8000)
+        expect(guide).to_have_count(0)
+        self.button("Escuchar pista").click()
+        expect(guide).to_be_visible()
+        self.button("Volver al trámite").click()
+        expect(guide).to_have_count(0)
+        expect(self.page.locator(".work-panel")).to_be_visible()
+        expect(self.page.locator(".practice-guide")).to_be_hidden()
+
+    def test_enlarged_text_and_contrast(self):
+        self.page.set_viewport_size({"width": 320, "height": 640})
+        self.open_documents()
+        for _ in range(4):
+            self.button("Aumentar tamaño del texto").click()
+        self.button("Contraste").click()
+        self.assertEqual(self.page.locator("html").evaluate("el => getComputedStyle(el).fontSize"), "40px")
+        self.no_horizontal_scroll()
+        self.button("Certificado de participación").click()
+        self.page.get_by_label("Nombre", exact=True).fill("Persona Demo")
+        self.button("Siguiente dato").click()
+        self.page.get_by_label("Documento", exact=True).fill("DEMO-2401")
+        self.button("Siguiente dato").click()
+        self.no_horizontal_scroll()
+        self.button("Necesito ayuda con este paso").click()
+        self.button("Pedir una pista").click()
+        self.no_horizontal_scroll()
+        self.button("Volver al trámite").click()
+        self.page.get_by_label("Correo de práctica", exact=True).fill("practica01@example.com")
+        self.button("Comprobar información").click()
+        expect(self.page.locator("h1")).to_have_text("Revisión de la solicitud")
+
+    def tab_to(self, locator):
+        self.assertEqual(locator.count(), 1)
+        for _ in range(75):
+            if locator.evaluate("el => el === document.activeElement"):
+                return
+            self.page.keyboard.press("Tab")
+        self.fail("El control no recibió el foco con Tab")
+
+    def activate(self, name):
+        self.tab_to(self.button(name))
+        self.page.keyboard.press("Enter")
+
+    def enter_data(self, label, value):
+        self.tab_to(self.page.get_by_label(label, exact=True))
+        self.page.keyboard.press("ControlOrMeta+a")
+        self.page.keyboard.insert_text(value)
+        self.page.keyboard.press("Enter")
+
+    def test_three_levels_by_keyboard(self):
+        self.activate("Ver ficha de certificados")
+        for level in (1, 2, 3):
+            if level > 1:
+                self.activate("Certificados")
+            self.activate("Iniciar solicitud")
+            self.enter_data("Código de cuatro números", "4261")
+            self.activate("Certificado de asistencia" if level == 3 else "Certificado de participación")
+            self.enter_data("Nombre", "Persona Demo")
+            self.enter_data("Documento", "DEMO-2401")
+            if level == 2:
+                self.tab_to(self.page.get_by_label("Correo de práctica", exact=True))
+                self.page.keyboard.press("Enter")
+                expect(self.page.locator('[aria-invalid="true"]')).to_be_focused()
+            self.enter_data("Correo de práctica", "practica01@example.com")
+            self.activate("Confirmar y enviar solicitud")
+            if level == 3:
+                with self.page.expect_download() as result:
+                    self.activate("Descargar documento de práctica")
+                self.assertIn("DOCUMENTO DE PRÁCTICA · SIN VALIDEZ", result.value.path().read_text(encoding="utf-8"))
+            self.activate("Hay una confirmación y un número")
+            if level < 3:
+                self.activate(f"Continuar al Nivel {level + 1}")
+        self.activate("Ver resumen de la sesión")
+        self.assertIn("Resultado del Nivel 3: Completado", self.page.locator("textarea").input_value())
+        self.page.once("dialog", lambda dialog: dialog.accept())
+        self.activate("Empezar de nuevo")
+        expect(self.page.locator("h1")).to_have_text("Trámites en línea")
+
+
+if __name__ == "__main__":
+    unittest.main()

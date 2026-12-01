@@ -81,3 +81,28 @@ test("Acepta diferencias de formato del perfil y todavía exige el correo correc
   assert.equal(session.values.nombre, "Persona Demo");
   assert.equal(session.values.correo, "practica01@example.com");
 });
+
+test("Los tres datos comparten un intento y solo se comprueba el campo enviado", () => {
+  const session = formSession();
+  const attempt = session.active;
+  assert.ok(state.submitField(session, "Nombre distinto").nombre);
+  assert.equal(attempt.incorrect, 1);
+  assert.equal(session.fieldIndex, 0);
+  assert.deepEqual(Object.keys(state.submitField(session, "Persona Demo")), []);
+  assert.equal(session.fieldIndex, 1);
+  state.previousField(session, "DEMO-");
+  assert.equal(session.draft.documento, "DEMO-");
+  state.submitField(session, session.draft.nombre);
+  state.submitField(session, "DEMO-2401");
+  assert.equal(session.active.completed, false);
+  assert.ok(state.submitField(session, session.values.correo).correo);
+  assert.equal(attempt.incorrect, 1);
+  state.submitField(session, session.scenario.expected.correo);
+  assert.equal(session.active, attempt);
+  assert.equal(attempt.corrections, 1);
+  assert.equal(attempt.completed, true);
+  state.repeat(session);
+  assert.equal(session.fieldIndex, 0);
+  assert.deepEqual(Object.keys(session.draft), []);
+  assert.equal(session.values.nombre, undefined);
+});

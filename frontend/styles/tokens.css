@@ -12,6 +12,8 @@
   --line: #61768d;
   --error: #8c2041;
   --error-bg: #fceef2;
+  --copy-ink: #912b16;
+  --copy-bg: #fff1e9;
   --focus: #8b2c09;
   --banner: #09395f;
   --on-banner: #ffffff;
@@ -34,6 +36,8 @@
   --line: #ffffff;
   --error: #ffbace;
   --error-bg: #24151a;
+  --copy-ink: #ffbb93;
+  --copy-bg: #211713;
   --focus: #ffffff;
   --banner: #131313;
   --on-banner: #ffffff;

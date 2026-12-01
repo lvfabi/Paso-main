@@ -8,6 +8,7 @@
     folder: Paso.office.folder, end: Paso.results, team: Paso.team, summary: Paso.showSummary };
 
   function render(focus = true) {
+    Paso.hintPlayer.stop();
     const screen = session.portalView ?? session.screen;
     root.replaceChildren();
     root.className = "stack screen-" + screen;
@@ -23,7 +24,7 @@
 
   function saveDraft() {
     const form = root.querySelector(".task-form");
-    if (form) session.draft = Object.fromEntries(new FormData(form));
+    if (form) Object.assign(session.draft, Object.fromEntries(new FormData(form)));
   }
 
   function view(screen) {
@@ -91,6 +92,12 @@
 
   function context() {
     return { session, start, advance, reset, resume, openFile, openFromCatalog,
+      fieldChanged: () => {
+        render(false);
+        const current = root.querySelector("#dato-actual");
+        current.focus();
+        Paso.access.frameStep(root, current);
+      },
       recordIntroExample: () => {
         firstServiceAttempt();
         session.active.aids.push("ejemplo");

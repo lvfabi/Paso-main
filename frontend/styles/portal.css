@@ -73,8 +73,6 @@ main.screen-home, main.screen-mission, main.screen-file, main.screen-folder { pa
 .verification-code { display: block; color: var(--accent); font-size: 1.7rem; font-variant-numeric: tabular-nums; letter-spacing: .14em; }
 .task-form { width: 100%; max-width: 25rem; }
 .task-form .primary { justify-self: start; }
-.field-reference { color: var(--muted); font-size: .95rem; }
-.field-reference strong { color: var(--ink); }
 input[aria-invalid="true"] { border: 2px solid var(--error); }
 .choice-list { display: grid; gap: .55rem; }
 .choice-row { display: flex; align-items: center; justify-content: space-between; gap: .65rem; padding: .55rem .8rem; color: var(--accent); }

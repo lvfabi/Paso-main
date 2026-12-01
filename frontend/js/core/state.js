@@ -6,7 +6,9 @@
 
   function enter(session, index, preserve = false) {
     session.index = index;
-    session.draft = null;
+    session.draft = {};
+    session.fieldIndex = 0;
+    session.guideHints = {};
     const step = current(session);
     const obstacle = !preserve && step.usesChallenge ? session.scenario.challenge : undefined;
     session.active = Paso.metrics.attempt(session, step, session.scenario, obstacle);
@@ -28,40 +30,65 @@
     return session.scenario.steps[session.index];
   }
 
-  function submit(session, value) {
-    const step = current(session);
+  function recordIncorrect(session) {
+    session.active.incorrect += 1;
+    if (!session.active.practicedSkills.includes("resolver_errores")) session.active.practicedSkills.push("resolver_errores");
+  }
+
+  function checkFields(session, values, fields) {
     const errors = {};
     let explicitError = false;
-    if (step.kind === "fields") {
-      for (const field of step.fields) {
-        const normalize = session.scenario.normalize?.[field] ?? (text => text.trim());
-        const written = normalize(value[field]);
-        if (written === normalize(session.scenario.expected[field])) continue;
-        const baseline = session.scenario.challenge;
-        if (!session.active.obstacle || baseline?.field !== field ||
-            written !== normalize(baseline.corrupt(session.scenario.expected[field]))) explicitError = true;
-        errors[field] = written ? "Revise este dato con la información de práctica." : "Complete este campo con el dato de práctica.";
-      }
-    } else if (value !== (session.scenario.selections?.[step.id] ?? step.expected)) {
-      if (session.level !== 1) session.active.incorrect += 1;
-      errors.choice = "Intente otra opción. Puede revisar la indicación o pedir ayuda.";
+    for (const field of fields) {
+      const normalize = session.scenario.normalize?.[field] ?? (text => text.trim());
+      const expected = session.scenario.expected[field];
+      const written = normalize(values[field] ?? "");
+      if (written === normalize(expected)) continue;
+      const baseline = session.scenario.challenge;
+      if (!session.active.obstacle || baseline?.field !== field || written !== normalize(baseline.corrupt(expected))) explicitError = true;
+      errors[field] = written ? "Revise este dato con la información de práctica." : "Complete este campo con el dato de práctica.";
     }
-    if (explicitError) session.active.incorrect += 1;
-    if (session.active.incorrect && !session.active.practicedSkills.includes("resolver_errores")) {
-      session.active.practicedSkills.push("resolver_errores");
-    }
-    if (Object.keys(errors).length) return errors;
-    if (step.kind === "fields") {
-      for (const field of step.fields) session.values[field] = session.scenario.expected[field];
-    }
-    if (session.active.obstacle || session.active.incorrect) session.active.corrections += 1;
+    if (explicitError) recordIncorrect(session);
+    return errors;
+  }
+
+  function complete(session) {
+    for (const field of current(session).fields ?? []) session.values[field] = session.scenario.expected[field];
+    if (!session.active.completed && (session.active.obstacle || session.active.incorrect)) session.active.corrections += 1;
     session.active.completed = true;
+  }
+
+  function submit(session, value) {
+    const step = current(session);
+    if (step.kind === "fields") {
+      const errors = checkFields(session, value, step.fields);
+      if (Object.keys(errors).length) return errors;
+    } else if (value !== (session.scenario.selections?.[step.id] ?? step.expected)) {
+      if (session.level !== 1) recordIncorrect(session);
+      return { choice: "Intente otra opción. Puede revisar la indicación o pedir ayuda." };
+    }
+    complete(session);
     return {};
+  }
+
+  function submitField(session, value) {
+    const fields = current(session).fields;
+    const key = fields[session.fieldIndex];
+    session.draft[key] = value;
+    const errors = checkFields(session, session.draft, [key]);
+    if (errors[key]) return errors;
+    if (session.fieldIndex + 1 === fields.length) complete(session);
+    else session.fieldIndex += 1;
+    return {};
+  }
+
+  function previousField(session, value) {
+    session.draft[current(session).fields[session.fieldIndex]] = value;
+    session.fieldIndex = Math.max(0, session.fieldIndex - 1);
   }
 
   function repeat(session) {
     enter(session, session.index);
   }
 
-  Paso.state = { create, enter, start, current, submit, repeat };
+  Paso.state = { create, enter, start, current, submit, submitField, previousField, repeat };
 })();

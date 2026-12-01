@@ -34,18 +34,42 @@
 
   function split(guide, work) {
     const layout = el("div", "", "office-layout");
+    const practice = Boolean(guide.querySelector(".loica"));
+    layout.classList.toggle("step-layout", practice);
+    layout.dataset.panel = "work";
+    work.id = "panel-tramite";
+    guide.id = "panel-guia";
     const guideHeading = guide.querySelector("h2");
     const workHeading = work.querySelector("h2");
     guideHeading.tabIndex = -1;
     workHeading.tabIndex = -1;
     let returnTarget = workHeading;
-    const jump = button("Ir a la guía de práctica", () => guideHeading.focus(), "panel-jump");
+    const jump = button(practice ? "Necesito ayuda" : "Ir a la guía de práctica", () => {
+      layout.dataset.panel = "guide";
+      guideHeading.focus();
+      if (practice) Paso.access.frameStep(layout.parentElement, guideHeading);
+    }, "panel-jump");
+    if (practice) jump.setAttribute("aria-label", "Necesito ayuda con este paso");
+    jump.setAttribute("aria-controls", guide.id);
     work.addEventListener("focusin", event => {
+      layout.dataset.panel = "work";
       if (event.target !== jump) returnTarget = event.target;
     });
-    if (workHeading.parentElement === work) workHeading.after(jump);
+    guide.addEventListener("focusin", () => { layout.dataset.panel = "guide"; });
+    const toolbar = work.querySelector(".field-toolbar");
+    if (toolbar) toolbar.append(jump);
+    else if (workHeading.parentElement === work) workHeading.after(jump);
     else work.prepend(jump);
-    guide.append(button("Volver al trámite", () => returnTarget.focus(), "panel-jump"));
+    const back = button("Volver al trámite", () => {
+      Paso.hintPlayer.stop();
+      layout.dataset.panel = "work";
+      returnTarget.focus();
+      if (practice) Paso.access.frameStep(layout.parentElement, returnTarget);
+    }, "panel-jump");
+    back.setAttribute("aria-controls", work.id);
+    const status = guide.querySelector(".audio-status");
+    if (status) status.after(back);
+    else guide.append(back);
     layout.append(work, guide);
     return layout;
   }

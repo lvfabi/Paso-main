@@ -1,0 +1,90 @@
+(() => {
+  const { el, button } = Paso.ui;
+
+  function reference(key, session, verify) {
+    if (verify) {
+      const message = el("div", "", "sample-message");
+      message.append(el("p", "Mensaje de verificación simulado"), el("strong", session.scenario.expected[key], "verification-code"));
+      return message;
+    }
+    const card = el("div", "", "field-reference");
+    const value = session.scenario.profile[key];
+    const sample = el("strong", value);
+    if (key === "correo") {
+      const at = value.indexOf("@") + 1;
+      sample.replaceChildren(value.slice(0, at), el("wbr"), value.slice(at));
+    }
+    card.append(el("span", "Copie este dato"), sample);
+    return card;
+  }
+
+  function render(panel, session, step, context) {
+    const index = session.fieldIndex;
+    const key = step.fields[index];
+    const total = step.fields.length;
+    const verify = key === "codigo";
+    const labelText = Paso.mission.fields[key] ?? "Código de cuatro números";
+    const form = el("form", "", "stack task-form");
+    form.noValidate = true;
+    const count = el("h3", `Dato ${index + 1} de ${total}`, "field-count");
+    count.tabIndex = -1;
+    count.id = "dato-actual";
+    if (total > 1) {
+      const toolbar = el("div", "", "field-toolbar");
+      toolbar.append(count);
+      form.append(toolbar);
+    }
+
+    const card = reference(key, session, verify);
+    const input = el("input");
+    input.name = key;
+    input.id = "campo-" + key;
+    input.value = session.draft[key] ?? session.values[key] ?? "";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    if (verify) input.inputMode = "numeric";
+    if (key === "correo") input.inputMode = "email";
+    const label = el("label", labelText);
+    label.htmlFor = input.id;
+    const error = el("p", "", "error");
+    card.id = input.id + "-dato";
+    error.id = input.id + "-error";
+    input.setAttribute("aria-describedby", [card.id, error.id].join(" "));
+    const field = el("div", "", "field");
+    field.append(label, input, error);
+    form.append(card, field);
+
+    const last = index + 1 === total;
+    const submit = el("button", verify ? "Verificar código" : last ? "Comprobar información" : "Siguiente dato", "primary");
+    submit.type = "submit";
+    const actions = el("div", "", "actions field-actions");
+    actions.append(submit);
+    if (index > 0) {
+      actions.append(button("Dato anterior", () => {
+        Paso.state.previousField(session, input.value);
+        context.fieldChanged();
+      }));
+    }
+    form.append(actions);
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const errors = Paso.state.submitField(session, input.value);
+      if (errors[key]) {
+        const obstacle = session.scenario.challenge;
+        const baseline = session.active.obstacle && obstacle?.field === key &&
+          input.value.trim() === obstacle.corrupt(session.scenario.expected[key]);
+        if (document.activeElement === input) error.setAttribute("role", "alert");
+        else error.removeAttribute("role");
+        const message = "Revise este dato. " + (baseline ? obstacle.feedback : Paso.mission.fieldMessages[key]);
+        if (error.textContent !== message) error.textContent = message;
+        input.setAttribute("aria-invalid", "true");
+        input.focus();
+      } else if (session.active.completed) context.advance();
+      else context.fieldChanged();
+    });
+    panel.append(form);
+    return [input];
+  }
+
+  Paso.practiceForm = { render };
+})();

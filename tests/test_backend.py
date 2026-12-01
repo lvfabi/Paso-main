@@ -25,6 +25,10 @@ class VariantTests(unittest.TestCase):
         self.assertIn('lang="es-CL"', self.client.get("/").text)
         self.assertIn('data-connected="true"', self.client.get("/index.html").text)
         self.assertEqual(self.client.get("/js/main.js").status_code, 200)
+        clip = self.client.get("/audio/documento-asistencia-2.mp3")
+        self.assertEqual(clip.status_code, 200)
+        self.assertEqual(clip.headers["content-type"], "audio/mpeg")
+        self.assertTrue(clip.content.startswith(b"ID3"))
 
     def test_no_configuration(self):
         with patch.dict(os.environ, {"OPENAI_API_KEY": "", "OPENAI_MODEL": ""}):

@@ -59,3 +59,20 @@ La navegación incluye Mis solicitudes. Al confirmar se emite un comprobante fic
 | frontend/js/services/receipts.js | Emisión en memoria y descarga de comprobantes |
 | frontend/js/screens/office.js | Ficha y carpeta de solicitudes |
 | ACCESIBILIDAD.md | Relación entre fuentes, decisiones y comprobaciones |
+
+## Pistas, ficha por dato y guía con voz
+
+El objetivo, el título elegible y las pistas del documento comparten el catálogo de certificados de `data/mission.js`. La guía obtiene el texto correspondiente al escenario. El formulario presenta un dato ficticio por pantalla dentro del paso 4. El motor guarda el índice y el borrador en la sesión y comprueba únicamente el dato enviado. Avanzar o volver entre datos conserva el mismo intento. En pantallas estrechas, dos botones alternan el trámite y su guía en el mismo espacio.
+
+| Ruta | Responsabilidad |
+|---|---|
+| frontend/js/ui/practice-form.js | Dato actual, referencia para copiar, errores y navegación entre campos |
+| frontend/js/ui/guide.js | Personaje, pistas escritas, escucha a petición y regreso al trámite |
+| frontend/js/services/hint-player.js | Una reproducción a la vez y parada al navegar, ocultar la guía o salir de la pestaña |
+| frontend/styles/practice.css | Ficha, énfasis del objetivo, guía compacta y movimiento opcional |
+| frontend/audio/ | Clips MP3 generados a partir de las pistas revisadas, con atribución en CREDITOS.md |
+| scripts/generar-pistas.py | Herramienta de edición para regenerar el audio local de las pistas |
+| tests/practica_browser.py | Pruebas opcionales de teclado, reflujo y reproducción en Chromium con recursos del repositorio |
+| docs/capturas/ | Dos vistas generadas durante la prueba de los pasos 3 y 4 |
+
+Cada pista tiene un grupo de audio y un nivel. La reproducción lee un archivo del proyecto únicamente al pulsar Escuchar pista. Comparte la pista visible y permite detenerla o repetirla. El personaje se mueve durante la reproducción si la preferencia del dispositivo admite movimiento. La guía no utiliza micrófono, servicios de voz remotos ni texto introducido por participantes. El modelo de voz y las herramientas de generación solo se usan al preparar los clips.

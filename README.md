@@ -6,7 +6,14 @@ El prototipo incluye una misión ficticia de seis pasos, tres niveles, ayudas a 
 
 ## Abrir sin conexión
 
-Desde la carpeta clonada de Paso-main, abra `frontend/index.html` con un navegador moderno que admita JavaScript y Blob. Mantenga las carpetas CSS y JS junto al archivo. En el directorio, elija **Ver ficha de certificados** y luego **Iniciar solicitud**. La guía ofrece un ejemplo para cada paso. **Mis solicitudes** permite consultar el borrador o descargar un certificado emitido. **Retomar mi práctica** vuelve al paso que estaba realizando. Para actualizar una copia clonada desde GitHub puede ejecutar `git pull --ff-only` y recargar la página. El recorrido usa scripts clásicos y contenido local. En este modo el refuerzo usa el catálogo revisado sin solicitudes de red.
+Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegador. Mantenga las carpetas `styles`, `js` y `audio` junto al archivo. Para actualizar desde la terminal de VS Code en esa carpeta, ejecute `git pull --ff-only` y recargue la página.
+
+1. En el directorio, elija **Ver ficha de certificados** y luego **Iniciar solicitud**.
+2. En **Seleccione un certificado**, compare la palabra destacada en el objetivo con las opciones. La segunda pista nombra el título exacto del nivel.
+3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. Al terminar el correo, **Comprobar información** abre la revisión.
+4. Para escuchar a **Lía**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar pista**. Puede detenerla, volver a escucharla o usar **Pedir una pista** para avanzar a la siguiente. **Volver al trámite** recupera el campo o la opción donde estaba. Los 30 audios están incluidos en español y requieren un navegador con reproducción MP3 para escucharlos.
+
+**Mis solicitudes** permite consultar el borrador o descargar el certificado emitido. **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
 
 ## Iniciar con el backend
 
@@ -44,6 +51,16 @@ NODE_PATH=/tmp/paso-qa/node_modules node --test tests/dom-tests.cjs
 
 Node 20 o posterior para el motor y el contraste. Use Node 24 para la prueba opcional con jsdom. Las pruebas Python usan las dependencias del backend. Vea el registro de ejecución en [ACCESIBILIDAD.md](ACCESIBILIDAD.md) y el guion en [demo-script.md](demo-script.md).
 
+Para repetir las comprobaciones de teclado, descarga, audio y tamaños de pantalla en Chromium, instale Playwright solo en el entorno de pruebas:
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/practica_browser.py -v
+```
+
+También puede indicar la ruta de un Chromium instalado con `CHROMIUM_PATH`. El navegador de prueba recibe los archivos del repositorio mediante un origen interceptado en memoria.
+
 Use el enlace **Modo equipo** al pie o agregue `#equipo` a la dirección. Puede saltar a un nivel o cargar un desempeño ficticio para mostrar la recomendación. La sesión de demostración tiene intentos propios y una etiqueta en pantalla y en el resumen. Puede volver a la sesión previa o iniciar una limpia con confirmación. En la sesión normal, **Empezar de nuevo** borra el progreso con confirmación y mantiene los ajustes. Recargar borra progreso y ajustes de la pestaña.
 
 Para alojamiento estático puede publicar únicamente `frontend/` en un servidor HTTP de archivos o un host de páginas estáticas. El catálogo revisado funciona igual en ese alojamiento. La variante conectada requiere un proceso FastAPI y credenciales del lado servidor. La entrega es para ejecución local.
@@ -60,12 +77,16 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | DECLARACION.md | Alcance y evidencia | Producto y pruebas | Cambia lo comprobado |
 | ACCESIBILIDAD.md | Registro de evaluación | Interfaz y pruebas | Se ejecuta otra comprobación |
 | demo-script.md | Secuencia de presentación | Modo equipo y resumen | Cambia la demo |
+| docs/capturas/*.png | Capturas generadas del objetivo en escritorio y del correo en celular | README y comprobaciones | Cambian estas dos vistas |
 | .gitignore | Excluir secretos, entorno y caché | Git y Python | Aparece un nuevo archivo temporal |
 | frontend/index.html | Landmarks, ajustes y carga | CSS y scripts | Añade un módulo de entrada |
 | frontend/styles/tokens.css | Colores y alto contraste | Script de contraste | Cambia la paleta |
 | frontend/styles/base.css | Tipografía, foco, impresión y reflujo | Todas las pantallas | Cambia un comportamiento global |
 | frontend/styles/components.css | Tarjetas, botones y campos | Componentes UI | Cambia un patrón visual |
 | frontend/styles/portal.css | Portada, catálogo y solicitud por etapas | HTML y pantallas | Cambia la presentación del portal |
+| frontend/styles/practice.css | Dato destacado, guía en una columna y personaje con movimiento opcional | Formulario y guía | Cambian los pasos o los controles de voz |
+| frontend/audio/CREDITOS.md | Licencia de la voz y regeneración de los clips | Pistas y herramienta de edición | Cambia la voz o el procedimiento |
+| frontend/audio/*.mp3 | 30 clips generados con el texto de las pistas | Guía y reproductor | Cambia una pista o una variante de documento |
 | frontend/js/config.js | Plazo del cliente y ajustes | Accesibilidad y proveedor | Cambia la escala de texto |
 | frontend/js/main.js | Composición, pantallas y sesiones | Motor y pantallas | Cambia una transición |
 | frontend/js/data/mission.js | Niveles, perfil, textos y catálogo | Motor, pantalla de práctica y proveedor | Cambia la misión |
@@ -75,8 +96,10 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/js/core/adaptation.js | Selección del repaso y motivo | Métricas y resultados | Cambia el umbral |
 | frontend/js/services/scenario-provider.js | Solicitud y respaldo local | Configuración, catálogo y backend | Cambia la ruta o contrato |
 | frontend/js/services/receipts.js | Emitir y descargar certificados ficticios | Solicitud, carpeta y modo equipo | Cambia el contenido del comprobante |
+| frontend/js/services/hint-player.js | Reproducir y detener un solo clip, avisar del resultado | Guía, navegación y pestaña | Cambia el comportamiento del audio |
 | frontend/js/services/summary.js | Agregados y texto copiable | Métricas y resultados | Cambia un indicador |
 | frontend/js/ui/guide.js | Guía de práctica, ejemplos resueltos y registro de ayudas | Contenido y pantallas | Cambia la interacción con la guía |
+| frontend/js/ui/practice-form.js | Referencia, campo, error y avance entre datos | Pantalla de misión y motor | Cambia la presentación de un dato |
 | frontend/js/ui/components.js | Controles, columnas y acceso por teclado a los paneles | Pantallas y contenido | Cambia un componente compartido |
 | frontend/js/ui/accessibility.js | Tamaño, contraste y foco | Ajustes y controlador | Cambia una preferencia |
 | frontend/js/screens/home.js | Portada, buscador y catálogo | Controlador | Cambia el inicio |
@@ -91,12 +114,14 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | backend/requirements.txt | Dependencias de Python | FastAPI y pruebas | Se actualizan versiones |
 | backend/.env.example | Referencia de variables | Uvicorn y proveedor | Cambia una variable |
 | scripts/contrast-check.cjs | Contraste de pares de uso | Paleta CSS | Cambia una combinación |
+| scripts/generar-pistas.py | Síntesis y codificación de archivos de voz durante la edición | Contenido y MP3 | Cambia un texto de pista o la voz |
 | tests/core-tests.cjs | Regresiones del motor | Motor y contenido | Cambia una regla |
 | tests/dom-tests.cjs | Recorrido y respaldo en DOM simulado | Interfaz y servicios | Cambia el flujo principal |
+| tests/practica_browser.py | Teclado, descarga, reflujo y reproducción en Chromium | Archivos distribuidos en frontend | Cambian los controles o la navegación |
 | tests/test_backend.py | Contrato, servicio y respaldo | FastAPI y escenarios | Cambia el contrato |
 | .git/, .venv/, __pycache__/ | Metadatos y archivos generados | Git y Python | Los mantiene cada herramienta |
 
-- Para cambiar una instrucción, edite `prompt` en `mission.js`. Los ejemplos y pistas de la guía están en `guidance.js`.
+- Para cambiar la instrucción de verificación, edite `prompt` en `mission.js`. Los ejemplos y pistas de la guía están en `guidance.js`. Si edita una pista, regenere sus MP3 y ejecute las pruebas de interfaz. [Instrucciones de voz](frontend/audio/CREDITOS.md)
 - Para agregar un perfil, añádalo a `profiles` con datos ficticios y dominio reservado `example.com`. Selecciónelo en `levels`. Si se ofrece en el refuerzo, actualice ambos catálogos.
 - Para cambiar el umbral de tres pistas más intentos incorrectos, edite `adaptation.js` y compruebe sus pruebas.
 - Para agregar una plantilla de ejercicio, actualice contratos y catálogo de backend, validador de frontend, caso de respaldo y representación. Pruebe combinaciones válidas e inválidas.

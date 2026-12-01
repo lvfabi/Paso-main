@@ -5,6 +5,7 @@
     demo03: { nombre: "Persona Muestra", documento: "DEMO-2403", correo: "practica03@example.com" }
   };
   const fields = { nombre: "Nombre", documento: "Documento", correo: "Correo de práctica" };
+  const certificateTypes = { participacion: "participación", asistencia: "asistencia", inscripcion: "inscripción" };
   const skills = {
     encontrar_y_elegir: "Encontrar y elegir",
     verificacion: "Verificar el ingreso",
@@ -21,7 +22,7 @@
       prompt: "Ingrese el código que aparece en el mensaje de esta página.", fields: ["codigo"] },
     { id: "documento", skill: "encontrar_y_elegir", kind: "choice", title: "Seleccione un certificado",
       prompt: "Elija el certificado que necesita para su taller.",
-      options: [["participacion","Certificado de participación"],["asistencia","Certificado de asistencia"],["inscripcion","Certificado de inscripción"]] },
+      options: Object.entries(certificateTypes).map(([id, word]) => [id, "Certificado de " + word]) },
     { id: "formulario", usesChallenge: true, skill: "completar_formulario", kind: "fields", title: "Datos del solicitante",
       prompt: "Copie los datos ficticios de la ficha en los campos correspondientes.", fields: Object.keys(fields) },
     { id: "revision", skill: "revisar_informacion", kind: "review", title: "Revisión de la solicitud",
@@ -73,9 +74,9 @@
     const profile = profiles[info.profile];
     return {
       steps, profile, normalize, guide: info.challenge, target: steps[2].options.find(([id]) => id === info.target)[1],
-      expected: { ...profile, codigo: info.code }, selections: { documento: info.target },
+      targetWord: certificateTypes[info.target], expected: { ...profile, codigo: info.code }, selections: { documento: info.target },
       challenge: challenges[info.challenge], origin: "reviewed"
     };
   }
-  Paso.mission = { fields, skills, levels, profiles, challenges, descriptions, fieldMessages, instructions, fallback, setup };
+  Paso.mission = { fields, skills, levels, profiles, challenges, descriptions, certificateTypes, fieldMessages, instructions, fallback, setup };
 })();

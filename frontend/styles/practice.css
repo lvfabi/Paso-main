@@ -1,0 +1,73 @@
+.screen-mission .page-head h1 { font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem); }
+.screen-mission .work-panel { gap: .5rem; }
+.step-documento > h2, .step-formulario > h2, .step-refuerzo > h2 { font-size: 1.15rem; }
+.step-documento > .goal-note { width: fit-content; font-size: 1.08rem; font-weight: 650; }
+.goal-note .document-word, .hint-match .document-word {
+  background: var(--warm); color: var(--on-warm); text-decoration: underline; text-underline-offset: .13em;
+}
+.step-documento .choice-row { padding-block: .38rem; }
+.task-form { gap: .6rem; }
+.task-form .field-count { color: var(--muted); font-size: 1rem; font-weight: 600; }
+.field-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem; }
+.field-reference {
+  display: grid; gap: .06rem; width: 100%; max-width: 100%; padding: .45rem .75rem;
+  border: 1px solid var(--copy-ink); border-inline-start: .3rem solid var(--copy-ink);
+  border-radius: .3rem; background: var(--copy-bg); color: var(--ink);
+}
+.field-reference span { font-weight: 600; }
+.field-reference strong { font-size: 1.18rem; color: var(--copy-ink); overflow-wrap: anywhere; }
+.field-actions button { flex: 0 1 auto; }
+.field input[aria-invalid="true"] { border-style: dashed; }
+.guide-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.guide-heading h2 { min-width: 0; }
+.step-layout .practice-guide { flex-basis: 16rem; gap: .5rem; padding: clamp(.65rem, 1.6vw, .95rem); }
+.step-layout .practice-guide button { padding: .32rem .58rem; }
+.guide-feedback:empty, .audio-status:empty { display: none; }
+.audio-status { color: var(--ink); }
+.listen { color: var(--on-banner); background: var(--banner); border-color: var(--banner); }
+:root[data-contrast="true"] .listen { border-color: var(--line); }
+.listen:focus-visible { outline-color: var(--focus); }
+
+/* Loica de perfil. Solo el pico se mueve y solamente al reproducir una pista. */
+.loica {
+  position: relative; display: inline-block; flex: none; width: 3.35rem; height: 3.05rem;
+  border-radius: 48% 52% 46% 54%; background: #f8dfa6;
+}
+.loica i { position: absolute; display: block; }
+.loica-tail { top: 55%; left: 6%; width: 36%; height: 15%; border-radius: 10% 25% 25% 50%; background: #473c35; transform: rotate(17deg); }
+.loica-body {
+  top: 33%; left: 25%; width: 48%; height: 48%; border-radius: 58% 35% 55% 54%;
+  background: #bc4027; transform: rotate(-20deg); box-shadow: inset .18rem .22rem #6d5748;
+}
+.loica-wing {
+  top: 44%; left: 24%; width: 31%; height: 24%; border-radius: 80% 30% 75% 12%;
+  background: #634d40; transform: rotate(-12deg); border-bottom: .11rem solid #e2c299;
+}
+.loica-head {
+  top: 20%; left: 49%; width: 27%; height: 32%; border-radius: 54% 65% 46% 45%; background: #473a32;
+}
+.loica-head::before { content: ""; position: absolute; top: 32%; left: 30%; width: 60%; height: 16%; background: #fce9bc; transform: rotate(-13deg); border-radius: 60%; }
+.loica-head::after { content: ""; position: absolute; top: 46%; left: 55%; width: 17%; height: 15%; background: white; border-radius: 50%; }
+.loica-beak { top: 35%; left: 73%; width: 20%; height: 12%; }
+.loica-beak::before, .loica-beak::after {
+  content: ""; position: absolute; inset: 0; background: #70532d; clip-path: polygon(0 0, 100% 55%, 0 62%);
+}
+.loica-beak::after { background: #805f35; clip-path: polygon(0 58%, 100% 55%, 0 100%); transform-origin: left center; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-speaking .loica-beak::after { animation: loica-voz .32s ease-in-out infinite alternate; }
+  @keyframes loica-voz { to { transform: rotate(25deg); } }
+}
+
+/* Un solo panel en el mismo espacio. Ambos siguen en el flujo en pantallas amplias. */
+@container (width < 43rem) {
+  .step-layout[data-panel="work"] > .practice-guide, .step-layout[data-panel="guide"] > .work-panel { display: none; }
+  .step-layout > .work-panel, .step-layout > .practice-guide { flex-basis: 100%; }
+  .step-documento .choice-description { display: none; }
+  .step-documento .row-arrow { display: none; }
+  .step-documento .choice-row, .step-documento > .goal-note { padding-inline: .45rem; }
+  .step-documento > .goal-note { font-size: 1rem; }
+  .field-reference strong { font-size: 1.08rem; }
+  .field-reference { padding-inline: .5rem; }
+  .field-actions .primary, .field-toolbar .panel-jump { padding-inline: .4rem; }
+  .step-documento .choice-list { gap: .32rem; }
+}

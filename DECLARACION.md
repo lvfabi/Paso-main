@@ -7,19 +7,21 @@
 - Misión ficticia con seis acciones y tres niveles. El último cambia el documento objetivo. Un formulario precargado presenta un obstáculo en el Nivel 2.
 - Verificación mediante un código visible en la misma pantalla, sin SMS, autenticación ni plataforma oficial. El documento se construye localmente con un rótulo de práctica y un número ficticio.
 - Ayudas escritas previamente que incluyen una explicación, un ejemplo resuelto por paso y tres niveles de pista. Abrir un ejemplo registra una ayuda. Los ajustes de tamaño y contraste viven en la pestaña.
+- El segundo nivel de pista del certificado nombra el título que pide el escenario y señala la palabra que lo distingue. En la ficha se presenta un dato por vez, con un valor de referencia rotulado. Volver al dato anterior conserva el borrador y el intento.
+- Lía, una loica ilustrada, reproduce a petición una de 30 pistas de voz en español. Los MP3 se prepararon con síntesis de voz antes de distribuir el proyecto. El pico se mueve mientras suena el clip si el dispositivo permite movimiento. Escuchar de nuevo conserva el nivel de pista y registra la escucha como ayuda. [Créditos de voz](frontend/audio/CREDITOS.md)
 - Motor de reglas para comprobar respuestas, medir acciones explícitas y explicar una sugerencia. El resumen separa obstáculos, errores, correcciones y ayudas. La regla orientativa revisa el último intento por paso.
 - Modo equipo con intentos separados, selección de nivel y caso ficticio rotulado.
 - Resumen con historial, origen, campo de copia manual, opción de copia y estilos de impresión. Se mantienen únicamente datos de sesión en memoria.
 
 ## IA y respaldo
 
-Solo el refuerzo de formulario puede usar IA. El proveedor puede proponer una de dos combinaciones. Las instrucciones, perfiles, obstáculos, respuesta correcta y plantilla fueron escritos previamente. El Nivel 3 y el respaldo usan contenido local revisado para el prototipo. El modelo no evalúa al participante. Su entrada contiene IDs, plantilla, dificultad y conteos, sin valores escritos en el formulario. Pydantic y el catálogo impiden incorporar instrucciones externas o datos nuevos. Una combinación admitida puede ser poco pertinente para la persona y debe revisarse antes de ampliar el catálogo.
+Durante la práctica, solo el refuerzo de formulario puede consultar un modelo. El proveedor puede proponer una de dos combinaciones. Las instrucciones, perfiles, obstáculos, respuesta correcta y plantilla fueron escritos previamente. El Nivel 3 y el respaldo usan contenido local revisado para el prototipo. El motor evalúa las respuestas. La entrada del modelo contiene IDs, plantilla, dificultad y conteos. Pydantic y el catálogo restringen las instrucciones y datos a las combinaciones permitidas. Una combinación admitida puede ser poco pertinente para la persona y debe revisarse antes de ampliar el catálogo. La guía reproduce el audio incluido en el proyecto y puede usarse aunque el backend esté apagado.
 
 ## Evidencia y pendientes
 
-Pasaron siete pruebas del motor, seis de DOM simulado, seis del backend y 58 comprobaciones de contraste. También se midió la disposición de cuatro pantallas con un renderizador estático. El modo local, el contenido de la descarga, los cambios de foco, el resumen y la separación del modo equipo se ejercitaron mediante simulación DOM. Las pruebas del backend usan dobles para las respuestas del proveedor y verifican el respaldo real sin configuración.
+Pasaron ocho pruebas del motor, diez de DOM simulado, seis del backend, cuatro en Chromium y 62 comprobaciones de contraste. Chromium completó los tres niveles por teclado, descargó el documento y reprodujo una pista del certificado. A 320 × 640 y 360 × 640 la referencia y la acción principal de cada dato quedaron a la vista con el tamaño de texto inicial. Las pruebas incluyeron ambos certificados objetivo, la correspondencia de los 30 archivos de voz con sus textos y los controles de parada y movimiento reducido. Las pruebas del backend usan dobles para las respuestas del proveedor y verifican el respaldo real sin configuración.
 
-Generación en vivo pendiente por falta de clave y modelo. Queda pendiente comprobar el navegador real, incluida la apertura directa, tamaños de pantalla, zoom, teclado completo, descarga y lector de pantalla. Consulte el registro de métodos y resultados en [ACCESIBILIDAD.md](ACCESIBILIDAD.md).
+La generación en vivo sigue pendiente por falta de clave y modelo. Chromium recibió archivos locales mediante un origen de prueba interceptado. Quedan pendientes la apertura con doble clic en equipos de participantes, el zoom nativo, Safari, Firefox, el lector de pantalla y la escucha en parlantes físicos. Las sesiones con personas mayores permitirían evaluar si las pistas se entienden y si se encuentra el siguiente control. [Métodos y resultados](ACCESIBILIDAD.md)
 
 ## Indicadores del proyecto y contribución potencial
 
