@@ -6,9 +6,11 @@
     const title = el("h2", receipt.title);
     title.id = "certificado-" + receipt.folio;
     card.setAttribute("aria-labelledby", title.id);
-    const download = button("Descargar documento de práctica", () => Paso.receipts.download(receipt), "primary");
-    const data = list({ "Titular de práctica": receipt.holder, "Folio de la solicitud": receipt.folio });
+    const download = button("Descargar certificado", () => Paso.receipts.download(receipt), "primary");
+    const data = el("p", "Folio · ");
+    data.append(el("strong", receipt.folio));
     data.lastElementChild.id = "folio-" + receipt.folio;
+    download.setAttribute("aria-label", "Descargar documento de práctica");
     download.setAttribute("aria-describedby", title.id + " " + data.lastElementChild.id);
     card.append(el("p", "✓  Certificado emitido", "issued"), title,
       el("p", "Documento de práctica · Sin validez", "receipt-caption"), data, download);
@@ -21,13 +23,13 @@
     const panel = el("section", "", "work-panel stack service-file");
     panel.append(el("h2", "Ficha del trámite"),
       list({
-        "Para qué sirve": "Permite guardar una copia de su participación, asistencia o inscripción a un taller.",
-        "Qué necesita": "El código y la ficha de persona ficticia que aparecerán en esta práctica.",
-        "Qué recibirá": "Un certificado de práctica descargable con un folio para identificarlo."
+        "Para qué sirve": "Acreditar una actividad de taller.",
+        "Qué necesita": "El código y la ficha ficticia de Paso.",
+        "Qué recibirá": "Un certificado con folio."
       }), start);
     root.append(pageHead("Certificados de talleres", "Paso 1 de 6 · Servicio elegido"),
       split(Paso.guide.forStep(session, "ficha", [start]), panel),
-      button("Repetir este paso", context.repeat, "subtle"));
+      button("Repetir este paso", context.repeat, "subtle practice-actions"));
   }
 
   function folder(root, context) {

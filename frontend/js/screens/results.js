@@ -10,9 +10,8 @@
       root.append(el("h1", "Terminó el refuerzo"), el("p", "Corrigió el correo con la tarjeta de práctica."),
         button("Continuar al Nivel 3", () => context.start(3), "primary"));
     } else if (session.level === 2) {
-      root.append(el("h1", "Su siguiente actividad"), box(el("h2", "Recomendación orientativa"),
-        el("p", recommendation?.reason ?? "Puede continuar al Nivel 3."),
-        el("p", "Esta sugerencia se basa en los intentos de esta práctica.")));
+      root.append(el("h1", "Su siguiente actividad"), box(el("h2", "Sugerencia orientativa"),
+        el("p", recommendation?.reason ?? "Puede continuar al Nivel 3.")));
       const status = el("p");
       status.setAttribute("role", "status");
       if (recommendation?.step) root.append(button("Practicar la actividad sugerida", async control => {
@@ -27,7 +26,8 @@
     } else {
       root.append(el("h1", "Terminó el nivel Aplicar"), el("p", "Eligió un documento distinto y reconoció el resultado en esta práctica."));
     }
-    root.append(button("Repetir este nivel", () => context.start(session.level)), button("Empezar de nuevo", context.reset));
+    root.append(button("Repetir este nivel", () => context.start(session.level)));
+    document.querySelector("#step-options").append(button("Empezar de nuevo", context.reset));
     if (Paso.summary) root.append(button("Ver resumen de la sesión", context.summary));
   }
   Paso.results = results;

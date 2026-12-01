@@ -52,6 +52,7 @@
     input.setAttribute("aria-describedby", [card.id, error.id].join(" "));
     const field = el("div", "", "field");
     field.append(label, input, error);
+    if (!verify && total === 1) card.firstElementChild.replaceWith(label);
     form.append(card, field);
 
     const last = index + 1 === total;

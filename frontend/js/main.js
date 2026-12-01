@@ -10,6 +10,9 @@
   function render(focus = true) {
     Paso.hintPlayer.stop();
     const screen = session.portalView ?? session.screen;
+    document.querySelector("#office-menu").open = false;
+    const options = document.querySelector("#step-options");
+    options.replaceChildren();
     root.replaceChildren();
     root.className = "stack screen-" + screen;
     catalogControl.removeAttribute("aria-current");
@@ -18,6 +21,8 @@
     if (screen === "folder") folderControl.setAttribute("aria-current", "page");
     if (session.demo) root.append(Paso.ui.el("p", "Solo demostración · Datos de demostración", "kicker"));
     screens[screen](root, context());
+    const actions = root.querySelector(".practice-actions");
+    if (actions) options.append(actions);
     document.title = root.querySelector("h1").textContent + " · Paso";
     if (focus) Paso.access.focusTitle(root);
   }
@@ -46,6 +51,7 @@
   function openFile() {
     session.screen = "file";
     render();
+    Paso.clara.gesture("welcome");
   }
 
   function firstServiceAttempt() {
@@ -80,6 +86,7 @@
       session.screen = "end";
     }
     render();
+    Paso.clara.gesture("nod");
   }
 
   function reset() {
@@ -94,6 +101,7 @@
     return { session, start, advance, reset, resume, openFile, openFromCatalog,
       fieldChanged: () => {
         render(false);
+        Paso.clara.gesture("nod");
         const current = root.querySelector("#dato-actual");
         current.focus();
         Paso.access.frameStep(root, current);
@@ -145,10 +153,11 @@
 
   catalogControl.onclick = () => view("home");
   folderControl.onclick = () => view("folder");
-  document.querySelector('footer a[href="#equipo"]').addEventListener("click", event => {
+  document.querySelector('#office-menu a[href="#equipo"]').addEventListener("click", event => {
     if (location.hash === "#equipo") { event.preventDefault(); route(); }
   });
   window.addEventListener("hashchange", route);
+  document.querySelector(".office-menu-body .settings").after(Paso.clara.settings());
   Paso.access.connect();
   render(false);
   if (location.hash === "#equipo") route();

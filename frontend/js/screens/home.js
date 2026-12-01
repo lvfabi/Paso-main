@@ -1,7 +1,7 @@
 (() => {
   const { el, button } = Paso.ui;
   const services = [
-    { title: "Certificados de talleres", description: "Obtenga un certificado de participación, asistencia o inscripción.", icon: "document", available: true },
+    { title: "Certificados de talleres", description: "Solicite el comprobante de su taller.", icon: "document", available: true },
     { title: "Reserva de horas", description: "Practique cómo elegir un día y una hora de atención.", icon: "calendar" },
     { title: "Inscripción a talleres", description: "Practique cómo elegir un taller y reservar un cupo.", icon: "tracking" }
   ];
@@ -53,6 +53,8 @@
         if (!card.hidden) found++;
       }
       clear.hidden = !input.value.trim();
+      const future = entries[1].card.closest("details");
+      if (future) future.open = terms.length > 0 && entries.slice(1).some(entry => !entry.card.hidden);
       empty.hidden = found > 0;
       status.textContent = found === 1 ? "1 trámite encontrado" : `${found} trámites encontrados`;
     }
@@ -79,10 +81,16 @@
     const directory = el("section", "", "work-panel stack");
     directory.setAttribute("aria-labelledby", heading.id);
     const rows = el("div", "", "service-directory");
-    rows.append(...entries.map(entry => entry.card));
-    directory.append(heading, search(entries, status, empty), status, empty, rows);
+    rows.append(entries[0].card);
+    const future = el("details");
+    future.append(el("summary", "Otros servicios"), ...entries.slice(1).map(entry => entry.card));
+    const finder = el("details");
+    finder.append(el("summary", "Buscar en el catálogo"), search(entries, status, empty));
+    const more = el("details");
+    more.append(el("summary", "Más servicios y búsqueda"), finder, future);
+    directory.append(heading, rows, more, status, empty);
     const title = Paso.ui.pageHead("Trámites en línea", "Oficina virtual");
-    if (context.session.screen === "home") title.append(el("p", "Su encargo es conseguir un certificado de un taller de cerámica."));
+    if (context.session.screen === "home") title.append(el("p", "Consiga un certificado para su taller."));
     root.append(title, Paso.ui.split(Paso.guide.introduction(context), directory));
 
   }

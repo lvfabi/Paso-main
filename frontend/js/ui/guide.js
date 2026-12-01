@@ -36,14 +36,11 @@
   function frame(withVoice = false) {
     const guide = el("aside", "", "practice-guide stack");
     guide.setAttribute("aria-labelledby", "guide-heading");
-    const heading = el("h2", withVoice ? "Lía, su guía" : "Guía de práctica");
+    const heading = el("h2", withVoice ? "Clara, su guía" : "Guía de práctica");
     heading.id = "guide-heading";
     if (withVoice) {
       const header = el("div", "", "guide-heading");
-      const bird = el("span", "", "loica");
-      bird.setAttribute("aria-hidden", "true");
-      for (const part of ["tail", "body", "wing", "head", "beak"]) bird.append(el("i", "", "loica-" + part));
-      header.append(bird, heading);
+      header.append(Paso.clara.portrait(), heading);
       guide.append(header);
     } else guide.append(heading);
     return guide;
@@ -122,7 +119,10 @@
 
     let tier = session.guideHints[content.audioGroup] ?? 0;
     let speaking = false;
+    let explanation = false;
     function showHint() {
+      explanation = false;
+      listen.textContent = "Escuchar pista";
       message.textContent = "Pista " + tier + " de 3. " + content.hints[tier - 1];
       if (tier >= 2) showWord(true);
       if (tier === 3) highlight(true);
@@ -145,16 +145,18 @@
         Paso.hintPlayer.stop();
         return;
       }
-      if (tier) showHint();
-      else requestHint();
+      if (!explanation) {
+        if (tier) showHint();
+        else requestHint();
+      }
       let counted = false;
-      Paso.hintPlayer.play(content.audioGroup, tier, state => {
+      Paso.hintPlayer.play(content.audioGroup, explanation ? "explicacion" : tier, state => {
         speaking = state === "loading" || state === "playing";
-        listen.textContent = speaking ? "Detener voz" : "Escuchar pista";
+        listen.textContent = speaking ? "Detener voz" : explanation ? "Escuchar explicación" : "Escuchar pista";
         guide.classList.toggle("is-speaking", state === "playing");
         if (state === "playing" && !counted) {
           counted = true;
-          session.active.aids.push("escucha de pista");
+          session.active.aids.push(explanation ? "escucha de explicación" : "escucha de pista");
         }
         audioStatus.textContent = state === "error" ? "El audio no pudo reproducirse. Puede leer la pista y volver a escucharla." : "";
       });
@@ -168,12 +170,16 @@
         Paso.hintPlayer.stop();
         audioStatus.textContent = "";
         session.active.aids.push("explicación");
+        explanation = true;
+        listen.textContent = "Escuchar explicación";
         message.textContent = content.explanation;
       }),
       button("Intentarlo sin indicaciones", () => {
         Paso.hintPlayer.stop();
         session.active.aids.push("ocultar indicaciones");
         session.hiddenHelp = true;
+        explanation = false;
+        listen.textContent = "Escuchar pista";
         direction.hidden = example.hidden = panel.hidden = true;
         exampleButton.setAttribute("aria-expanded", "false");
         exampleButton.textContent = "Ver un ejemplo";

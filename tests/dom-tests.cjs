@@ -79,6 +79,7 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
       }
       click("Confirmar y enviar solicitud");
       click("Descargar documento de práctica");
+      click("Continuar a la pregunta");
       click("Hay una confirmación y un número");
       if (level === 1) click("Continuar al Nivel 2");
       if (level === 2) {
@@ -226,7 +227,8 @@ test("El ejemplo enseña con otros datos, conserva el foco y permite volver al m
     click("Retomar mi práctica");
     click("Repetir este paso");
     assert.equal(document.querySelector(".receipt").textContent, issued);
-    click("Hay una confirmación y un número");
+    click("Continuar a la pregunta");
+      click("Hay una confirmación y un número");
     click("Ver resumen de la sesión");
     const report = document.querySelector("textarea").value;
     assert.match(report, /Otras ayudas: ejemplo, ocultar indicaciones/);
@@ -381,8 +383,8 @@ test("Cada pista reproducible tiene un MP3 local con la transcripción de la int
     const clips = new Set();
     function check(key, scenario) {
       const content = Paso.guidance.forStep(key, scenario);
-      content.hints.forEach((hint, index) => {
-        const name = content.audioGroup + "-" + (index + 1) + ".mp3";
+      [...content.hints, content.explanation].forEach((hint, index) => {
+        const name = content.audioGroup + "-" + (index === 3 ? "explicacion" : index + 1) + ".mp3";
         const bytes = fs.readFileSync(path.join(frontend, "audio", name));
         assert.equal(bytes.subarray(0, 3).toString(), "ID3", name);
         assert.ok(bytes.includes(Buffer.from(hint, "utf8")), name);

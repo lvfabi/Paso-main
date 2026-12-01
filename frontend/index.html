@@ -15,18 +15,45 @@
 <a class="skip" href="#contenido">Ir al contenido</a>
 <header class="header"><div class="header-inner">
 <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><div>Paso<span class="brand-caption">Portal Ciudadano de Práctica</span></div></div>
-<div class="settings" role="group" aria-label="Ajustes de accesibilidad">
+<details id="office-menu"><summary aria-label="Menú y ajustes">Menú</summary><div class="office-menu-body"><div class="settings" role="group" aria-label="Ajustes de accesibilidad">
 <button id="smaller" aria-label="Reducir tamaño del texto">A−</button>
 <button id="larger" aria-label="Aumentar tamaño del texto">A+</button>
 <button id="contrast" aria-pressed="false">Contraste</button>
-</div></div>
+</div>
 <nav class="portal-nav" aria-label="Navegación del portal"><div class="portal-nav-inner">
 <button id="portal-catalog" type="button" aria-current="page">Trámites y servicios</button>
 <button id="portal-folder" type="button">Mis solicitudes</button>
-</div></nav></header>
+</div></nav><div id="step-options"></div><a href="#equipo">Modo equipo</a></div></details></div></header>
 <div class="notice">SIMULACIÓN · Datos ficticios · No se realiza ningún trámite real</div>
 <main id="contenido" tabindex="-1"></main>
-<footer><div>Portal Ciudadano de Práctica</div><a href="#equipo">Modo equipo</a></footer>
+
+<template id="retrato-clara"><svg class="cl-art" viewBox="0 0 1295 1215" aria-hidden="true" focusable="false">
+        <defs>
+          <image id="clara-original" width="1295" height="1215" href="assets/clara/clara.png"/>
+          <linearGradient id="clara-head-fade" x1="0" y1="680" x2="0" y2="785" gradientUnits="userSpaceOnUse"><stop stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient>
+          <linearGradient id="clara-body-fade" x1="0" y1="680" x2="0" y2="785" gradientUnits="userSpaceOnUse"><stop stop-color="black"/><stop offset="1" stop-color="white"/></linearGradient>
+          <mask id="clara-head-mask"><rect width="1295" height="1215" fill="url(#clara-head-fade)"/></mask>
+          <mask id="clara-body-mask"><rect width="1295" height="1215" fill="url(#clara-body-fade)"/></mask>
+          <linearGradient id="clara-skin" x1="0" y1="490" x2="0" y2="590" gradientUnits="userSpaceOnUse"><stop stop-color="#eaa06d"/><stop offset="1" stop-color="#eaa16e"/></linearGradient>
+        </defs>
+        <use href="#clara-original" mask="url(#clara-body-mask)"/>
+        <g class="cl-avatar-head">
+          <use href="#clara-original" mask="url(#clara-head-mask)"/>
+          <g class="cl-blink" opacity="0">
+            <path d="M504 379 Q552 349 610 377 L621 410 Q561 439 504 414 Z" fill="#eaa06d"/>
+            <path d="M512 399 Q554 418 607 393" fill="none" stroke="#50352c" stroke-width="5" stroke-linecap="round"/>
+            <path d="M694 357 Q743 339 795 365 L800 398 Q748 419 693 404 Z" fill="#eaa06d"/>
+            <path d="M703 382 Q743 400 790 378" fill="none" stroke="#50352c" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <g class="cl-mouth" opacity="0">
+            <path d="M574 518 Q657 499 778 509 L785 577 Q675 606 573 579 Z" fill="url(#clara-skin)"/>
+            <path class="cl-mouth-lip" d="M594 542 Q664 551 750 528 Q722 583 663 576 Q618 575 594 542 Z" fill="#b95d50"/>
+            <path class="cl-mouth-opening" d="M600 544 Q669 552 744 532 Q717 573 663 570 Q626 570 600 544 Z" fill="#522b2d"/>
+            <path class="cl-mouth-teeth" d="M606 545 Q670 552 739 535 L731 547 Q665 561 615 552 Z" fill="#f4e7d6"/>
+            <path d="M639 565 Q674 554 704 560 Q683 574 661 571 Z" fill="#d27d79"/>
+          </g>
+        </g>
+      </svg></template>
 <noscript>Active JavaScript en su navegador para iniciar la práctica.</noscript>
 <script src="js/config.js"></script>
 <script src="js/data/mission.js"></script>
@@ -40,6 +67,7 @@
 <script src="js/services/hint-player.js"></script>
 <script src="js/ui/components.js"></script>
 <script src="js/ui/practice-form.js"></script>
+<script src="js/ui/clara.js"></script>
 <script src="js/ui/guide.js"></script>
 <script src="js/ui/accessibility.js"></script>
 <script src="js/screens/home.js"></script>

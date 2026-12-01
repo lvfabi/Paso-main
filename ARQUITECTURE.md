@@ -76,3 +76,7 @@ El objetivo, el título elegible y las pistas del documento comparten el catálo
 | docs/capturas/ | Dos vistas generadas durante la prueba de los pasos 3 y 4 |
 
 Cada pista tiene un grupo de audio y un nivel. La reproducción lee un archivo del proyecto únicamente al pulsar Escuchar pista. Comparte la pista visible y permite detenerla o repetirla. El personaje se mueve durante la reproducción si la preferencia del dispositivo admite movimiento. La guía no utiliza micrófono, servicios de voz remotos ni texto introducido por participantes. El modelo de voz y las herramientas de generación solo se usan al preparar los clips.
+
+## Integración de Clara
+
+La guía monta el SVG y la imagen entregados en un componente local. Los gestos se activan con acciones del recorrido y se cancelan al cambiar de pantalla. El movimiento y la visibilidad se controlan en memoria. La explicación y las pistas proceden de guidance.js. El reproductor utiliza MP3 preparados con la voz chilena Copihue. Los menús desplegables conservan el acceso a navegación y ajustes en pantallas pequeñas.

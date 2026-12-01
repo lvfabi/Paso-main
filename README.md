@@ -6,12 +6,12 @@ El prototipo incluye una misión ficticia de seis pasos, tres niveles, ayudas a 
 
 ## Abrir sin conexión
 
-Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegador. Mantenga las carpetas `styles`, `js` y `audio` junto al archivo. Para actualizar desde la terminal de VS Code en esa carpeta, ejecute `git pull --ff-only` y recargue la página.
+Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegador. Mantenga las carpetas `styles`, `js`, `assets` y `audio` junto al archivo. Para actualizar desde la terminal de VS Code en esa carpeta, ejecute `git pull --ff-only` y recargue la página.
 
 1. En el directorio, elija **Ver ficha de certificados** y luego **Iniciar solicitud**.
 2. En **Seleccione un certificado**, compare la palabra destacada en el objetivo con las opciones. La segunda pista nombra el título exacto del nivel.
-3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. Al terminar el correo, **Comprobar información** abre la revisión.
-4. Para escuchar a **Lía**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar pista**. Puede detenerla, volver a escucharla o usar **Pedir una pista** para avanzar a la siguiente. **Volver al trámite** recupera el campo o la opción donde estaba. Los 30 audios están incluidos en español y requieren un navegador con reproducción MP3 para escucharlos.
+3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. Para consultar los ajustes o repetir el paso, abra **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
+4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar pista**. Puede detenerla, volver a escucharla o usar **Pedir una pista** para avanzar a la siguiente. **Volver al trámite** recupera el campo o la opción donde estaba. En **Necesito ayuda → Ver otra explicación** puede leer el texto y pulsar **Escuchar explicación**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 40 audios locales usan Copihue, una voz sintética femenina de español chileno.
 
 **Mis solicitudes** permite consultar el borrador o descargar el certificado emitido. **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
 
@@ -61,7 +61,7 @@ python tests/practica_browser.py -v
 
 También puede indicar la ruta de un Chromium instalado con `CHROMIUM_PATH`. El navegador de prueba recibe los archivos del repositorio mediante un origen interceptado en memoria.
 
-Use el enlace **Modo equipo** al pie o agregue `#equipo` a la dirección. Puede saltar a un nivel o cargar un desempeño ficticio para mostrar la recomendación. La sesión de demostración tiene intentos propios y una etiqueta en pantalla y en el resumen. Puede volver a la sesión previa o iniciar una limpia con confirmación. En la sesión normal, **Empezar de nuevo** borra el progreso con confirmación y mantiene los ajustes. Recargar borra progreso y ajustes de la pestaña.
+Use el enlace **Menú → Modo equipo** o agregue `#equipo` a la dirección. Puede saltar a un nivel o cargar un desempeño ficticio para mostrar la recomendación. La sesión de demostración tiene intentos propios y una etiqueta en pantalla y en el resumen. Puede volver a la sesión previa o iniciar una limpia con confirmación. En la sesión normal, **Empezar de nuevo** borra el progreso con confirmación y mantiene los ajustes. Recargar borra progreso y ajustes de la pestaña.
 
 Para alojamiento estático puede publicar únicamente `frontend/` en un servidor HTTP de archivos o un host de páginas estáticas. El catálogo revisado funciona igual en ese alojamiento. La variante conectada requiere un proceso FastAPI y credenciales del lado servidor. La entrega es para ejecución local.
 
@@ -79,14 +79,14 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | demo-script.md | Secuencia de presentación | Modo equipo y resumen | Cambia la demo |
 | docs/capturas/*.png | Capturas generadas del objetivo en escritorio y del correo en celular | README y comprobaciones | Cambian estas dos vistas |
 | .gitignore | Excluir secretos, entorno y caché | Git y Python | Aparece un nuevo archivo temporal |
-| frontend/index.html | Landmarks, ajustes y carga | CSS y scripts | Añade un módulo de entrada |
+| frontend/index.html | Menú, ajustes, plantilla SVG del retrato y carga | CSS y scripts | Añade un módulo de entrada |
 | frontend/styles/tokens.css | Colores y alto contraste | Script de contraste | Cambia la paleta |
 | frontend/styles/base.css | Tipografía, foco, impresión y reflujo | Todas las pantallas | Cambia un comportamiento global |
 | frontend/styles/components.css | Tarjetas, botones y campos | Componentes UI | Cambia un patrón visual |
 | frontend/styles/portal.css | Portada, catálogo y solicitud por etapas | HTML y pantallas | Cambia la presentación del portal |
-| frontend/styles/practice.css | Dato destacado, guía en una columna y personaje con movimiento opcional | Formulario y guía | Cambian los pasos o los controles de voz |
+| frontend/styles/practice.css | Dato destacado, guía en una columna y personaje con movimiento opcional | Formulario y guía | Cambian los pasos, la distribución o los gestos del retrato |
 | frontend/audio/CREDITOS.md | Licencia de la voz y regeneración de los clips | Pistas y herramienta de edición | Cambia la voz o el procedimiento |
-| frontend/audio/*.mp3 | 30 clips generados con el texto de las pistas | Guía y reproductor | Cambia una pista o una variante de documento |
+| frontend/audio/*.mp3 | 40 clips generados con pistas y explicaciones | Guía y reproductor | Cambia una pista o una variante de documento |
 | frontend/js/config.js | Plazo del cliente y ajustes | Accesibilidad y proveedor | Cambia la escala de texto |
 | frontend/js/main.js | Composición, pantallas y sesiones | Motor y pantallas | Cambia una transición |
 | frontend/js/data/mission.js | Niveles, perfil, textos y catálogo | Motor, pantalla de práctica y proveedor | Cambia la misión |
@@ -98,6 +98,9 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/js/services/receipts.js | Emitir y descargar certificados ficticios | Solicitud, carpeta y modo equipo | Cambia el contenido del comprobante |
 | frontend/js/services/hint-player.js | Reproducir y detener un solo clip, avisar del resultado | Guía, navegación y pestaña | Cambia el comportamiento del audio |
 | frontend/js/services/summary.js | Agregados y texto copiable | Métricas y resultados | Cambia un indicador |
+| frontend/assets/clara/clara-original.png | Dibujo original aprobado | Retrato de Clara | Con una nueva ilustración aprobada |
+| frontend/assets/clara/clara.png | Copia optimizada usada en pantalla | Plantilla SVG de index.html | Al actualizar el dibujo y comprobar su encuadre |
+| frontend/js/ui/clara.js | Montaje del retrato y preferencias de visibilidad y movimiento | Guía, controlador, SVG y practice.css | Cambian los gestos o las preferencias |
 | frontend/js/ui/guide.js | Guía de práctica, ejemplos resueltos y registro de ayudas | Contenido y pantallas | Cambia la interacción con la guía |
 | frontend/js/ui/practice-form.js | Referencia, campo, error y avance entre datos | Pantalla de misión y motor | Cambia la presentación de un dato |
 | frontend/js/ui/components.js | Controles, columnas y acceso por teclado a los paneles | Pantallas y contenido | Cambia un componente compartido |
@@ -130,3 +133,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 ## Límites
 
 El contenido cubre una misión y un refuerzo. No se reproduce un trámite chileno verificado. No se evalúa la rapidez. La recomendación usa una regla provisional y un intento por paso. La generación en vivo, la evaluación integral de accesibilidad y la transferencia a plataformas reales están pendientes. [Declaración](DECLARACION.md)
+
+## Cambiar las ayudas de Clara
+
+Edite el texto en `frontend/js/data/guidance.js` y regenere los audios con el procedimiento de créditos. La plantilla de `frontend/index.html` superpone las partes del dibujo aprobado. El montaje y las preferencias están en `frontend/js/ui/clara.js`. Para ajustar el saludo, el asentimiento o la boca, modifique sus animaciones en `frontend/styles/practice.css`. El inicio y el avance de una acción correcta se conectan desde `frontend/js/main.js`, y el inicio y el fin de la voz desde `frontend/js/ui/guide.js`. [Escuchar una pista](frontend/audio/documento-participacion-2.mp3) · [Créditos y regeneración](frontend/audio/CREDITOS.md)

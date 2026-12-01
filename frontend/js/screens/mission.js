@@ -53,12 +53,18 @@
 
   function review(panel, session, context, finish) {
     const entries = Object.entries(Paso.mission.fields);
-    panel.append(list({ "Documento solicitado": session.scenario.target,
-      ...Object.fromEntries(entries.map(([key, label]) => [label, session.values[key]])) }));
+    const data = el("dl", "", "review-data");
+    for (const [label, value] of [["Certificado", session.scenario.target], ...entries.map(([key, name]) => [name, session.values[key]])]) {
+      const row = el("div");
+      row.append(el("dt", label), el("dd", value));
+      data.append(row);
+    }
+    panel.append(data);
     const reference = el("details", "", "reference-details");
-    reference.append(el("summary", "Consultar la ficha de práctica"),
+    reference.append(el("summary", "Consultar ficha"),
       list(Object.fromEntries(entries.map(([key, label]) => [label, session.scenario.profile[key]]))));
-    const confirm = button("Confirmar y enviar solicitud", () => finish("confirmar"), "primary");
+    const confirm = button("Confirmar y enviar", () => finish("confirmar"), "primary");
+    confirm.setAttribute("aria-label", "Confirmar y enviar solicitud");
     panel.append(reference, button("Corregir información", context.correct), confirm);
     return [confirm];
   }
@@ -74,7 +80,7 @@
     const step = Paso.state.current(session);
     const panel = el("section", "", "work-panel stack step-" + step.id);
     if (step.id === "resultado") {
-      panel.append(Paso.office.receiptCard(session.receipt), el("h3", "Para terminar la práctica"));
+      panel.append(Paso.office.receiptCard(session.receipt));
     } else {
       panel.append(el("h2", panelTitles[step.id]));
     }
@@ -82,7 +88,7 @@
       const goal = documentTitle(session.scenario.target, session.scenario.targetWord, "p");
       goal.className = "goal-note";
       panel.append(goal);
-    } else if (step.id !== "formulario") panel.append(el("p", step.prompt));
+    } else if (!["formulario", "verificacion", "revision", "resultado"].includes(step.id)) panel.append(el("p", step.prompt));
     const finish = value => {
       const errors = Paso.state.submit(session, value);
       if (Object.keys(errors).length) return errors;
@@ -96,10 +102,30 @@
     let targets;
     if (step.kind === "fields") targets = Paso.practiceForm.render(panel, session, step, context);
     else if (step.kind === "review") targets = review(panel, session, context, finish);
-    else targets = choices(panel, session, step, finish);
+    else if (step.id === "resultado") {
+      const card = panel.firstElementChild;
+      const question = el("section", "", "stack compact");
+      question.hidden = true;
+      question.append(el("p", "Emitido · Folio " + session.receipt.folio));
+      targets = choices(question, session, step, finish);
+      const next = button("Continuar a la pregunta", () => {
+        card.hidden = next.hidden = true;
+        question.hidden = false;
+        const heading = root.querySelector("h1");
+        heading.textContent = step.prompt;
+        heading.focus();
+      }, "primary");
+      question.append(button("Volver al comprobante", () => {
+        question.hidden = true;
+        card.hidden = next.hidden = false;
+        root.querySelector("h1").textContent = step.title;
+        next.focus();
+      }));
+      panel.append(next, question);
+    } else targets = choices(panel, session, step, finish);
 
     const exercise = session.scenario.steps.length === 1;
-    const stage = exercise ? "Refuerzo de formulario" : "Paso " + (session.index + 1) + " de 6";
+    const stage = exercise ? "Refuerzo" : "Paso " + (session.index + 1) + " de 6";
     const isChallengeField = session.active.obstacle && step.usesChallenge && step.fields[session.fieldIndex] === session.scenario.challenge?.field;
     const guideKey = step.guide || (isChallengeField && session.scenario.guide) || step.id;
     const guide = Paso.guide.forStep(session, guideKey, targets);

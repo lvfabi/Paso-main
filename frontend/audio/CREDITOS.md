@@ -1,13 +1,15 @@
-# Voz de las pistas
+# Voz de Clara
 
-Los MP3 contienen las pistas escritas para Paso. Se prepararon con Piper y el modelo de español de Argentina **daniela, high**, entrenado por larcanio. El conjunto de grabaciones de origen es de Google, Inc. (2018 y 2019) y de hablantes voluntarios en Buenos Aires. La ficha del modelo identifica el conjunto OpenSLR 61 y la licencia CC BY-SA 4.0. [Ficha de la voz](https://huggingface.co/rhasspy/piper-voices/blob/main/es/es_AR/daniela/high/MODEL_CARD) · [Grabaciones y autores](https://www.openslr.org/61/)
+Las 30 pistas y 10 explicaciones se sintetizaron con **Copihue**, la variante femenina chilena de tamaño completo de sanoTTS-es-cl. Su modelo se entrenó con la hablante clf_04310 del corpus chileno OpenSLR 71. El audio se distribuye ya preparado. La elección de voz se mantiene al cambiar de equipo. [Modelo y entrenamiento](https://github.com/sauris/sanoTTS-es-cl/tree/6140a34cea1456bb9cea8ce8385c269175f87fc2) · [Corpus chileno](https://www.openslr.org/71/)
 
-Los clips de Paso se distribuyen bajo **Creative Commons Atribución-CompartirIgual 4.0 Internacional**. Se sintetizaron frases nuevas, se ajustó el ritmo y se normalizó el volumen. El título de cada MP3 contiene el texto que corresponde a la pista en pantalla. [Licencia](https://creativecommons.org/licenses/by-sa/4.0/)
+Grabaciones de origen © 2018, 2019 Google, Inc. y colaboradores. Se sintetizaron frases de Paso, se normalizó el volumen y se codificaron en MP3. Se distribuyen bajo CC BY-SA 4.0. [Atribución del modelo](https://github.com/sauris/sanoTTS-es-cl/blob/6140a34cea1456bb9cea8ce8385c269175f87fc2/ATTRIBUTION.txt) · [Licencia](https://creativecommons.org/licenses/by-sa/4.0/)
 
-Para actualizar los clips, instale Node, FFmpeg con libmp3lame y `piper-tts==1.4.2` en un entorno de edición. Descargue los archivos `es_AR-daniela-high.onnx` y `es_AR-daniela-high.onnx.json` a una misma carpeta. Desde la raíz del repositorio ejecute:
+Para regenerar desde la raíz de Paso, use Python con Playwright y Chromium, Node y FFmpeg con libmp3lame. Conserve juntos los archivos de la carpeta demo del modelo.
 
 ```sh
-python scripts/generar-pistas.py /ruta/al/modelo/es_AR-daniela-high.onnx
+git clone https://github.com/sauris/sanoTTS-es-cl.git ../voz-cl
+git -C ../voz-cl checkout 6140a34cea1456bb9cea8ce8385c269175f87fc2
+python scripts/generar-pistas.py ../voz-cl/demo
 ```
 
-El navegador reproduce los MP3 distribuidos con el proyecto. Puede abrir el simulador sin instalar estas herramientas.
+La naturalidad y la claridad en parlantes de celular están pendientes de evaluación con oyentes en Chile.

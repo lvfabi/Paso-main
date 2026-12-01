@@ -34,8 +34,8 @@
 
   function split(guide, work) {
     const layout = el("div", "", "office-layout");
-    const practice = Boolean(guide.querySelector(".loica"));
-    layout.classList.toggle("step-layout", practice);
+    const practice = Boolean(guide.querySelector(".cl-art"));
+    layout.classList.add("step-layout");
     layout.dataset.panel = "work";
     work.id = "panel-tramite";
     guide.id = "panel-guia";
@@ -47,6 +47,7 @@
     const jump = button(practice ? "Necesito ayuda" : "Ir a la guía de práctica", () => {
       layout.dataset.panel = "guide";
       guideHeading.focus();
+      if (practice) Paso.clara.gesture("welcome");
       if (practice) Paso.access.frameStep(layout.parentElement, guideHeading);
     }, "panel-jump");
     if (practice) jump.setAttribute("aria-label", "Necesito ayuda con este paso");

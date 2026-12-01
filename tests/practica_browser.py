@@ -72,6 +72,7 @@ class PracticeBrowserTests(unittest.TestCase):
                 self.page.set_viewport_size({"width": width, "height": height})
                 self.page.reload()
                 self.open_documents()
+                self.assertLessEqual(self.page.evaluate("document.documentElement.scrollHeight"), height + 1)
                 self.in_view(self.button("Certificado de inscripción"))
                 self.no_horizontal_scroll()
                 self.button("Certificado de participación").click()
@@ -80,6 +81,7 @@ class PracticeBrowserTests(unittest.TestCase):
                     ("Documento", "DEMO-2401", "Siguiente dato"),
                     ("Correo de práctica", "practica01@example.com", "Comprobar información"),
                 ]:
+                    self.assertLessEqual(self.page.evaluate("document.documentElement.scrollHeight"), height + 1)
                     self.in_view(self.page.locator(".field-reference"))
                     self.in_view(self.button(action))
                     self.no_horizontal_scroll()
@@ -89,7 +91,16 @@ class PracticeBrowserTests(unittest.TestCase):
                 expect(self.page.locator("h1")).to_have_text("Revisión de la solicitud")
 
     def test_guide_audio_motion_and_return(self):
-        self.open_documents()
+        self.page.set_viewport_size({"width": 1280, "height": 800})
+        self.button("Ver ficha de certificados").click()
+        head = self.page.locator(".cl-avatar-head")
+        animation = "el => getComputedStyle(el).animationName"
+        self.assertEqual(head.evaluate(animation), "clara-saludo")
+        self.button("Iniciar solicitud").click()
+        self.assertEqual(head.evaluate(animation), "clara-asiente")
+        self.page.get_by_label("Código de cuatro números").fill("4261")
+        self.button("Verificar código").click()
+        self.page.set_viewport_size({"width": 360, "height": 640})
         self.assertFalse(any(p.endswith(".mp3") for p in self.requests))
         self.button("Necesito ayuda con este paso").click()
         expect(self.page.locator(".work-panel")).to_be_hidden()
@@ -100,11 +111,11 @@ class PracticeBrowserTests(unittest.TestCase):
         expect(guide).to_be_visible()
         self.assertIn("/audio/documento-participacion-2.mp3", self.requests)
         self.assertIn("Certificado de participación", guide.locator(".guide-feedback").inner_text())
-        beak = self.page.locator(".loica-beak")
-        animation = "el => getComputedStyle(el, '::after').animationName"
-        self.assertEqual(beak.evaluate(animation), "loica-voz")
+        mouth = self.page.locator(".cl-mouth")
+        animation = "el => getComputedStyle(el).animationName"
+        self.assertEqual(mouth.evaluate(animation), "clara-boca")
         self.page.emulate_media(reduced_motion="reduce")
-        self.assertEqual(beak.evaluate(animation), "none")
+        self.assertEqual(mouth.evaluate(animation), "none")
         self.button("Detener voz").click()
         expect(guide).to_have_count(0)
         self.activate("Escuchar pista")
@@ -113,6 +124,17 @@ class PracticeBrowserTests(unittest.TestCase):
         expect(guide).to_have_count(0)
         self.button("Escuchar pista").click()
         expect(guide).to_be_visible()
+        self.button("Necesito ayuda").click()
+        self.button("Ver otra explicación").click()
+        self.button("Escuchar explicación").click()
+        expect(guide).to_be_visible()
+        self.assertIn("/audio/documento-participacion-explicacion.mp3", self.requests)
+        self.page.locator("#office-menu summary").click()
+        self.button("Sin movimiento").click()
+        self.button("Ocultar a Clara").click()
+        self.page.locator("#office-menu summary").click()
+        expect(self.page.locator(".cl-art")).to_be_hidden()
+        expect(self.page.locator(".guide-feedback")).to_be_visible()
         self.button("Volver al trámite").click()
         expect(guide).to_have_count(0)
         expect(self.page.locator(".work-panel")).to_be_visible()
@@ -121,9 +143,11 @@ class PracticeBrowserTests(unittest.TestCase):
     def test_enlarged_text_and_contrast(self):
         self.page.set_viewport_size({"width": 320, "height": 640})
         self.open_documents()
+        self.page.locator("#office-menu summary").click()
         for _ in range(4):
             self.button("Aumentar tamaño del texto").click()
         self.button("Contraste").click()
+        self.page.locator("#office-menu summary").click()
         self.assertEqual(self.page.locator("html").evaluate("el => getComputedStyle(el).fontSize"), "40px")
         self.no_horizontal_scroll()
         self.button("Certificado de participación").click()
@@ -178,6 +202,7 @@ class PracticeBrowserTests(unittest.TestCase):
                 with self.page.expect_download() as result:
                     self.activate("Descargar documento de práctica")
                 self.assertIn("DOCUMENTO DE PRÁCTICA · SIN VALIDEZ", result.value.path().read_text(encoding="utf-8"))
+            self.activate("Continuar a la pregunta")
             self.activate("Hay una confirmación y un número")
             if level < 3:
                 self.activate(f"Continuar al Nivel {level + 1}")
