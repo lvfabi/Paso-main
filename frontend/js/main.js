@@ -4,7 +4,7 @@
   const folderControl = document.getElementById("portal-folder");
   let normal = Paso.state.create();
   let session = normal;
-  const screens = { home: Paso.home, mission: Paso.practice, file: Paso.office.file,
+  const screens = { home: Paso.dashboard, mission: Paso.practice, file: Paso.office.file,
     folder: Paso.office.folder, end: Paso.results, team: Paso.team, summary: Paso.showSummary };
 
   function render(focus = true) {
@@ -110,7 +110,7 @@
         firstServiceAttempt();
         session.active.aids.push("ejemplo");
       },
-      catalog: () => view("home"), repeat: () => { Paso.state.repeat(session); render(); },
+      catalog: () => { if (session.journey) session.journey.area = null; view("home"); }, repeat: () => { Paso.state.repeat(session); render(); },
       correct: () => {
         const index = session.scenario.steps.findIndex(step => step.id === "formulario");
         if (index >= 0) {
@@ -151,7 +151,7 @@
     }
   }
 
-  catalogControl.onclick = () => view("home");
+  catalogControl.onclick = () => { if (session.journey) session.journey.area = null; view("home"); };
   folderControl.onclick = () => view("folder");
   document.querySelector('#office-menu a[href="#equipo"]').addEventListener("click", event => {
     if (location.hash === "#equipo") { event.preventDefault(); route(); }

@@ -6,6 +6,10 @@ El prototipo incluye una misión ficticia de seis pasos, tres niveles, ayudas a 
 
 ## Abrir sin conexión
 
+La portada presenta cuatro áreas: Salud, Pensión, Banco y Hogar. Solo Salud está habilitada y abre la preparación del simulador de Mi Fonasa. Pensión, Banco y Hogar están deshabilitadas y los certificados quedaron en pausa, sin acceso desde la portada. Se proponen cuatro gestiones: consultar tramo y cargas, revisar y obtener copia de bonos, comprar un bono y solicitar devolución de uno no utilizado. Los campos, las rutas autenticadas y el canal de devolución se contrastarán con capturas antes de construir los formularios. El acceso público documentado de Mi Fonasa utiliza ClaveÚnica. Esta versión no muestra cuestionarios, no permite realizar los trámites y no otorga puntos. El objetivo es practicar acciones en un portal simulado con información ficticia.
+
+El catálogo y los recorridos propuestos están en `frontend/js/data/areas.js`; la portada y preparación de Salud, en `frontend/js/screens/dashboard.js`. La prueba opcional `node tests/journey-browser.cjs` utiliza Playwright y un Chrome local (o `CHROMIUM_PATH`); `PASO_SCREENSHOTS` permite guardar capturas de revisión. El recorrido de certificados descrito a continuación se conserva como código anterior y no está disponible desde la portada actual.
+
 Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegador. Mantenga las carpetas `styles`, `js`, `assets` y `audio` junto al archivo. Para actualizar desde la terminal de VS Code en esa carpeta, ejecute `git pull --ff-only` y recargue la página.
 
 1. En el directorio, elija **Ver ficha de certificados** y luego **Iniciar solicitud**.
