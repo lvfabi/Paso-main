@@ -4,10 +4,12 @@
   const folderControl = document.getElementById("portal-folder");
   let normal = Paso.state.create();
   let session = normal;
+  let avatarHidden = false;
   const screens = { home: Paso.home, mission: Paso.practice, file: Paso.office.file,
     folder: Paso.office.folder, end: Paso.results, team: Paso.team, summary: Paso.showSummary };
 
   function render(focus = true) {
+    session.avatarHidden = avatarHidden;
     Paso.hintPlayer.stop();
     const screen = session.portalView ?? session.screen;
     document.querySelector("#office-menu").open = false;
@@ -44,7 +46,7 @@
   }
 
   function start(level, exercise) {
-    Paso.state.start(session, level, Paso.mission.setup(level, exercise));
+    Paso.state.start(session, level, Paso.mission.setup(level, exercise, session.missionId));
     render();
   }
 
@@ -62,11 +64,19 @@
   }
 
   function openFromCatalog(id) {
-    firstServiceAttempt();
+    saveDraft();
+    if (session.missionId !== id) {
+      const { journeys, attempts, receipts, demo } = session;
+      journeys.set(session.missionId, session);
+      session = journeys.get(id) ?? Object.assign(Paso.state.create(demo), { journeys, attempts, receipts, missionId: id });
+      if (!demo) normal = session;
+    }
     session.portalView = null;
-    const errors = Paso.state.submit(session, id);
-    if (errors.choice) render();
-    else openFile();
+    if (session.screen !== "home") return render();
+    if (id === "hogar") return start(1);
+    firstServiceAttempt();
+    Paso.state.submit(session, "certificados");
+    openFile();
   }
 
   function advance() {
@@ -77,12 +87,12 @@
     } else if (session.returnTo !== null) {
       session.screen = session.returnTo;
       session.returnTo = null;
-      session.recommendation = Paso.adaptation.recommend(session.attempts);
+      session.recommendation = Paso.adaptation.recommend(Paso.metrics.forMission(session));
     } else if (session.index + 1 < session.scenario.steps.length) {
       Paso.state.enter(session, session.index + 1);
     } else {
       if (session.level === 3) session.level3 = "Completado";
-      if (session.level === 2 && step.id !== "refuerzo") session.recommendation = Paso.adaptation.recommend(session.attempts);
+      if (session.level === 2 && step.id !== "refuerzo") session.recommendation = Paso.adaptation.recommend(Paso.metrics.forMission(session));
       session.screen = "end";
     }
     render();
@@ -120,7 +130,7 @@
         }
       },
       revisit: id => {
-        session.scenario = Paso.mission.setup(session.level);
+        session.scenario = Paso.mission.setup(session.level, null, session.missionId);
         const index = session.scenario.steps.findIndex(step => step.id === id);
         session.returnTo = "end";
         Paso.state.enter(session, index);
@@ -157,7 +167,10 @@
     if (location.hash === "#equipo") { event.preventDefault(); route(); }
   });
   window.addEventListener("hashchange", route);
-  document.querySelector("#clara-settings").append(Paso.clara.settings());
+  document.querySelector("#clara-settings").append(Paso.clara.settings(hidden => {
+    avatarHidden = hidden;
+    session.avatarHidden = hidden;
+  }));
   Paso.ui.accessibility.connect();
   render(false);
   if (location.hash === "#equipo") route();

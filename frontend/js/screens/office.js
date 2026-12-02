@@ -6,14 +6,14 @@
     const title = el("h2", receipt.title);
     title.id = "certificado-" + receipt.folio;
     card.setAttribute("aria-labelledby", title.id);
-    const download = button("Descargar certificado", () => Paso.receipts.download(receipt), "primary");
-    const data = el("p", "Folio · ");
+    const download = button(receipt.amount ? "Descargar comprobante" : "Descargar certificado", () => Paso.receipts.download(receipt), "primary");
+    const data = el("p", receipt.amount ? "Número de operación · " : "Folio · ");
     data.append(el("strong", receipt.folio));
     data.lastElementChild.id = "folio-" + receipt.folio;
     download.setAttribute("aria-label", "Descargar documento de práctica");
     download.setAttribute("aria-describedby", title.id + " " + data.lastElementChild.id);
-    card.append(el("p", "✓  Certificado emitido", "issued"), title,
-      el("p", "Documento de práctica · Sin validez", "receipt-caption"), data, download);
+    card.append(el("p", receipt.amount ? "✓ Pago simulado completado" : "✓  Certificado emitido", "issued"), title,
+      el("p", receipt.amount ? receipt.amount + " · Simulación sin cobro real" : "Documento de práctica · Sin validez", "receipt-caption"), data, download);
     return card;
   }
 
@@ -38,14 +38,14 @@
     const board = el("section", "", "work-panel stack");
     if (session.screen === "mission" && session.scenario.steps.length > 1 && session.index > 0 && !session.receipt) {
       const draft = el("div", "", "pending-file stack compact");
-      draft.append(el("h2", "Solicitud en preparación"), el("p", "Certificados de talleres · Paso " + (session.index + 1) + " de 6"));
+      draft.append(el("h2", "Solicitud en preparación"), el("p", (session.missionId === "hogar" ? "Cuentas del Hogar · Paso " : "Certificados de talleres · Paso ") + (session.index + 1) + " de 6"));
       board.append(draft);
     }
     board.append(el("h2", "Comprobantes de esta sesión"));
     if (session.receipts.length) {
       for (const receipt of [...session.receipts].reverse()) board.append(receiptCard(receipt));
     } else {
-      board.append(el("p", "Aquí aparecerá su certificado cuando confirme la solicitud."));
+      board.append(el("p", "Aquí aparecerá su comprobante cuando confirme la solicitud."));
     }
     if (session.screen === "home") board.append(button("Buscar un trámite", context.catalog, "primary"));
     else board.append(button("Retomar mi práctica", context.resume, "primary"));

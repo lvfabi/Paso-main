@@ -66,6 +66,38 @@ class PracticeBrowserTests(unittest.TestCase):
         self.assertGreaterEqual(box["y"], -1)
         self.assertLessEqual(box["y"] + box["height"], self.page.viewport_size["height"] + 1)
 
+    def test_household_receipt_and_map(self):
+        for width in (320, 360, 1280):
+            self.page.set_viewport_size({"width": width, "height": 800})
+            self.no_horizontal_scroll()
+            cards = self.page.locator(".service-card")
+            self.assertEqual(cards.count(), 4)
+            if width == 1280:
+                boxes = [card.bounding_box() for card in cards.all()]
+                self.assertEqual(boxes[0]["y"], boxes[1]["y"])
+                self.assertEqual(boxes[2]["y"], boxes[3]["y"])
+
+        self.activate("Practicar pago de luz")
+        self.activate("Luz eléctrica")
+        self.page.get_by_label("Código de cuatro números", exact=True).fill("5182")
+        self.activate("Verificar código")
+        self.activate("Boleta de noviembre")
+        for name, value, action in [
+            ("Titular", "Titular Demo", "Siguiente dato"),
+            ("Número de cliente", "CLI-8840", "Siguiente dato"),
+            ("Correo de práctica", "hogar01@example.com", "Comprobar información"),
+        ]:
+            self.page.get_by_label(name, exact=True).fill(value)
+            self.activate(action)
+        self.activate("Confirmar pago simulado")
+        with self.page.expect_download() as downloading:
+            self.activate("Descargar documento de práctica")
+        download = downloading.value
+        self.assertEqual(download.suggested_filename, "pago-simulado-PASO-0001.txt")
+        receipt = download.path().read_text(encoding="utf-8")
+        for text in ("SIN VALIDEZ", "Número de operación: PASO-0001", "Boleta de noviembre", "$24.500", "Sin cobro real"):
+            self.assertIn(text, receipt)
+
     def test_document_and_form_fit(self):
         for width, height in [(320, 640), (360, 640), (1280, 800), (1527, 859)]:
             with self.subTest(width=width):

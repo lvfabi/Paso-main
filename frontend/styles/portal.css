@@ -113,3 +113,55 @@ footer { border-top: 1px solid var(--edge); }
 @container (min-width: 43rem) {
   .panel-jump { display: none; }
 }
+
+
+.scoreboard {
+  display: grid;
+  gap: .2rem 1.2rem;
+  padding: .65rem 1rem;
+  border-radius: .55rem;
+  background: var(--banner);
+  color: var(--on-banner);
+}
+.scoreboard h2 { font-size: 1rem; }
+.scoreboard strong { color: var(--warm); font-size: 1.25rem; }
+.scoreboard progress { width: 100%; height: .65rem; accent-color: var(--warm); }
+.scoreboard p { font-size: .9rem; }
+.mission-map { margin-block-start: .45rem; }
+.screen-home .service-directory { display: grid; gap: .65rem; border: 0; }
+.mission-map .service-card {
+  position: relative;
+  padding: .75rem .9rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  align-items: stretch;
+}
+.mission-map .service-card:has(.primary) { border-inline-start: .28rem solid var(--accent); }
+.mission-map .service-card:hover { border-color: var(--accent); }
+.mission-map .service-card:focus-within { outline: 3px solid var(--focus); }
+.mission-map .service-copy { gap: .25rem; grid-template-rows: auto auto 1fr auto; }
+.mission-card-heading { display: flex; align-items: center; gap: .55rem; }
+.mission-card-heading h3 { font-size: 1.18rem; }
+.mission-card-heading .service-icon { flex: none; }
+.service-icon.energy::before { border: 0; border-radius: 0; background: currentColor; clip-path: polygon(53% 0, 100% 0, 62% 43%, 94% 43%, 22% 100%, 43% 56%, 5% 56%); }
+.service-icon.bank::before { border-radius: .15rem .15rem 55% 55%; }
+.service-copy:has(.primary) .service-status { color: var(--success-ink); }
+.mission-map .service-copy button::after { content: ""; position: absolute; inset: 0; }
+.preview-steps li { margin-bottom: .6rem; }
+@media (min-width: 48rem) {
+  .screen-home .service-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scoreboard { grid-template-columns: 1fr 1fr; align-items: center; }
+  .scoreboard p, .scoreboard progress { grid-column: 2; }
+  .scoreboard strong { grid-row: 2; }
+  .scoreboard p { grid-row: 1; }
+  .scoreboard progress { grid-row: 2; }
+}
+@media (min-width: 64rem) {
+  .mission-map .service-copy { grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; align-items: center; }
+  .mission-map .service-copy > p:not(.service-status), .mission-map .service-copy > button { grid-column: 1 / -1; }
+  .mission-map .service-copy > .service-status { justify-self: end; }
+}
+.scoreboard progress { appearance: none; border: 1px solid var(--on-banner); border-radius: 1rem; background: var(--banner); overflow: hidden; }
+.scoreboard progress::-webkit-progress-bar { background: var(--banner); }
+.scoreboard progress::-webkit-progress-value { background: var(--warm); }
+.scoreboard progress::-moz-progress-bar { background: var(--warm); }

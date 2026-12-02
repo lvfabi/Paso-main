@@ -66,6 +66,7 @@
     }
   };
   function forStep(key, scenario) {
+    if (scenario?.missionId === "hogar") return Paso.household.guide(key, scenario);
     if (key !== "documento") return { ...guides[key], audioGroup: key };
     return { ...guides.documento, audioGroup: "documento-" + scenario.selections.documento,
       hints: [

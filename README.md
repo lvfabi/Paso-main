@@ -2,7 +2,11 @@
 
 Paso es un videojuego educativo para personas mayores en Chile. Ofrece un espacio para practicar cómo encontrar un servicio, usar un código, completar y revisar datos y reconocer el resultado. La falta de espacios de práctica es la hipótesis de trabajo del proyecto.
 
-El prototipo incluye una misión ficticia de seis pasos, tres niveles, ayudas a demanda, repaso, un refuerzo de correo, una descarga de texto y un resumen para facilitación. En Aplicar se solicita otro certificado con una ficha nueva y un documento al que le falta el guion. El Portal Ciudadano de Práctica y sus certificados son ficticios.
+El mapa ofrece dos misiones de seis pasos y tres niveles. **Pensión y Certificados** permite obtener un certificado ficticio de taller. **Cuentas del Hogar** permite pagar una boleta de luz simulada y guardar un comprobante de texto. **Salud** y **Banco Seguro** ofrecen una vista previa de cuatro acciones. Todo el recorrido funciona con datos ficticios.
+
+Para probar Hogar, elija **Practicar pago de luz**, seleccione **Luz eléctrica** y siga la ficha. En Practicar deberá corregir el guion del número de cliente. En Aplicar cambian la boleta, el código y el perfil, y deberá corregir el punto del correo. Al final de cada nivel puede continuar o elegir **Volver al mapa de misiones**. El mapa permite alternar entre las prácticas conservando sus borradores y resultados hasta la recarga.
+
+**Puntos de Autonomía.** Cada intento de paso completado suma 10 puntos y cada corrección registrada suma 20. Completar los seis pasos de Aplicar suma un bono de 30 por recorrido si no se pidió ninguna pista o si Clara estaba oculta al completar cada paso. Repetir permite seguir sumando. El contador del mapa cuenta cada misión una sola vez al terminar Aplicar. Los rangos del juego son Explorador (0–99), Practicante (100–249) y Autónomo (250 o más). Describen la actividad en el juego. Evaluar autonomía en un portal real requeriría otro estudio.
 
 ## Abrir sin conexión
 
@@ -13,7 +17,7 @@ Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegado
 3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. **A−**, **A+** y **Contraste** están en la cabecera. Para repetir el paso, abra **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
 4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar a Clara**. Puede detenerla, volver a escucharla o usar **Dame una pista** para avanzar a la siguiente. **Ocultar ayuda** recupera el campo o la opción donde estaba. Desde la segunda pista se ofrecen un ejemplo y **Ver otra explicación**. Puede leer el texto y pulsar **Escuchar a Clara**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 55 audios locales usan Copihue, una voz sintética femenina de español chileno.
 
-**Mis solicitudes** permite consultar el borrador o descargar el certificado emitido. **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Distribución del nivel Practicar](docs/capturas/distribucion-practicar.png) · [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
+**Mis solicitudes** permite consultar el borrador o descargar los comprobantes emitidos. [Ver el mapa de misiones](docs/capturas/mapa-de-misiones.png) **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Distribución del nivel Practicar](docs/capturas/distribucion-practicar.png) · [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
 
 ## Iniciar con el backend
 
@@ -77,7 +81,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | DECLARACION.md | Alcance y evidencia | Producto y pruebas | Cambia lo comprobado |
 | ACCESIBILIDAD.md | Registro de evaluación | Interfaz y pruebas | Se ejecuta otra comprobación |
 | demo-script.md | Secuencia de presentación | Modo equipo y resumen | Cambia la demo |
-| docs/capturas/*.png | Capturas generadas del objetivo y del formulario en escritorio y del correo en celular | README y comprobaciones | Cambia la pantalla de práctica |
+| docs/capturas/*.png | Capturas generadas del mapa de misiones, del objetivo y del formulario en escritorio y del correo en celular | README y comprobaciones | Cambia la pantalla de práctica |
 | .gitignore | Excluir secretos, entorno y caché | Git y Python | Aparece un nuevo archivo temporal |
 | frontend/index.html | Menú, ajustes, plantilla SVG del retrato y carga | CSS y scripts | Añade un módulo de entrada |
 | frontend/styles/tokens.css | Colores y alto contraste | Script de contraste | Cambia la paleta |
@@ -94,12 +98,13 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/js/ui/clipboard.js | Copia datos ficticios y pega desde memoria de la sesión | Ficha y formulario | Cambian los controles de copia |
 | backend/hints.py | Calcula correcciones literales y valida la elección del modelo entre dos redacciones aprobadas | Contratos y proveedor | Se amplían los patrones de error |
 | frontend/js/data/mission.js | Niveles, perfil, textos y catálogo | Motor, pantalla de práctica y proveedor | Cambia la misión |
+| frontend/js/data/household.js | Boletas, perfiles, obstáculos y pistas de Hogar | Configuración de misión, guía y motor | Cambia el ejercicio de pago o sus importes |
 | frontend/js/data/guidance.js | Indicaciones, explicaciones, ejemplos y pistas | Guía y misión | Cambia una ayuda didáctica |
 | frontend/js/core/state.js | Intentos y evaluación de acciones | Contenido y métricas | Se agrega un tipo de interacción |
-| frontend/js/core/metrics.js | Estructura e historial de intentos | Estado, resumen, adaptación | Cambia un evento |
+| frontend/js/core/metrics.js | Historial, puntaje, bono, rango y recorridos completos | Estado, resumen, adaptación | Cambia un evento |
 | frontend/js/core/adaptation.js | Selección del repaso y motivo | Métricas y resultados | Cambia el umbral |
 | frontend/js/services/scenario-provider.js | Solicitud y respaldo local | Configuración, catálogo y backend | Cambia la ruta o contrato |
-| frontend/js/services/receipts.js | Emitir y descargar certificados ficticios | Solicitud, carpeta y modo equipo | Cambia el contenido del comprobante |
+| frontend/js/services/receipts.js | Emitir y descargar certificados y comprobantes de pago ficticios | Solicitud, carpeta y modo equipo | Cambia el contenido del comprobante |
 | frontend/js/services/hint-player.js | Reproducir y detener un solo clip, avisar del resultado | Guía, navegación y pestaña | Cambia el comportamiento del audio |
 | frontend/js/services/summary.js | Agregados y texto copiable | Métricas y resultados | Cambia un indicador |
 | frontend/assets/clara/clara-original.png | Dibujo original aprobado | Retrato de Clara | Con una nueva ilustración aprobada |
@@ -110,7 +115,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/js/ui/workspace.js | Compone la ficha del escenario y el control para ocultar o mostrar la guía sin perder el borrador | Pantalla de misión, guía y componentes | Cambian los datos de referencia o las acciones de ayuda |
 | frontend/js/ui/components.js | Controles, columnas y acceso por teclado a los paneles | Pantallas y contenido | Cambia un componente compartido |
 | frontend/js/ui/accessibility.js | Tamaño, contraste y foco | Ajustes y controlador | Cambia una preferencia |
-| frontend/js/screens/home.js | Portada, buscador y catálogo | Controlador | Cambia el inicio |
+| frontend/js/screens/home.js | Mapa de cuatro áreas, marcador, vistas previas y buscador | Controlador | Cambia el inicio |
 | frontend/js/screens/office.js | Ficha de servicio, comprobante y carpeta de solicitudes | Motor y comprobantes | Cambia la presentación de una solicitud |
 | frontend/js/screens/mission.js | Seis pasos y refuerzo | Motor, contenido y componentes | Se agrega un control de práctica |
 | frontend/js/screens/results.js | Recomendación, cierre y resumen | Adaptación y proveedor | Cambian acciones posteriores al nivel |
@@ -137,7 +142,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 
 ## Límites
 
-El contenido cubre una misión y un refuerzo. No se reproduce un trámite chileno verificado. No se evalúa la rapidez. La recomendación usa una regla provisional y un intento por paso. La generación en vivo, la evaluación integral de accesibilidad y la transferencia a plataformas reales están pendientes. [Declaración](DECLARACION.md)
+El contenido cubre dos misiones jugables, un refuerzo de correo de Certificados y dos vistas previas. Las indicaciones de Hogar están escritas y usan la voz local en español si el dispositivo dispone de ella. No se reproduce un trámite chileno verificado. No se evalúa la rapidez. La recomendación usa una regla provisional y un intento por paso. La generación en vivo, la evaluación integral de accesibilidad y la transferencia a plataformas reales están pendientes. [Declaración](DECLARACION.md)
 
 ## Cambiar las ayudas de Clara
 

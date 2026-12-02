@@ -6,7 +6,7 @@ const path = require("node:path");
 const sandbox = {};
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-for (const file of ["config", "data/mission", "core/metrics", "core/state", "core/adaptation", "ui/accessibility"]) {
+for (const file of ["config", "data/household", "data/mission", "core/metrics", "core/state", "core/adaptation", "ui/accessibility"]) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, "../frontend/js", file + ".js"), "utf8"), sandbox);
 }
 const { mission, state, adaptation, access } = sandbox.Paso;
@@ -129,4 +129,32 @@ test("El guion precargado en Aplicar cuenta como obstáculo y admite corrección
   state.submit(session, scenario.expected);
   assert.equal(session.active.corrections, 1);
   assert.equal(session.active.completed, true);
+});
+
+test("Hogar reutiliza seis pasos, varía la boleta y conserva certificados por defecto", () => {
+  const scenario = mission.setup(1, null, "hogar");
+  assert.equal(scenario.steps.length, 6);
+  assert.equal(scenario.steps[0].expected, "luz");
+  assert.equal(scenario.expected.cliente, "CLI-8840");
+  assert.equal(scenario.expected.codigo, "5182");
+  assert.equal(scenario.target, "Boleta de noviembre");
+  assert.equal(mission.setup(2, null, "hogar").challenge.corrupt("CLI-8840"), "CLI8840");
+  assert.equal(mission.setup(3, null, "hogar").expected.codigo, "8429");
+  assert.equal(mission.setup(1).expected.codigo, "4261");
+});
+
+test("Puntos por pasos, correcciones y un único bono por recorrido completo", () => {
+  const metrics = sandbox.Paso.metrics;
+  const rows = mission.stepIds.map(step => ({step, level:3, run:1, missionId:"hogar", completed:true, hints:[], corrections:0}));
+  assert.equal(metrics.points(rows.slice(0,5)),50);
+  assert.equal(metrics.points(rows),90);
+  rows[0].corrections = 1;
+  rows[0].hints = [1];
+  assert.equal(metrics.points(rows),80);
+  rows.forEach(row => { row.guideHidden = true; });
+  assert.equal(metrics.points(rows),110);
+  assert.equal(metrics.points([...rows, {...rows[0], run:2}]),140);
+  assert.equal(metrics.rank(99), "Explorador");
+  assert.equal(metrics.rank(100), "Practicante");
+  assert.equal(metrics.rank(250), "Autónomo");
 });

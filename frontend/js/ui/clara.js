@@ -25,7 +25,7 @@
     if (art && !art.hasAttribute("hidden") && !still) art.dataset.gesture = name;
   }
 
-  function settings() {
+  function settings(onVisibilityChange) {
     const group = el("div", "", "guide-actions");
     const current = () => document.querySelector("main .cl-art");
     function toggle(label, pressed, change) {
@@ -44,6 +44,7 @@
     });
     toggle("Ocultar a Clara", hidden, value => {
       hidden = value;
+      onVisibilityChange?.(hidden);
       const art = current();
       if (art) { art.toggleAttribute("hidden", value); delete art.dataset.gesture; }
     });

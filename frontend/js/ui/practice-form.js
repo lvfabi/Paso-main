@@ -4,7 +4,7 @@
   function reference(key, session, verify) {
     if (verify) {
       const message = el("div", "", "sample-message");
-      message.append(el("p", "Mensaje de verificación simulado"), el("strong", session.scenario.expected[key], "verification-code"));
+      message.append(el("p", session.missionId === "hogar" ? "Código de su boleta de práctica" : "Mensaje de verificación simulado"), el("strong", session.scenario.expected[key], "verification-code"));
       return message;
     }
     const card = el("div", "", "field-reference");
@@ -23,7 +23,7 @@
     const key = step.fields[index];
     const total = step.fields.length;
     const verify = key === "codigo";
-    const labelText = Paso.mission.fields[key] ?? "Código de cuatro números";
+    const labelText = (session.scenario.fields ?? Paso.mission.fields)[key] ?? "Código de cuatro números";
     const form = el("form", "", "stack task-form");
     form.noValidate = true;
     const count = el("h3", `Dato ${index + 1} de ${total}`, "field-count");
@@ -38,6 +38,7 @@
     const card = reference(key, session, verify);
     const input = el("input");
     const placeholders = {
+      titular: "Copie el titular de la boleta", cliente: "Escriba el número con guion",
       nombre: "Escriba el nombre de la ficha",
       documento: "Copie el documento con guion",
       correo: "Escriba el correo de la ficha",
@@ -92,7 +93,7 @@
           input.value.trim() === obstacle.corrupt(session.scenario.expected[key]);
         if (document.activeElement === input) error.setAttribute("role", "alert");
         else error.removeAttribute("role");
-        const message = "Revise este dato. " + (baseline ? obstacle.feedback : Paso.mission.fieldMessages[key]);
+        const message = "Revise este dato. " + (baseline ? obstacle.feedback : (Paso.mission.fieldMessages[key] ?? "Compare este dato con la ficha de práctica."));
         if (error.textContent !== message) error.textContent = message;
         input.setAttribute("aria-invalid", "true");
         input.focus();

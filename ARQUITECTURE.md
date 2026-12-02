@@ -25,6 +25,7 @@ flowchart LR
 | frontend/index.html | Landmarks, ajustes y orden de carga |
 | frontend/styles/tokens.css, base.css, components.css, portal.css | Paleta, tipografía y componentes |
 | frontend/js/config.js, main.js | Configuración y composición |
+| frontend/js/data/household.js | Datos, variantes y guía local del pago de luz simulado |
 | frontend/js/data/mission.js | Perfiles, niveles, acciones, ayudas y catálogo de refuerzo |
 | frontend/js/core/state.js, metrics.js, adaptation.js | Navegación, validación de acciones, intentos y recomendación sin DOM |
 | frontend/js/services/scenario-provider.js, summary.js | Respaldo, variante y resumen |
@@ -44,11 +45,11 @@ Ante proveedor no configurado, timeout, rechazo o respuesta inválida, FastAPI d
 
 ## Requisitos y límites
 
-Navegador moderno con scripts clásicos y Blob. Node para pruebas y contraste. Python 3.11+ para FastAPI, Pydantic 2, HTTPX y Uvicorn. Solo la generación en vivo necesita acceso externo y OPENAI_API_KEY y OPENAI_MODEL. Sin persistencia, autenticación, servicios oficiales ni SMS. Tres niveles de una misión y un único refuerzo de formulario. El refuerzo usa datos de catálogo y no mide autonomía real. El catálogo usa tarjetas y un buscador local. El portal ofrece un único documento descargable de texto. FastAPI marca el HTML servido para habilitar las solicitudes de variante. El archivo original y su alojamiento estático usan siempre el respaldo local. El enlace directo file:// no prueba otros navegadores por sí solo.
+Navegador moderno con scripts clásicos y Blob. Node para pruebas y contraste. Python 3.11+ para FastAPI, Pydantic 2, HTTPX y Uvicorn. Solo la generación en vivo necesita acceso externo y OPENAI_API_KEY y OPENAI_MODEL. Sin persistencia, autenticación, servicios oficiales ni SMS. Las dos misiones usan el mismo motor de seis pasos y tres niveles. Certificados dispone además de un refuerzo de formulario. El refuerzo usa datos de catálogo y no mide autonomía real. El catálogo usa tarjetas y un buscador local. Cada confirmación genera un comprobante descargable en texto. FastAPI marca el HTML servido para habilitar las solicitudes de variante. El archivo original y su alojamiento estático usan siempre el respaldo local. El enlace directo file:// no prueba otros navegadores por sí solo.
 
 ## Rediseño de la oficina virtual
 
-La visita empieza en un directorio. Elegir Certificados abre la ficha del servicio y permite iniciar la solicitud. La ficha pertenece al paso 1. La oficina muestra una zona para operar y una guía adyacente con ejemplos resueltos. En un espacio estrecho ambas zonas pasan a una columna. La guía explica qué observar y sus ejemplos usan valores diferentes de los que se evalúan.
+La visita empieza en un mapa con cuatro áreas. La sesión selecciona el escenario mediante missionId. Al alternar entre misiones, el controlador conserva un borrador por misión y comparte el historial de intentos y los comprobantes en memoria. Cada intento identifica su misión y recorrido de nivel. El puntaje reúne ambos historiales y la recomendación se calcula para la misión activa. Salud y Banco Seguro solo muestran vistas previas. Elegir Certificados abre la ficha del servicio y permite iniciar la solicitud. La ficha pertenece al paso 1. La oficina muestra una zona para operar y una guía adyacente con ejemplos resueltos. En un espacio estrecho ambas zonas pasan a una columna. La guía explica qué observar y sus ejemplos usan valores diferentes de los que se evalúan.
 
 La navegación incluye Mis solicitudes. Al confirmar se emite un comprobante ficticio en memoria, con folio, documento y titular del escenario. El comprobante se puede consultar o descargar desde el resultado y desde la carpeta de esa misma sesión. El modo equipo tiene su propia carpeta. Los ejemplos, las pistas y los errores por campo pertenecen al contenido. Los eventos siguen dependiendo de acciones explícitas y el motor de reglas conserva la autoridad sobre la respuesta.
 

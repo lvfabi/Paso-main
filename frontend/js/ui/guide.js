@@ -61,7 +61,7 @@
         button("Retomar mi práctica", context.resume, "primary"));
       return guide;
     }
-    guide.append(el("p", "Las tarjetas agrupan los trámites por lo que necesita hacer. Para obtener un comprobante, busque el servicio de certificados."),
+    guide.append(el("p", "Elija qué quiere practicar hoy. Puede obtener un certificado de taller o pagar una cuenta de luz ficticia."),
       el("p", "Use los datos ficticios de Paso. Puede pedir ayuda, repetir o detenerse.", "guide-detail"));
     const example = specimen();
     example.id = "ejemplo-inicial";
@@ -81,7 +81,8 @@
     const detail = el("details", "", "guide-stages");
     detail.append(el("summary", "Ver las seis etapas"));
     const list = el("ol");
-    ["Servicio", "Verificación", "Documento", "Información", "Revisión", "Resultado"].forEach((name, index) => {
+    const names = session.missionId === "hogar" ? ["Cuenta", "Código", "Boleta", "Datos", "Revisión", "Comprobante"] : ["Servicio", "Verificación", "Documento", "Información", "Revisión", "Resultado"];
+    names.forEach((name, index) => {
       const item = el("li", name);
       if (index === session.index) {
         item.setAttribute("aria-current", "step");
@@ -137,6 +138,11 @@
     function adapt(afterSubmit = false) {
       const current = ++generation;
       const data = signal(afterSubmit);
+      if (session.missionId === "hogar") {
+        if (data.field && data.user_input != null && data.user_input !== data.expected_value) display(Paso.hints.local(data));
+        else if (afterSubmit) display({ message: content.hints[2], origin: "reviewed_fallback", reason: "La opción elegida corresponde a otra tarea." });
+        return;
+      }
       const observed = data.user_input != null && data.user_input !== data.expected_value;
       if (observed) display(Paso.hints.local(data));
       if (!observed && document.body.dataset.connected !== "true") return;
@@ -194,6 +200,7 @@
         audioStatus.textContent = state === "error" ? "El audio no pudo reproducirse. Puede leer la pista y volver a escucharla." : "";
       };
       if (spoken) Paso.hintPlayer.read(spoken.message, update);
+      else if (content.localVoice) Paso.hintPlayer.read(explanation ? content.explanation : tier ? content.hints[tier - 1] : content.direction, update);
       else Paso.hintPlayer.play(content.audioGroup, explanation ? "explicacion" : (tier || "indicacion"), update);
     }, "listen");
     const hintActions = el("div", "", "guide-actions hint-actions");

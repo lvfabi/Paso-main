@@ -71,7 +71,8 @@
     correo_digito: "Compare el correo escrito con la tarjeta y revise el número antes de la arroba."
   };
   const fallback = { exercise_id: "repaso_punto", template_id: "correo_v1", skill_id: "completar_formulario", difficulty: 2, profile_id: "demo02", challenge_id: "correo_punto", instruction: instructions.correo_punto, origin: "reviewed_fallback" };
-  function setup(level, exercise) {
+  function setup(level, exercise, missionId = "certificados") {
+    if (missionId === "hogar") return Paso.household.setup(level, steps);
     if (exercise) return {
       steps: [{ ...steps[3], id: "refuerzo", title: "Repase el correo de práctica", fields: ["correo"], guide: exercise.challenge_id, prompt: exercise.instruction }],
       contextTitle: "Reserva en biblioteca", normalize, expected: profiles[exercise.profile_id], profile: profiles[exercise.profile_id],

@@ -186,7 +186,7 @@ test("El catálogo filtra y permite retomar un paso con el dato ingresado", () =
     click("Buscar");
     assert.equal(document.querySelectorAll(".service-card:not([hidden])").length, 0);
     click("Ver todos");
-    assert.equal(document.querySelectorAll(".service-card:not([hidden])").length, 3);
+    assert.equal(document.querySelectorAll(".service-card:not([hidden])").length, 4);
 
     click("Ver ficha de certificados");
     click("Iniciar solicitud");
@@ -506,5 +506,71 @@ test("Copiar y pegar en la sesión, diagnosticar sin transmitir texto ajeno al c
     assert.equal(calls[0].user_input, "Persona Ensayo");
     assert.equal(calls[0].expected_value, "Persona Demo");
     assert.match(doc.querySelector(".hint-source").textContent, /Pista revisada/);
+  } finally { dom.window.close(); }
+});
+
+test("Mapa, dos vistas previas y tres niveles de Hogar conservan el puntaje al cambiar de misión", () => {
+  const {dom, window, click, fill, title} = setup();
+  const doc = window.document;
+  try {
+    for (const name of ["Salud","Banco Seguro"]) {
+      click("Ver recorrido de " + name);
+      assert.equal(title(), name);
+      assert.equal(doc.querySelectorAll(".preview-steps li").length, 4);
+      click("Volver al mapa");
+      assert.equal(doc.activeElement.textContent, "Ver recorrido de " + name);
+    }
+    click("Practicar pago de luz");
+    for (const level of [1,2,3]) {
+      click("Luz eléctrica");
+      fill("codigo", level === 3 ? "8429" : "5182");
+      click("Verificar código");
+      click(level === 3 ? "Boleta de diciembre" : "Boleta de noviembre");
+      fill("titular", level === 3 ? "Titular Muestra" : "Titular Demo");
+      click("Siguiente dato");
+      if (level === 2) assert.equal(doc.querySelector('[name="cliente"]').value, "CLI8840");
+      fill("cliente", level === 3 ? "CLI-9912" : "CLI-8840");
+      click("Siguiente dato");
+      if (level === 3) assert.equal(doc.querySelector('[name="correo"]').value, "hogar03@examplecom");
+      fill("correo", level === 3 ? "hogar03@example.com" : "hogar01@example.com");
+      click("Comprobar información");
+      assert.match(doc.querySelector("main").textContent, /\$24\.500/);
+      click("Confirmar pago simulado");
+      assert.match(doc.querySelector(".receipt").textContent, /Número de operación/);
+      click("Continuar a la pregunta");
+      click("Hay un número de operación y comprobante");
+      if (level < 3) click("Continuar al Nivel " + (level + 1));
+    }
+    click("Volver al mapa de misiones");
+    assert.match(doc.querySelector(".scoreboard").textContent, /250 pts · Autónomo/);
+    assert.match(doc.querySelector(".scoreboard").textContent, /1 de 2/);
+    click("Ver ficha de certificados");
+    click("Trámites y servicios");
+    assert.match(doc.querySelector(".scoreboard").textContent, /260 pts/);
+    click("Practicar pago de luz");
+    click("Ver resumen de la sesión");
+    assert.match(doc.querySelector("textarea").value, /Puntos de Autonomía: 260/);
+    click("Trámites y servicios");
+    click("Ver ficha de certificados");
+    for (const level of [1, 2, 3]) {
+      if (level > 1) click("Certificados");
+      click("Iniciar solicitud");
+      fill("codigo", level === 3 ? "7394" : "4261");
+      click("Verificar código");
+      click(level === 3 ? "Certificado de asistencia" : "Certificado de participación");
+      fill("nombre", level === 3 ? "Persona Muestra" : "Persona Demo");
+      click("Siguiente dato");
+      fill("documento", level === 3 ? "DEMO-2403" : "DEMO-2401");
+      click("Siguiente dato");
+      fill("correo", level === 3 ? "practica03@example.com" : "practica01@example.com");
+      click("Comprobar información");
+      click("Confirmar y enviar solicitud");
+      click("Continuar a la pregunta");
+      click("Hay una confirmación y un número");
+      if (level < 3) click("Continuar al Nivel " + (level + 1));
+    }
+    click("Volver al mapa de misiones");
+    assert.match(doc.querySelector(".scoreboard").textContent, /500 pts · Autónomo/);
+    assert.match(doc.querySelector(".scoreboard").textContent, /2 de 2/);
   } finally { dom.window.close(); }
 });
