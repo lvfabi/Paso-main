@@ -15,6 +15,9 @@ p { line-height: 1.65; }
 .card, .work-panel, .practice-guide, .receipt, .practice-sheet { border: 1px solid var(--edge); border-radius: 24px; background: var(--surface); box-shadow: none; }
 .card, .work-panel, .practice-guide { padding: 1.25rem; }
 .header { background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--edge); }
+.header { position: static; }
+.header .brand { color: var(--accent); text-decoration: none; }
+#home-shortcut { color: var(--accent); background: var(--surface); border-color: var(--line); }
 .header-inner { max-width: none; padding: 1rem 1.5rem; gap: 1rem; align-items: center; }
 .brand { font-size: 2rem; letter-spacing: -.06em; color: var(--accent); }
 .brand-caption { font-weight: 450; color: var(--muted); letter-spacing: 0; }
@@ -127,6 +130,9 @@ main, main.screen-home, main.screen-mission, main.screen-file, main.screen-folde
   .bottom-menu button[aria-current] { color: var(--accent); background: var(--soft); }
 }
 @media (max-width: 700px) {
+  #home-shortcut { display: none; }
+  .header-inner .brand > div { display: block; }
+  .header-inner:has(#home-shortcut:not([hidden])) .brand > div { display: block; }
   h1, .page-head h1, .screen-mission .page-head h1, .screen-home .page-head h1 { font-size: 1.6rem; }
   .home-dashboard { display: flex; flex-direction: column; }
   .home-center, .home-widgets { width: 100%; }

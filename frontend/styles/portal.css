@@ -165,3 +165,49 @@ footer { border-top: 1px solid var(--edge); }
 .scoreboard progress::-webkit-progress-bar { background: var(--banner); }
 .scoreboard progress::-webkit-progress-value { background: var(--warm); }
 .scoreboard progress::-moz-progress-bar { background: var(--warm); }
+
+.header .brand { color: var(--on-banner); text-decoration: none; }
+#home-shortcut { color: var(--on-banner); background: transparent; border-color: currentColor; }
+.welcome-clara { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem 1rem; background: var(--guide-bg); padding: .65rem 1rem; border-radius: .5rem; }
+.welcome-clara p:first-of-type { flex: 1 1 18rem; }
+.welcome-clara .cl-art { width: 3.5rem; }
+@media(max-width: 30rem) { .header .brand-caption, .header .brand .mark { display: none; } }
+
+.mobile-home { display: none; }
+@media (max-width: 26rem) {
+  .header-inner:has(#home-shortcut:not([hidden])) #home-shortcut,
+  .header-inner:has(#home-shortcut:not([hidden])) .brand > div { display: none; }
+  .header-inner:has(#home-shortcut:not([hidden])) .mobile-home { display: inline; font-size: 1rem; text-decoration: underline; }
+}
+
+main.screen-home:has(.dashboard-body) { max-width: 1240px; padding: 16px 24px; gap: 12px; }
+body:has(.dashboard-body) .header-inner { padding-block: 4px; }
+body:has(.dashboard-body) .notice { padding-block: 3px; }
+.dashboard-top { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; }
+.dashboard-top h1 { font-size: 1.65rem; }
+.dashboard-top .scoreboard { flex: 1 1 21rem; padding: 8px 16px; }
+.dashboard-body { display: grid; gap: 20px; }
+.dashboard-body .mission-map { margin: 0; }
+.dashboard-body .service-directory { gap: 14px; height: 100%; }
+.dashboard-body .service-card { padding: 14px 16px; }
+.dashboard-body .service-copy { grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto 1fr auto; align-items: start; }
+.dashboard-body .service-copy .service-status { justify-self: start; }
+.dashboard-body .welcome-clara { display: grid; align-content: center; justify-items: center; gap: 5px; padding: 12px 16px; border: 1px solid var(--guide-line); border-top: 5px solid var(--warm); }
+.welcome-clara .welcome-message { background: var(--surface); padding: .55rem .7rem; border-radius: .5rem; }
+.dashboard-body .welcome-clara .cl-art { width: min(170px, 100%); height: auto; object-fit: contain; }
+.welcome-clara button { width: 100%; text-align: center; }
+.welcome-clara [role="status"]:empty { display: none; }
+@media (min-width: 961px) {
+  .dashboard-body { grid-template-columns: minmax(0, 1fr) 320px; align-items: stretch; }
+  .dashboard-body .service-directory { grid-template-columns: repeat(2, minmax(0,1fr)); grid-auto-rows: 1fr; }
+}
+.dashboard-top .scoreboard strong { font-size: 1.05rem; }
+.dashboard-top .scoreboard { line-height: 1.5; gap: 0 12px; }
+.welcome-clara details { width: 100%; }
+.welcome-clara summary { font-size: .9rem; }
+.header { position: sticky; top: 0; z-index: 50; }
+html { scroll-padding-top: 6rem; }
+.header:has(#office-menu[open]) { max-height: 85dvh; overflow-y: auto; }
+.skip:focus { z-index: 51; }
+.points-award { padding: .5rem .8rem; font-weight: 750; color: var(--on-warm); background: var(--warm); border-radius: .4rem; }
+.result-links { border-top: 1px solid var(--edge); padding-top: .5rem; }

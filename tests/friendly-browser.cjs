@@ -40,7 +40,7 @@ const { pathToFileURL } = require('node:url');
     assert.ok(await page.locator('.home-widgets .cl-art').isVisible());
     assert.equal(await page.locator('.home-widgets .comfort-widget button[data-font-index]').count(), 3);
     await fit(); await auditText(); await shot('friendly-home-desktop');
-    await page.getByRole('button', { name: 'Ver ficha de certificados', exact: true }).click();
+    await page.getByRole('button', { name: 'Practicar certificados', exact: true }).click();
     await page.getByRole('button', { name: 'Iniciar solicitud', exact: true }).click();
     await page.locator('[name=codigo]').fill('12');
     await page.getByRole('button', { name: 'Verificar código', exact: true }).click();

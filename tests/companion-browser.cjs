@@ -19,7 +19,7 @@ const { pathToFileURL } = require('node:url');
     assert.ok(before.y - after.y > 250, 'Sidebar must move with the page');
     assert.ok((await page.locator('.home-guide .cl-art').boundingBox()).width >= 220);
     await shot('companion-home-desktop');
-    await page.getByRole('button', { name: 'Ver ficha de certificados', exact: true }).click();
+    await page.getByRole('button', { name: 'Practicar certificados', exact: true }).click();
     assert.ok((await page.locator('.practice-guide .cl-art').boundingBox()).width >= 180);
     await shot('companion-file-desktop');
     await page.setViewportSize({ width: 390, height: 844 });

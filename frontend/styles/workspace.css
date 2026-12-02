@@ -6,7 +6,7 @@ main:is(.screen-mission, .screen-file) { max-width: 1440px; }
 @container (min-width: 50rem) {
   :is(.screen-mission, .screen-file) .page-head {
     display: flex; align-items: baseline; justify-content: space-between;
-    flex-wrap: wrap; gap: .3rem 1rem; padding-block: .8rem .6rem;
+    flex-wrap: wrap; gap: .3rem 1rem; padding-block: .25rem;
   }
   :is(.screen-mission, .screen-file) .page-head .kicker { order: 1; font-size: 1rem; }
   .practice-workspace {
@@ -48,7 +48,7 @@ main:is(.screen-mission, .screen-file) { max-width: 1440px; }
   .sheet-current dt, .sheet-current dd { color: var(--copy-ink); }
   .sheet-marker { font-size: .8rem; font-weight: 750; }
   .practice-workspace .work-panel {
-    grid-area: task; padding: clamp(.8rem, 1.6vw, 1.25rem); align-content: center;
+    grid-area: task; padding: 20px 24px; align-content: start;
   }
   .practice-workspace .task-form { gap: .55rem; }
   .practice-workspace .task-form .field-reference,
@@ -146,4 +146,12 @@ main:is(.screen-mission, .screen-file) { max-width: 1440px; }
  .step-documento .goal-note, .step-documento .choice-list { grid-column:1/-1; }
  .step-documento .row-arrow { display:none; }
  .header-inner { padding-block: .22rem; }
+}
+@container (min-width: 50rem) {
+  .practice-workspace .sheet-row { padding-block: .28rem; }
+  .practice-workspace .work-panel { justify-content: flex-start; grid-template-columns: minmax(0, 1fr); }
+}
+@container (min-width: 50rem) {
+  .practice-workspace .practice-guide { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); padding: .7rem; }
+  .practice-workspace .sheet-header { padding-block: .55rem; }
 }

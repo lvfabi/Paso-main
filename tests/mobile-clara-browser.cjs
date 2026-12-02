@@ -17,7 +17,7 @@ const fs = require('node:fs');
       } });
     });
     await page.goto(pathToFileURL(path.resolve('frontend/index.html')).href);
-    await page.getByRole('button', { name: 'Ver ficha de certificados', exact: true }).click();
+    await page.getByRole('button', { name: 'Practicar certificados', exact: true }).click();
     assert.ok(await page.locator('.clara-circle').isVisible());
     const circle = await page.locator('.clara-circle').boundingBox();
     assert.equal(circle.width, circle.height, 'Clara must remain circular');

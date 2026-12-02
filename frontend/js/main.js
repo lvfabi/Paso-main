@@ -173,6 +173,8 @@
     }
   }
 
+  document.getElementById("home-shortcut").onclick = () => view("home");
+  document.getElementById("brand-home").onclick = event => { event.preventDefault(); view("home"); };
   catalogControl.onclick = () => view("home");
   folderControl.onclick = () => view("folder");
   document.querySelectorAll("[data-nav]").forEach(control => control.addEventListener("click", () => {

@@ -53,6 +53,7 @@ class HintRequest(Contract):
     user_input: str | None = Field(default=None, max_length=80)
     expected_value: str | None = Field(default=None, max_length=80)
     incorrect_count: int = Field(ge=0, le=999)
+    previous_hint: str | None = Field(default=None, max_length=280)
     hints_used: int = Field(ge=0, le=999)
     seconds_idle: int = Field(ge=0, le=86400)
 
@@ -80,6 +81,9 @@ class HintRequest(Contract):
             }
             expected = fixtures.get(self.field, set())
             extras = {value.replace(".com", "com").replace("-", "") for value in expected}
+            for fixture in expected:
+                extras.update(fixture[:i] + " " + fixture[i:] for i in range(len(fixture) + 1))
+                extras.add(fixture.replace("@", ""))
             if self.field == "correo":
                 extras.add("practica09@example.com")
         if not valid or self.expected_value not in expected or self.user_input not in expected | extras | {"", None}:

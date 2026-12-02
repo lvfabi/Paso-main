@@ -86,5 +86,8 @@
       challenge: challenges[info.challenge], origin: "reviewed"
     };
   }
-  Paso.mission = { reservation, stepIds: steps.map(step => step.id), fields, skills, levels, profiles, challenges, descriptions, certificateTypes, fieldMessages, instructions, fallback, setup };
+  function fieldLabel(scenario, key) {
+    return key === "codigo" ? "Código de práctica (4 números)" : (scenario.fields ?? fields)[key];
+  }
+  Paso.mission = { fieldLabel, reservation, stepIds: steps.map(step => step.id), fields, skills, levels, profiles, challenges, descriptions, certificateTypes, fieldMessages, instructions, fallback, setup };
 })();
