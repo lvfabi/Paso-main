@@ -168,3 +168,13 @@ main.screen-mission, main.screen-file, main.screen-home { padding-block: .4rem; 
   .practice-workspace .practice-guide .hint-actions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6rem), 1fr)); }
   .practice-workspace .hint-actions button { min-height: 48px; padding-inline: .3rem; }
 }
+.practice-sheet .sheet-inactive { background: var(--page); color: var(--muted); }
+.sheet-inactive .copy-control button { background: transparent; color: var(--muted); }
+/* Negro sobre blanco al 55 % se compone como #737373 (4,74:1). */
+:root:not([data-contrast="true"]) .practice-sheet .sheet-inactive {
+  opacity: .55; background: white; color: black;
+}
+:root:not([data-contrast="true"]) .sheet-inactive :is(dt, button) {
+  color: black; border-color: currentColor;
+}
+.practice-sheet .sheet-inactive:focus-within { opacity: 1 !important; }

@@ -54,7 +54,7 @@ class PracticeBrowserTests(unittest.TestCase):
     def open_documents(self):
         self.button("Practicar certificados").click()
         self.button("Iniciar solicitud").click()
-        self.page.get_by_label("Código de cuatro números", exact=True).fill("4261")
+        self.page.get_by_label("Código de práctica (4 números)", exact=True).fill("4261")
         self.button("Verificar código").click()
 
     def no_horizontal_scroll(self):
@@ -79,7 +79,7 @@ class PracticeBrowserTests(unittest.TestCase):
 
         self.activate("Practicar pago de luz")
         self.activate("Luz eléctrica")
-        self.page.get_by_label("Código de cuatro números", exact=True).fill("5182")
+        self.page.get_by_label("Código de práctica (4 números)", exact=True).fill("5182")
         self.activate("Verificar código")
         self.activate("Boleta de noviembre")
         for name, value, action in [
@@ -162,7 +162,7 @@ class PracticeBrowserTests(unittest.TestCase):
         self.assertEqual(head.evaluate(animation), "clara-saludo")
         self.button("Iniciar solicitud").click()
         self.assertEqual(head.evaluate(animation), "clara-asiente")
-        self.page.get_by_label("Código de cuatro números", exact=True).fill("4261")
+        self.page.get_by_label("Código de práctica (4 números)", exact=True).fill("4261")
         self.button("Verificar código").click()
         self.page.set_viewport_size({"width": 360, "height": 640})
         self.assertFalse(any(p.endswith(".mp3") for p in self.requests))
@@ -249,7 +249,7 @@ class PracticeBrowserTests(unittest.TestCase):
             if level > 1:
                 self.activate("Certificados")
             self.activate("Iniciar solicitud")
-            self.enter_data("Código de cuatro números", "7394" if level == 3 else "4261")
+            self.enter_data("Código de práctica (4 números)", "7394" if level == 3 else "4261")
             self.activate("Certificado de asistencia" if level == 3 else "Certificado de participación")
             self.enter_data("Nombre", "Persona Muestra" if level == 3 else "Persona Demo")
             self.enter_data("Documento", "DEMO-2403" if level == 3 else "DEMO-2401")

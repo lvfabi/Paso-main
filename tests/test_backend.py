@@ -102,3 +102,12 @@ class VariantTests(unittest.TestCase):
                 messages.append(hint["message"])
         self.assertEqual(len(set(messages)), 3)
         self.assertIn(payload["expected_value"], messages[-1])
+
+    def test_extra_space_in_practice_document(self):
+        data = dict(level=2, step_id="formulario", skill_id="completar_formulario", field="documento",
+                    expected_value="DEMO-2401", user_input="DEMO-24 01", hints_used=2, incorrect_count=1, seconds_idle=0)
+        with patch("backend.provider.request_json", AsyncMock(side_effect=TimeoutError)):
+            response = self.client.post("/api/hint", json=data)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("espacio de más", response.json()["message"])
+        self.assertNotIn("posición", response.text)

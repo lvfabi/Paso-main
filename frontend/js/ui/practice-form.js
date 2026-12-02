@@ -23,7 +23,7 @@
     const key = step.fields[index];
     const total = step.fields.length;
     const verify = key === "codigo";
-    const labelText = (session.scenario.fields ?? Paso.mission.fields)[key] ?? "Código de cuatro números";
+    const labelText = Paso.mission.fieldLabel(session.scenario, key);
     const form = el("form", "", "stack task-form");
     form.noValidate = true;
     const count = el("h3", `Dato ${index + 1} de ${total}`, "field-count");

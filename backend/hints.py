@@ -24,16 +24,19 @@ def guidance(request):
         return f"Busque «{target}» y seleccione esa opción.", reason
     if value == expected:
         return "El dato coincide con la ficha. Puede continuar.", "El dato coincide."
+    if value and value.strip() == expected:
+        return "Hay un espacio sobrante al principio o al final. Bórrelo y vuelva a intentar.", "Hay un espacio sobrante."
+    if value and len(value) > len(expected) and value.replace(" ", "") == expected.replace(" ", ""):
+        return f"Hay un espacio de más en el texto. Bórrelo para que quede así: «{expected}».", "Hay un espacio de más."
     if request.field == "correo" and value == expected.replace(".com", "com"):
-        return "Agregue un punto justo antes de «com».", "Falta el punto antes de «com»."
-    if request.field == "documento" and value == expected.replace("-", ""):
-        return "Escriba un guion entre DEMO y los números.", "Falta el guion del documento."
+        return "Falta el punto antes de «com».", "Revise el final del correo."
+    if request.field == "correo" and value == expected.replace("@", ""):
+        return "Falta el símbolo «@» en el correo.", "Revise el correo de la ficha."
+    if "-" in expected and value == expected.replace("-", ""):
+        return f"Falta el guion «-» entre las letras y los números. Debe quedar así: «{expected}».", "Falta el guion."
     if value:
-        index = next((i for i, pair in enumerate(zip(value, expected)) if pair[0] != pair[1]), min(len(value), len(expected)))
-        if index == len(expected):
-            return f"Borre lo que aparece después de «{expected}».", "Sobran caracteres al final."
-        character = "un espacio" if expected[index] == " " else f"«{expected[index]}»"
-        return f"En la posición {index + 1} debe aparecer {character}. Copie «{expected}» de la ficha.", "Los valores difieren en esa posición."
+        area = "las letras y los números del final" if request.field == "documento" else "el dato"
+        return f"Compare {area} con su ficha. Debe quedar «{expected}».", "El dato difiere de la ficha."
     return f"Copie «{expected}» de la ficha y pulse «Pegar» junto al campo.", "El campo está vacío o aún no se ha comprobado."
 
 

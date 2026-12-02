@@ -15,7 +15,7 @@ Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegado
 1. En el directorio, elija **Practicar certificados** y luego **Iniciar solicitud**.
 2. En **Seleccione un certificado**, compare la palabra destacada en el objetivo con las opciones. La segunda pista nombra el título exacto del nivel.
 3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. **A−**, **A+** y **Contraste** están en la cabecera. Para repetir el paso, abra **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
-4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar a Clara**. Puede detenerla, volver a escucharla o usar **Dame una pista** para avanzar a la siguiente. **Ocultar ayuda** recupera el campo o la opción donde estaba. Después de la primera indicación, **Otra pista** avanza hasta mostrar el ejemplo exacto. Puede leer el texto y pulsar **Escuchar a Clara**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 56 audios locales usan Copihue, una voz sintética femenina de español chileno.
+4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar a Clara**. Puede detenerla, volver a escucharla o usar **Dame una pista** para avanzar a la siguiente. **Ocultar ayuda** recupera el campo o la opción donde estaba. Después de la primera indicación, **Otra pista** avanza hasta mostrar el ejemplo exacto. Puede leer el texto y pulsar **Escuchar a Clara**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 62 audios locales usan Copihue, una voz sintética femenina de español chileno.
 
 **Inicio** o el logo **Paso** permiten volver al mapa y retomar el borrador. La tarjeta de bienvenida reproduce un saludo local en español de Chile. Cada campo tiene tres grados de ayuda: orientación, corrección guiada y ejemplo literal.
 
@@ -93,7 +93,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/styles/workspace.css | Ficha a la izquierda, trámite al centro, Clara a la derecha y ayudas al pie cuando caben | Pantalla de misión y componentes de práctica | Cambia la distribución adaptable |
 | frontend/styles/practice.css | Dato destacado, guía en una columna y personaje con movimiento opcional | Formulario y guía | Cambian los pasos, la distribución o los gestos del retrato |
 | frontend/audio/CREDITOS.md | Licencia de la voz y regeneración de los clips | Pistas y herramienta de edición | Cambia la voz o el procedimiento |
-| frontend/audio/*.mp3 | 56 clips generados con la bienvenida, pistas y explicaciones | Guía y reproductor | Cambia una pista o una variante de documento |
+| frontend/audio/*.mp3 | 62 clips generados con la bienvenida, pistas y explicaciones | Guía y reproductor | Cambia una pista o una variante de documento |
 | frontend/js/config.js | Plazo del cliente y ajustes | Accesibilidad y proveedor | Cambia la escala de texto |
 | frontend/js/main.js | Composición, pantallas y sesiones | Motor y pantallas | Cambia una transición |
 | frontend/js/data/hints.js | Prepara señales, filtra valores de práctica y explica diferencias localmente | Motor y proveedor de escenarios | Se amplían perfiles o diagnósticos |

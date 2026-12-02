@@ -75,5 +75,8 @@
         `Elija «${scenario.target}», la opción marcada en la lista.`
       ] };
   }
-  Paso.guidance = { forStep, greeting: "¡Hola! Soy Clara. Para comenzar, elija Practicar certificados o Practicar pago de luz." };
+  function fieldDirection(label) {
+    return "Busque «" + label + "» en el recuadro destacado. Pulse «Copiar» y luego «Pegar» en el campo del mismo nombre.";
+  }
+  Paso.guidance = { forStep, fieldDirection, greeting: "¡Hola! Soy Clara. Para comenzar, elija Practicar certificados o Practicar pago de luz." };
 })();

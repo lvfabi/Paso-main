@@ -62,7 +62,9 @@
   function forStep(session, guideKey, targets) {
     const content = Paso.guidance.forStep(guideKey, session.scenario);
     const guide = frame(true);
-    const direction = el("p", content.direction);
+    const field = Paso.state.current(session).fields?.[session.fieldIndex];
+    const initial = field ? Paso.guidance.fieldDirection(Paso.mission.fieldLabel(session.scenario, field)) : content.direction;
+    const direction = el("p", initial);
     direction.hidden = session.hiddenHelp;
     direction.className = "guide-direction";
     const source = el("small", "", "hint-source");
@@ -74,7 +76,6 @@
     const showWord = enabled => targets.forEach(node => node.classList.toggle("hint-match", enabled));
     highlight(!direction.hidden && session.level === 1);
 
-    const field = Paso.state.current(session).fields?.[session.fieldIndex];
     const key = guideKey + "/" + (field ?? "");
     if (session.hintKey !== key) {
       session.guideHints = {};
@@ -171,7 +172,8 @@
         audioStatus.textContent = state === "error" ? "El audio no pudo reproducirse. Puede leer la pista y volver a escucharla." : "";
       };
       if (spoken) Paso.hintPlayer.read(spoken.message, update);
-      else if (content.localVoice) Paso.hintPlayer.read(tier ? content.hints[tier - 1] : content.direction, update);
+      else if (field && !tier) Paso.hintPlayer.play("campo-" + field, "indicacion", update);
+      else if (content.localVoice) Paso.hintPlayer.read(tier ? content.hints[tier - 1] : initial, update);
       else Paso.hintPlayer.play(content.audioGroup, (tier || "indicacion"), update);
     }, "listen");
     const hintActions = el("div", "", "guide-actions hint-actions");

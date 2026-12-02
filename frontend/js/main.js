@@ -13,7 +13,6 @@
     Paso.hintPlayer.stop();
     const screen = session.portalView ?? session.screen;
     document.querySelector("#office-menu").open = false;
-    document.getElementById("home-shortcut").hidden = screen === "home";
     const options = document.querySelector("#step-options");
     options.replaceChildren();
     root.replaceChildren();

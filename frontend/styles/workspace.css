@@ -147,3 +147,11 @@ main:is(.screen-mission, .screen-file) { max-width: 1440px; }
  .step-documento .row-arrow { display:none; }
  .header-inner { padding-block: .22rem; }
 }
+@container (min-width: 50rem) {
+  .practice-workspace .sheet-row { padding-block: .28rem; }
+  .practice-workspace .work-panel { justify-content: flex-start; grid-template-columns: minmax(0, 1fr); }
+}
+@container (min-width: 50rem) {
+  .practice-workspace .practice-guide { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); padding: .7rem; }
+  .practice-workspace .sheet-header { padding-block: .55rem; }
+}

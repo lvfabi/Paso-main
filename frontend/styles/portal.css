@@ -205,3 +205,9 @@ body:has(.dashboard-body) .notice { padding-block: 3px; }
 .dashboard-top .scoreboard { line-height: 1.5; gap: 0 12px; }
 .welcome-clara details { width: 100%; }
 .welcome-clara summary { font-size: .9rem; }
+.header { position: sticky; top: 0; z-index: 50; }
+html { scroll-padding-top: 6rem; }
+.header:has(#office-menu[open]) { max-height: 85dvh; overflow-y: auto; }
+.skip:focus { z-index: 51; }
+.points-award { padding: .5rem .8rem; font-weight: 750; color: var(--on-warm); background: var(--warm); border-radius: .4rem; }
+.result-links { border-top: 1px solid var(--edge); padding-top: .5rem; }

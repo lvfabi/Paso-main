@@ -95,7 +95,7 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
       click("Hay una confirmación y un número");
       if (level === 1) click("Continuar al Nivel 2");
       if (level === 2) {
-        assert.match(window.document.querySelector(".screen-end .muted").textContent, /umbral de 3/);
+        assert.doesNotMatch(window.document.querySelector(".screen-end").textContent, /umbral de 3/);
         assert.equal(title(), "Su siguiente actividad");
         click("Practicar la actividad sugerida");
         await Promise.resolve();
@@ -414,6 +414,15 @@ test("Cada pista reproducible tiene un MP3 local con la transcripción de la int
   try {
     const clips = new Set(["bienvenida-indicacion.mp3"]);
     assert.ok(fs.readFileSync(path.join(frontend, "audio", "bienvenida-indicacion.mp3")).includes(Buffer.from(Paso.guidance.greeting)));
+    for (const id of ["certificados", "hogar"]) {
+      const scenario = Paso.mission.setup(1, null, id);
+      for (const field of Object.keys(scenario.expected)) {
+        const name = "campo-" + field + "-indicacion.mp3";
+        clips.add(name);
+        const label = Paso.mission.fieldLabel(scenario, field);
+        assert.ok(fs.readFileSync(path.join(frontend, "audio", name)).includes(Buffer.from(Paso.guidance.fieldDirection(label))));
+      }
+    }
     function check(key, scenario) {
       const content = Paso.guidance.forStep(key, scenario);
       [...content.hints, content.explanation, content.direction].forEach((hint, index) => {
@@ -476,7 +485,7 @@ test("Copiar y pegar en la sesión, diagnosticar sin transmitir texto ajeno al c
     const input = doc.querySelector("#campo-codigo");
     click("Pegar");
     assert.match(doc.querySelector(".paste-status").textContent, /Primero pulse Copiar/);
-    click("Copiar Código de práctica");
+    click("Copiar Código de práctica (4 números)");
     click("Pegar");
     assert.equal(input.value, "4261");
     assert.equal(doc.activeElement, input);
@@ -491,7 +500,7 @@ test("Copiar y pegar en la sesión, diagnosticar sin transmitir texto ajeno al c
     fill("nombre", "Texto personal");
     click("Siguiente dato");
     click("Siguiente dato");
-    assert.match(doc.querySelector(".guide-feedback").textContent, /posición 1/);
+    assert.match(doc.querySelector(".guide-feedback").textContent, /Compare el dato/);
     click("Dame una pista");
     assert.equal(calls.length, 0);
     fill("nombre", "Persona Ensayo");
@@ -589,5 +598,22 @@ test("Inicio conserva el borrador y Clara avanza tres pistas por campo", () => {
     assert.match(hints[2],/4261/);
     doc.getElementById("brand-home").click();
     assert.ok(doc.querySelector(".scoreboard"));
+  } finally { dom.window.close(); }
+});
+
+test("La ficha reserva Copiar para los campos y explica un espacio de más", () => {
+  const { dom, window, click } = setup();
+  try {
+    click("Practicar certificados");
+    const doc = window.document;
+    assert.equal(doc.querySelectorAll(".practice-sheet .copy-control").length, 0);
+    click("Iniciar solicitud");
+    const label = doc.querySelector('label[for="campo-codigo"]').textContent;
+    assert.ok(doc.querySelector(".sheet-current dt").textContent.startsWith(label));
+    assert.ok(doc.querySelector(".guide-direction").textContent.includes(label));
+    assert.equal(doc.querySelectorAll(".sheet-inactive").length, 3);
+    const hint = window.Paso.hints.local({field:"documento", user_input:"DEMO-24 01", expected_value:"DEMO-2401"});
+    assert.match(hint.message, /espacio de más/);
+    assert.doesNotMatch(hint.message, /posición/);
   } finally { dom.window.close(); }
 });

@@ -81,6 +81,9 @@ class HintRequest(Contract):
             }
             expected = fixtures.get(self.field, set())
             extras = {value.replace(".com", "com").replace("-", "") for value in expected}
+            for fixture in expected:
+                extras.update(fixture[:i] + " " + fixture[i:] for i in range(len(fixture) + 1))
+                extras.add(fixture.replace("@", ""))
             if self.field == "correo":
                 extras.add("practica09@example.com")
         if not valid or self.expected_value not in expected or self.user_input not in expected | extras | {"", None}:
