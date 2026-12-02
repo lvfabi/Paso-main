@@ -1,13 +1,13 @@
 // Las muestras enseñan el gesto con datos distintos de los que evalúa el escenario.
 (() => {
   const service = {
-    direction: "Para conseguir el comprobante de un taller, busque la sección de certificados.",
+    direction: "En un portal los servicios se agrupan por tarea. Busque la sección que entrega documentos de talleres.",
     explanation: "El directorio agrupa los servicios por lo que puede hacer en cada uno. Lea la descripción antes de elegir.",
     example: [["Si necesita", "Saber a qué hora abre una oficina"], ["Busque en el directorio", "Horarios de atención"]],
     hints: ["Lea los nombres de los servicios.", "Busque la sección que entrega documentos.", "El control marcado abre Certificados."]
   };
   const form = {
-    direction: "Lea el recuadro «Copie este dato» y escriba su contenido en el campo.",
+    direction: "Mire «Copie este dato». Compare con su ficha letra por letra antes de avanzar.",
     explanation: "Complete un dato a la vez. Puede volver al dato anterior para revisarlo.",
     example: [["La ficha de ejemplo dice", "taller@example.com"], ["En el campo Correo se escribe", "taller@example.com"]],
     hints: ["Mire el recuadro que dice «Copie este dato».", "Escriba en el campo lo mismo que aparece en el recuadro.", "Compare lo que escribió en el campo marcado con el dato del recuadro."]
@@ -29,19 +29,19 @@
   const guides = {
     servicio: service,
     ficha: {
-      direction: "Lea qué documento recibirá y qué datos usará. Cuando esté listo, inicie la solicitud.",
+      direction: "Esta ficha le permite saber qué recibirá y qué necesita tener a mano antes de empezar.",
       explanation: "La ficha explica para qué sirve este servicio. El botón Iniciar solicitud abre la verificación.",
 
       hints: ["Busque qué recibirá al terminar.", "El botón para empezar está al final de la ficha.", "El botón marcado inicia la solicitud."]
     },
     verificacion: {
-      direction: "Copie los cuatro números del mensaje en el mismo orden.",
+      direction: "El código permite verificar el ingreso de práctica. Copie los cuatro números del aviso en el mismo orden.",
       explanation: "El mensaje está dentro de Paso. Puede volver a mirarlo mientras escribe. Este código no caduca.",
       example: [["Si el mensaje mostrara", "8153"], ["En el campo Código escribiría", "8153"]],
       hints: ["Lea el mensaje de esta página.", "Compare el primer y el último número.", "Escriba el código del mensaje en el campo marcado."]
     },
     documento: {
-      direction: "Lea «Su objetivo» y elija ese mismo título en la lista.",
+      direction: "Varios certificados tienen nombres parecidos. La palabra destacada en su objetivo le indica cuál elegir.",
       explanation: "Participación indica que tomó parte en el taller. Asistencia indica que estuvo presente. Inscripción indica que se anotó.",
       example: [["Si quisiera acreditar", "Que reservó un cupo"], ["Elegiría", "Certificado de inscripción"]]
     },
@@ -53,13 +53,13 @@
     },
     formulario: form, correo_punto: point, correo_digito: digit,
     revision: {
-      direction: "Lea el documento elegido y los datos. Puede corregir la información antes de enviarla.",
+      direction: "Antes de enviar, compare el resumen con su ficha. Si algo cambió al escribirlo, aún puede corregirlo.",
       explanation: "La solicitud todavía es un borrador. Si vuelve a corregir un dato, encontrará el formulario con lo que ya escribió.",
       example: [["Si ve en el borrador", "Un correo distinto al de la ficha"], ["Antes de confirmar", "Elija Corregir información"]],
       hints: ["Lea el resumen de la solicitud.", "Compruebe el nombre y el correo con la ficha.", "Cuando coincidan los datos, use el botón marcado para enviar."]
     },
     resultado: {
-      direction: "Lea el estado y busque el folio. Ese número identifica su solicitud.",
+      direction: "El comprobante le indica que terminó. Busque el folio: ese número le ayudará a reconocer su solicitud.",
       explanation: "Un folio es el número que permite reconocer un comprobante. En Mis solicitudes puede volver a encontrarlo durante esta sesión.",
       example: [["Estado de ejemplo", "Emitido"], ["Folio de ejemplo", "EJ-028"]],
       hints: ["Lea el estado del comprobante.", "Busque el número que empieza con PASO.", "La respuesta marcada reúne el estado y el número."]

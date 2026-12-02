@@ -61,7 +61,7 @@
         button("Retomar mi práctica", context.resume, "primary"));
       return guide;
     }
-    guide.append(el("p", "Elija el servicio que entrega documentos. Su ficha le explicará cómo iniciar la solicitud."),
+    guide.append(el("p", "Las tarjetas agrupan los trámites por lo que necesita hacer. Para obtener un comprobante, busque el servicio de certificados."),
       el("p", "Use los datos ficticios de Paso. Puede pedir ayuda, repetir o detenerse.", "guide-detail"));
     const example = specimen();
     example.id = "ejemplo-inicial";
@@ -114,7 +114,8 @@
     panel.id = "ayudas";
     const helpButton = disclosure("Más opciones", panel);
     const actions = el("div", "", "guide-actions");
-    actions.append(helpButton, exampleButton);
+    actions.append(helpButton);
+    panel.append(exampleButton, example);
     const highlight = enabled => targets.forEach(node => node.classList.toggle("guided", enabled));
     const showWord = enabled => targets.forEach(node => node.classList.toggle("hint-match", enabled));
     highlight(!direction.hidden);
@@ -124,7 +125,7 @@
     let explanation = false;
     function showHint() {
       explanation = false;
-      listen.textContent = "Escuchar pista";
+      listen.textContent = "Escuchar a Clara";
       message.textContent = "Pista " + tier + " de 3. " + content.hints[tier - 1];
       if (tier >= 2) showWord(true);
       if (tier === 3) highlight(true);
@@ -137,34 +138,34 @@
       }
       showHint();
     }
-    const nextHint = button("Pedir una pista", () => {
+    const nextHint = button("Dame una pista", () => {
       Paso.hintPlayer.stop();
       audioStatus.textContent = "";
       requestHint();
     }, "request-hint");
-    const listen = button("Escuchar pista", () => {
+    const listen = button("Escuchar a Clara", () => {
       if (speaking) {
         Paso.hintPlayer.stop();
         return;
       }
       if (!explanation) {
         if (tier) showHint();
-        else requestHint();
+        else if (direction.hidden) requestHint();
       }
       let counted = false;
-      Paso.hintPlayer.play(content.audioGroup, explanation ? "explicacion" : tier, state => {
+      Paso.hintPlayer.play(content.audioGroup, explanation ? "explicacion" : (tier || "indicacion"), state => {
         speaking = state === "loading" || state === "playing";
-        listen.textContent = speaking ? "Detener voz" : explanation ? "Escuchar explicación" : "Escuchar pista";
+        listen.textContent = speaking ? "Detener voz" : "Escuchar a Clara";
         guide.classList.toggle("is-speaking", state === "playing");
         if (state === "playing" && !counted) {
           counted = true;
-          session.active.aids.push(explanation ? "escucha de explicación" : "escucha de pista");
+          session.active.aids.push(explanation ? "escucha de explicación" : tier ? "escucha de pista" : "escucha de indicación");
         }
         audioStatus.textContent = state === "error" ? "El audio no pudo reproducirse. Puede leer la pista y volver a escucharla." : "";
       });
     }, "listen");
     const hintActions = el("div", "", "guide-actions hint-actions");
-    hintActions.append(nextHint, listen);
+    hintActions.append(listen, nextHint);
     if (tier && !session.hiddenHelp) showHint();
 
     panel.append(
@@ -173,7 +174,7 @@
         audioStatus.textContent = "";
         session.active.aids.push("explicación");
         explanation = true;
-        listen.textContent = "Escuchar explicación";
+        listen.textContent = "Escuchar a Clara";
         message.textContent = content.explanation;
       }),
       button("Intentarlo sin indicaciones", () => {
@@ -181,7 +182,7 @@
         session.active.aids.push("ocultar indicaciones");
         session.hiddenHelp = true;
         explanation = false;
-        listen.textContent = "Escuchar pista";
+        listen.textContent = "Escuchar a Clara";
         direction.hidden = example.hidden = panel.hidden = true;
         exampleButton.setAttribute("aria-expanded", "false");
         exampleButton.textContent = "Ver un ejemplo";
@@ -193,7 +194,7 @@
       })
     );
     if (session.scenario.steps.length > 1) panel.append(stages(session));
-    guide.append(invitation, direction, hintActions, message, audioStatus, actions, example, panel);
+    guide.append(invitation, direction, hintActions, message, audioStatus, actions, panel);
     return guide;
   }
 

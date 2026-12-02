@@ -157,7 +157,7 @@
     if (location.hash === "#equipo") { event.preventDefault(); route(); }
   });
   window.addEventListener("hashchange", route);
-  document.querySelector(".office-menu-body .settings").after(Paso.clara.settings());
+  document.querySelector("#clara-settings").append(Paso.clara.settings());
   Paso.ui.accessibility.connect();
   render(false);
   if (location.hash === "#equipo") route();

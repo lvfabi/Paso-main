@@ -35,21 +35,29 @@
     const layout = split(guide, work);
     layout.classList.add("practice-workspace");
     layout.prepend(practiceSheet(session, step));
-    const bar = el("div", "", "workspace-actions");
-    bar.setAttribute("role", "group");
-    bar.setAttribute("aria-label", "Ayuda de Clara");
-    const toggle = button("", () => showGuide(Boolean(session.guideCollapsed)));
-    toggle.setAttribute("aria-controls", guide.id);
-    function showGuide(show) {
-      if (!show) Paso.hintPlayer.stop();
-      session.guideCollapsed = !show;
-      layout.classList.toggle("guide-collapsed", !show);
-      toggle.setAttribute("aria-expanded", String(show));
-      toggle.textContent = show ? "Ocultar ayuda de Clara" : "Mostrar ayuda de Clara";
-    }
-    showGuide(!session.guideCollapsed);
-    bar.append(toggle);
-    layout.append(bar);
+    const heading = guide.querySelector("h2");
+    const titleRow = el("div", "", "clara-title-row");
+    heading.replaceWith(titleRow);
+    const hide = button("Ocultar ayuda", () => {
+      Paso.hintPlayer.stop();
+      session.guideCollapsed = true;
+      layout.classList.add("guide-collapsed");
+      restore.focus();
+    }, "guide-toggle");
+    const restore = button("Mostrar a Clara", () => {
+      session.guideCollapsed = false;
+      layout.classList.remove("guide-collapsed");
+      hide.focus();
+    }, "guide-restore");
+    for (const control of [hide, restore]) control.setAttribute("aria-controls", guide.id);
+    hide.setAttribute("aria-expanded", "true");
+    restore.setAttribute("aria-expanded", "false");
+    const back = guide.querySelector(".panel-jump");
+    back.textContent = "Ocultar ayuda";
+    back.setAttribute("aria-label", "Ocultar ayuda y volver al trámite");
+    titleRow.append(heading, hide, back);
+    layout.classList.toggle("guide-collapsed", Boolean(session.guideCollapsed));
+    layout.append(restore);
     return layout;
   }
 

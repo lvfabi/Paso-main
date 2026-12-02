@@ -34,5 +34,6 @@
     frameStep(root, title);
   }
 
+  Paso.ui ??= {};
   Paso.ui.accessibility = Paso.access = { connect, focusTitle, frameStep, preferences };
 })();

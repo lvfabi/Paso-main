@@ -10,8 +10,8 @@ Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegado
 
 1. En el directorio, elija **Ver ficha de certificados** y luego **Iniciar solicitud**.
 2. En **Seleccione un certificado**, compare la palabra destacada en el objetivo con las opciones. La segunda pista nombra el título exacto del nivel.
-3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. **A+** y **Contraste** están en la cabecera. Para reducir el texto o repetir el paso, abra **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
-4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar pista**. Puede detenerla, volver a escucharla o usar **Pedir una pista** para avanzar a la siguiente. **Volver al trámite** recupera el campo o la opción donde estaba. En **Necesito ayuda → Ver otra explicación** puede leer el texto y pulsar **Escuchar explicación**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 44 audios locales usan Copihue, una voz sintética femenina de español chileno.
+3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. **A−**, **A+** y **Contraste** están en la cabecera. Para repetir el paso, abra **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
+4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar a Clara**. Puede detenerla, volver a escucharla o usar **Dame una pista** para avanzar a la siguiente. **Ocultar ayuda** recupera el campo o la opción donde estaba. En **Más opciones → Ver otra explicación** puede leer el texto y pulsar **Escuchar a Clara**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 55 audios locales usan Copihue, una voz sintética femenina de español chileno.
 
 **Mis solicitudes** permite consultar el borrador o descargar el certificado emitido. **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Distribución del nivel Practicar](docs/capturas/distribucion-practicar.png) · [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
 
@@ -87,7 +87,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/styles/workspace.css | Ficha a la izquierda, trámite al centro, Clara a la derecha y ayudas al pie cuando caben | Pantalla de misión y componentes de práctica | Cambia la distribución adaptable |
 | frontend/styles/practice.css | Dato destacado, guía en una columna y personaje con movimiento opcional | Formulario y guía | Cambian los pasos, la distribución o los gestos del retrato |
 | frontend/audio/CREDITOS.md | Licencia de la voz y regeneración de los clips | Pistas y herramienta de edición | Cambia la voz o el procedimiento |
-| frontend/audio/*.mp3 | 44 clips generados con pistas y explicaciones | Guía y reproductor | Cambia una pista o una variante de documento |
+| frontend/audio/*.mp3 | 55 clips generados con pistas y explicaciones | Guía y reproductor | Cambia una pista o una variante de documento |
 | frontend/js/config.js | Plazo del cliente y ajustes | Accesibilidad y proveedor | Cambia la escala de texto |
 | frontend/js/main.js | Composición, pantallas y sesiones | Motor y pantallas | Cambia una transición |
 | frontend/js/data/mission.js | Niveles, perfil, textos y catálogo | Motor, pantalla de práctica y proveedor | Cambia la misión |

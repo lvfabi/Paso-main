@@ -22,6 +22,7 @@ const { mission, guidance } = Paso;
 const catalog = {};
 function add(key, scenario) {
   const guide = guidance.forStep(key, scenario);
+  catalog[guide.audioGroup + '-indicacion'] = guide.direction;
   catalog[guide.audioGroup + '-explicacion'] = guide.explanation;
   guide.hints.forEach((hint, index) => { catalog[guide.audioGroup + '-' + (index + 1)] = hint; });
 }

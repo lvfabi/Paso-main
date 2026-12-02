@@ -1,6 +1,6 @@
 /* La ficha completa y la barra inferior comparten espacio con la tarea solo si caben. */
 :is(.screen-mission, .screen-file) { container-type: inline-size; }
-.practice-sheet, .workspace-actions, .guide-invitation { display: none; }
+.practice-sheet, .guide-invitation { display: none; }
 main:is(.screen-mission, .screen-file) { max-width: 1440px; }
 
 @container (min-width: 50rem) {
@@ -12,11 +12,11 @@ main:is(.screen-mission, .screen-file) { max-width: 1440px; }
   .practice-workspace {
     display: grid;
     grid-template-columns: minmax(0, .93fr) minmax(0, 1.28fr) minmax(0, 1fr);
-    grid-template-areas: "sheet task guide" "actions actions actions";
+    grid-template-areas: "sheet task guide";
     gap: 1rem; align-items: stretch;
   }
   .practice-workspace.guide-collapsed {
-    grid-template-columns: minmax(0, .93fr) minmax(0, 2.28fr);
+    grid-template-columns: minmax(0, .93fr) minmax(0, 1.7fr) auto;
     grid-template-areas: "sheet task" "actions actions";
   }
   .practice-workspace.guide-collapsed > .practice-guide { display: none; }
@@ -62,7 +62,7 @@ main:is(.screen-mission, .screen-file) { max-width: 1440px; }
     border-radius: .55rem; gap: .6rem .3rem;
   }
   .practice-workspace .guide-heading { display: contents; }
-  .practice-workspace .guide-heading h2 { grid-area: title; }
+  .practice-workspace .clara-title-row { grid-area: title; }
   .practice-workspace .cl-art { grid-area: art; width: 100%; align-self: end; }
   .practice-workspace .practice-guide:has(.cl-art[hidden]) {
     grid-template-columns: minmax(0, 1fr);
@@ -80,9 +80,33 @@ main:is(.screen-mission, .screen-file) { max-width: 1440px; }
   .practice-workspace .practice-guide > :is(.guide-actions, .guide-tools, figure, .audio-status) { grid-column: 1 / -1; }
   .practice-workspace .hint-actions { grid-area: listen; }
   .practice-workspace .hint-actions button { flex: 1 1 7rem; text-align: center; }
-  .workspace-actions {
-    grid-area: actions; display: flex; justify-content: flex-end;
-    gap: 1rem; padding-top: .2rem;
-  }
-  .workspace-actions button { text-align: center; padding-block: .55rem; }
 }
+
+.header .quick-settings { display: flex; flex-wrap: nowrap; align-items: center; gap: .45rem; }
+.text-size-pair { display: inline-flex; }
+.header .quick-settings button { border-radius: 2rem; padding: .12rem .55rem; min-height: 48px; line-height: 1.25; }
+.text-size-pair #smaller { border-radius: 2rem 0 0 2rem; }
+.text-size-pair #larger { border-radius: 0 2rem 2rem 0; margin-inline-start: -1px; }
+.quick-settings button:focus-visible { position: relative; z-index: 1; }
+.header .quick-settings button[aria-disabled="true"] { border-style: dashed; color: var(--on-banner); font-weight: 400; cursor: default; }
+#office-menu { padding-inline-start: .45rem; border-inline-start: 1px solid var(--on-banner); }
+.clara-title-row { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; justify-content: space-between; flex: 1; }
+.practice-guide .guide-toggle, .guide-restore, .practice-guide .guide-actions > [aria-controls="ayudas"] { background: transparent; color: var(--accent); border: 0; text-decoration: underline; }
+.guide-restore, .guide-toggle { display: none; }
+@container (min-width: 43rem) {
+  .guide-toggle { display: inline-block; }
+  .guide-collapsed > .practice-guide { display: none; }
+  .guide-collapsed > .guide-restore { display: block; grid-area: restore; align-self: start; justify-self: end; }
+}
+@media (max-width: 26rem) {
+  .header .quick-settings { gap: .15rem; }
+  .header .quick-settings button { padding-inline: .15rem; }
+  #office-menu { padding-inline-start: .12rem; }
+  .header-inner .brand { font-size: 1rem; }
+}
+@media (max-width: 22rem) {
+  #office-menu summary { list-style: none; }
+  #office-menu summary::-webkit-details-marker { display: none; }
+  .header-inner { padding-inline: .2rem; }
+}
+.clara-title-row .panel-jump { margin-inline-start: auto; }

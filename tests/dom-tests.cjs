@@ -66,8 +66,8 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
       if (level === 2) {
         assert.equal(window.document.querySelector('[name="correo"]').value, "practica01@examplecom");
         click("Más opciones");
-        for (let step = 0; step < 3; step++) click("Pedir una pista");
-        assert.equal(window.document.activeElement.textContent, "Pedir una pista");
+        for (let step = 0; step < 3; step++) click("Dame una pista");
+        assert.equal(window.document.activeElement.textContent, "Dame una pista");
         click("Ver otra explicación");
       }
       fill("correo", level === 3 ? "practica03@example.com" : "practica01@example.com");
@@ -216,8 +216,9 @@ test("El ejemplo enseña con otros datos, conserva el foco y permite volver al m
     code.focus();
     click("Necesito ayuda con este paso");
     assert.equal(document.activeElement.id, "guide-heading");
-    click("Volver al trámite");
+    click("Ocultar ayuda y volver al trámite");
     assert.equal(document.activeElement, code);
+    click("Más opciones");
     click("Ver un ejemplo");
     const example = document.querySelector("#ejemplo-paso");
     assert.equal(example.hidden, false);
@@ -283,6 +284,7 @@ test("El error del correo precargado explica la corrección y queda vinculado al
     assert.equal(input.name, "correo");
     assert.match(input.getAttribute("aria-describedby"), /campo-correo-dato campo-correo-error/);
     assert.match(window.document.getElementById("campo-correo-error").textContent, /punto antes de com/);
+    click("Más opciones");
     click("Ver un ejemplo");
     assert.match(window.document.querySelector("#ejemplo-paso").textContent, /taller@examplecom/);
     assert.match(window.document.querySelector("#ejemplo-paso").textContent, /taller@example\.com/);
@@ -291,7 +293,7 @@ test("El error del correo precargado explica la corrección y queda vinculado al
     click("Corregir información");
     click("Siguiente dato");
     click("Siguiente dato");
-    click("Pedir una pista");
+    click("Dame una pista");
     assert.match(window.document.querySelector(".guide-feedback").textContent, /Copie este dato/);
   } finally {
     dom.window.close();
@@ -314,14 +316,14 @@ test("El objetivo, las pistas y la opción marcada usan el título real de cada 
       click("Certificado de inscripción");
       assert.ok(document.querySelector(".choice-feedback:not(:empty)").textContent.includes(scenario.target));
       assert.equal(document.querySelector(".goal-note").textContent, scenario.target);
-      click("Pedir una pista");
-      click("Pedir una pista");
+      click("Dame una pista");
+      click("Dame una pista");
       const hint = document.querySelector(".guide-feedback").textContent;
       const option = document.querySelector(".choice-row.hint-match");
       assert.equal(option.getAttribute("aria-label"), scenario.target);
       assert.ok(hint.includes("«" + option.getAttribute("aria-label") + "»"));
       assert.ok(hint.includes("«" + option.querySelector(".document-word").textContent + "»"));
-      click("Pedir una pista");
+      click("Dame una pista");
       assert.equal(document.querySelector(".choice-row.guided"), option);
     } finally { dom.window.close(); }
   }
@@ -344,7 +346,7 @@ test("Volver desde la guía o la carpeta conserva el dato y su referencia", () =
     document.querySelector(".task-form input").focus();
     click("Necesito ayuda con este paso");
     assert.equal(document.querySelector(".step-layout").dataset.panel, "guide");
-    click("Volver al trámite");
+    click("Ocultar ayuda y volver al trámite");
     assert.equal(document.activeElement.value, "DEMO-24");
     click("Dato anterior");
     assert.equal(document.querySelector(".task-form input").value, "Persona Demo");
@@ -374,31 +376,31 @@ test("Escuchar, repetir y detener usan la pista visible y mantienen los conteos 
       return Promise.resolve();
     };
     window.HTMLMediaElement.prototype.pause = function () { this.didPause = true; };
-    button("Escuchar pista").click();
+    button("Escuchar a Clara").click();
     assert.equal(guide.classList.contains("is-speaking"), true);
     assert.equal(clips[0].getAttribute("src"), "audio/documento-asistencia-1.mp3");
     button("Detener voz").click();
     assert.equal(clips[0].didPause, true);
     assert.equal(guide.classList.contains("is-speaking"), false);
-    button("Escuchar pista").click();
-    button("Pedir una pista").click();
+    button("Escuchar a Clara").click();
+    button("Dame una pista").click();
     assert.equal(clips[1].didPause, true);
-    button("Escuchar pista").click();
+    button("Escuchar a Clara").click();
     assert.match(guide.querySelector(".guide-feedback").textContent, /Certificado de asistencia/);
     assert.equal(clips[2].getAttribute("src"), "audio/documento-asistencia-2.mp3");
     clips[2].dispatchEvent(new window.Event("ended"));
-    assert.ok(button("Escuchar pista"));
+    assert.ok(button("Escuchar a Clara"));
     assert.deepEqual([...session.active.hints], [1, 2]);
     assert.deepEqual([...session.active.aids], Array(3).fill("escucha de pista"));
     window.HTMLMediaElement.prototype.play = () => Promise.reject(new Error("Audio bloqueado"));
-    button("Escuchar pista").click();
+    button("Escuchar a Clara").click();
     await Promise.resolve();
     assert.match(guide.querySelector(".audio-status").textContent, /leer la pista/);
     assert.equal(session.active.incorrect, 0);
     assert.equal(session.active.aids.length, 3);
     Paso.state.enter(session, 3);
     const documentGuide = Paso.guide.forStep(session, "documento_guion", []);
-    const listen = [...documentGuide.querySelectorAll("button")].find(node => node.textContent === "Escuchar pista");
+    const listen = [...documentGuide.querySelectorAll("button")].find(node => node.textContent === "Escuchar a Clara");
     listen.click();
     await Promise.resolve();
     assert.match(documentGuide.querySelector(".audio-status").textContent, /leer la pista/);
@@ -415,8 +417,8 @@ test("Cada pista reproducible tiene un MP3 local con la transcripción de la int
     const clips = new Set();
     function check(key, scenario) {
       const content = Paso.guidance.forStep(key, scenario);
-      [...content.hints, content.explanation].forEach((hint, index) => {
-        const name = content.audioGroup + "-" + (index === 3 ? "explicacion" : index + 1) + ".mp3";
+      [...content.hints, content.explanation, content.direction].forEach((hint, index) => {
+        const name = content.audioGroup + "-" + ([1, 2, 3, "explicacion", "indicacion"][index]) + ".mp3";
         const bytes = fs.readFileSync(path.join(frontend, "audio", name));
         assert.equal(bytes.subarray(0, 3).toString(), "ID3", name);
         assert.ok(bytes.includes(Buffer.from(hint, "utf8")), name);
