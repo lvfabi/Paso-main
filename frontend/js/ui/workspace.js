@@ -13,7 +13,7 @@
     caption.append(heading, el("p", "Datos ficticios"));
     header.append(icon, caption);
     const data = el("dl");
-    const fields = step.id === "refuerzo" ? step.fields : Object.keys(Paso.mission.fields);
+    const fields = step.id === "refuerzo" ? step.fields : Object.keys(session.scenario.fields ?? Paso.mission.fields);
     const active = step.fields?.[session.fieldIndex];
     const add = (key, label, value) => {
       const row = el("div", "", "sheet-row");
@@ -23,9 +23,10 @@
         term.append(el("span", "Copie este dato", "sheet-marker"));
       }
       row.append(term, el("dd", value));
+      row.append(Paso.clipboard.copy(session, value, label));
       data.append(row);
     };
-    fields.forEach(key => add(key, Paso.mission.fields[key], session.scenario.profile[key]));
+    fields.forEach(key => add(key, (session.scenario.fields ?? Paso.mission.fields)[key], session.scenario.profile[key]));
     if (step.id === "verificacion") add("codigo", "Código de práctica", session.scenario.expected.codigo);
     sheet.append(header, data);
     return sheet;
@@ -34,6 +35,7 @@
   function compose(session, step, guide, work) {
     const layout = split(guide, work);
     layout.classList.add("practice-workspace");
+    layout.addEventListener("paso-error", () => guide.dispatchEvent(new Event("paso-error")));
     layout.prepend(practiceSheet(session, step));
     const heading = guide.querySelector("h2");
     const titleRow = el("div", "", "clara-title-row");

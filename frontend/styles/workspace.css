@@ -110,3 +110,40 @@ main:is(.screen-mission, .screen-file) { max-width: 1440px; }
   .header-inner { padding-inline: .2rem; }
 }
 .clara-title-row .panel-jump { margin-inline-start: auto; }
+
+.header-inner { align-items: center; padding-block: .35rem; }
+.header-inner .brand { align-self: center; }
+.header .quick-settings button[aria-disabled="true"] { border-style: solid; opacity: .45; cursor: not-allowed; }
+.step-blocks span { width: max(.9rem, 18px); height: max(.5rem, 10px); border-radius: 999px; }
+.choice-row .row-arrow { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--soft); color: var(--accent); font-weight: 800; }
+.choice-row:hover { border-color: var(--accent); background: var(--soft); }
+.choice-row:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.practice-guide button.guide-toggle[aria-expanded], .practice-guide .panel-jump {
+  color: var(--ink); background: transparent; border: 1px solid var(--edge); text-decoration: none;
+}
+.practice-guide .hint-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; }
+.practice-guide .hint-actions button { text-align: center; }
+.practice-guide .listen { background: var(--surface); color: var(--accent); border-color: var(--line); }
+.listen::before { content: "🔊 " / ""; }
+.hint-source { grid-column: 1/-1; color: var(--muted); font-size: .85rem; }
+.hint-source:empty, .paste-status:empty { display: none; }
+.sheet-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; column-gap: .3rem; }
+.sheet-row dt { grid-column: 1; grid-row: 1; }
+.sheet-row .copy-control { grid-column: 2; grid-row: 1; }
+.sheet-row dd { grid-column: 1/-1; }
+.copy-control button,.paste-row button { font-size: .85rem; padding-inline: .4rem; }
+.copy-status { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+.paste-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .25rem; }
+.field-reference, .sample-message { position: relative; padding-inline-end: 4rem; }
+.field-reference .copy-control, .sample-message .copy-control { justify-self: end; }
+@media(max-width:42rem) {
+ .step-layout .field-reference, .step-layout .sample-message { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items:center; gap:0 .15rem; padding-inline:.3rem; }
+ .step-layout .field-reference span:first-child, .step-layout .sample-message p { grid-column:1/-1; }
+}
+@media(max-width: 26rem) {
+ .page-head .step-blocks { display:flex; width:fit-content; margin: .08rem 0; }
+ .step-documento { grid-template-columns: minmax(0,1fr) auto; align-items:center; }
+ .step-documento .goal-note, .step-documento .choice-list { grid-column:1/-1; }
+ .step-documento .row-arrow { display:none; }
+ .header-inner { padding-block: .22rem; }
+}

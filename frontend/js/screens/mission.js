@@ -21,20 +21,21 @@
       const control = button(label, () => {
         const errors = finish(id);
         if (errors.choice) {
+          panel.dispatchEvent(new Event("paso-error", { bubbles: true }));
           if (lastFeedback && lastFeedback !== feedback) lastFeedback.textContent = "";
           lastFeedback = feedback;
           feedback.textContent = step.id === "documento"
             ? `Su objetivo es «${session.scenario.target}». Puede volver a elegir.`
             : step.id === "resultado"
               ? "Mire el estado y el número que aparecen en el comprobante."
-              : "Ese servicio tiene otra función. Busque el que entrega documentos de talleres.";
+              : session.missionId === "hogar" ? "Busque la cuenta de luz eléctrica." : "Ese servicio tiene otra función. Busque el que entrega documentos de talleres.";
         }
       }, "choice-row");
       control.setAttribute("aria-describedby", feedback.id);
       if (step.id !== "resultado") {
         const copy = el("span", "", "choice-copy");
-        const description = el("span", Paso.mission.descriptions[id], "choice-description");
-        const title = step.id === "documento" ? documentTitle(label, Paso.mission.certificateTypes[id], "strong") : el("strong", label);
+        const description = el("span", (session.scenario.descriptions ?? Paso.mission.descriptions)[id], "choice-description");
+        const title = step.id === "documento" ? documentTitle(label, (session.scenario.words ?? Paso.mission.certificateTypes)[id], "strong") : el("strong", label);
         copy.append(title, description);
         const arrow = el("span", "→", "row-arrow");
         arrow.setAttribute("aria-hidden", "true");
@@ -52,19 +53,20 @@
   }
 
   function review(panel, session, context, finish) {
-    const entries = Object.entries(Paso.mission.fields);
+    const entries = Object.entries(session.scenario.fields ?? Paso.mission.fields);
     const data = el("dl", "", "review-data");
-    for (const [label, value] of [["Certificado", session.scenario.target], ...entries.map(([key, name]) => [name, session.values[key]])]) {
+    for (const [label, value] of [[session.scenario.documentLabel ?? "Certificado", session.scenario.target], ...entries.map(([key, name]) => [name, session.values[key]])]) {
       const row = el("div");
       row.append(el("dt", label), el("dd", value));
       data.append(row);
     }
+    if (session.scenario.amount) panel.append(el("p", "Monto de práctica: " + session.scenario.amount + " · Simulación sin cobro real", "goal-note"));
     panel.append(data);
     const reference = el("details", "", "reference-details");
     reference.append(el("summary", "Consultar ficha"),
       list(Object.fromEntries(entries.map(([key, label]) => [label, session.scenario.profile[key]]))));
-    const confirm = button("Confirmar y enviar", () => finish("confirmar"), "primary");
-    confirm.setAttribute("aria-label", "Confirmar y enviar solicitud");
+    const confirm = button(session.scenario.confirmLabel ?? "Confirmar y enviar", () => finish("confirmar"), "primary");
+    confirm.setAttribute("aria-label", session.scenario.confirmLabel ?? "Confirmar y enviar solicitud");
     panel.append(reference, button("Corregir información", context.correct), confirm);
     return [confirm];
   }
@@ -104,7 +106,7 @@
     const finish = value => {
       const errors = Paso.state.submit(session, value);
       if (Object.keys(errors).length) return errors;
-      if (step.id === "servicio" && !session.returnTo) context.openFile();
+      if (step.id === "servicio" && !session.returnTo && session.missionId !== "hogar") context.openFile();
       else {
         if (step.kind === "review") Paso.receipts.issue(session);
         context.advance();
@@ -118,7 +120,7 @@
       const card = panel.firstElementChild;
       const question = el("section", "", "stack compact");
       question.hidden = true;
-      question.append(el("p", "Emitido · Folio " + session.receipt.folio));
+      question.append(el("p", (session.missionId === "hogar" ? "Pago simulado · Operación " : "Emitido · Folio ") + session.receipt.folio));
       targets = choices(question, session, step, finish);
       const next = button("Continuar a la pregunta", () => {
         card.hidden = next.hidden = true;

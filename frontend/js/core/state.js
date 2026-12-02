@@ -1,10 +1,11 @@
 (() => {
   function create(demo = false) {
-    return { demo, level: 1, index: 0, attempts: [], values: {}, scenario: null, screen: "home",
+    return { demo, missionId: "certificados", journeys: new Map(), run: 0, level: 1, index: 0, attempts: [], values: {}, scenario: null, screen: "home",
       portalView: null, receipts: [], receipt: null, draft: null, recommendation: null, level3: "Pendiente", hiddenHelp: false, returnTo: null };
   }
 
   function enter(session, index, preserve = false) {
+    if (session.active) session.active.lastInput = null;
     session.index = index;
     session.draft = {};
     session.fieldIndex = 0;
@@ -21,7 +22,7 @@
   }
 
   function start(session, level, scenario) {
-    Object.assign(session, { level, scenario, values: {}, receipt: null, portalView: null, returnTo: null, reviewing: false });
+    Object.assign(session, { missionId: scenario.missionId ?? "certificados", run: session.run + 1, level, scenario, values: {}, receipt: null, portalView: null, returnTo: null, reviewing: false });
     if (level === 3) session.level3 = "En curso";
     enter(session, 0);
   }
@@ -55,6 +56,7 @@
     for (const field of current(session).fields ?? []) session.values[field] = session.scenario.expected[field];
     if (!session.active.completed && (session.active.obstacle || session.active.incorrect)) session.active.corrections += 1;
     session.active.completed = true;
+    session.active.guideHidden = Boolean(session.guideCollapsed || session.avatarHidden);
   }
 
   function submit(session, value) {
@@ -63,6 +65,9 @@
       const errors = checkFields(session, value, step.fields);
       if (Object.keys(errors).length) return errors;
     } else if (value !== (session.scenario.selections?.[step.id] ?? step.expected)) {
+      session.active.pauseBeforeSubmit = Date.now() - session.active.lastActivityAt;
+      session.active.lastInput = value;
+      session.active.lastActivityAt = Date.now();
       if (session.level !== 1) recordIncorrect(session);
       return { choice: "Intente otra opción. Puede revisar la indicación o pedir ayuda." };
     }
@@ -73,9 +78,13 @@
   function submitField(session, value) {
     const fields = current(session).fields;
     const key = fields[session.fieldIndex];
+    session.active.pauseBeforeSubmit = Date.now() - session.active.lastActivityAt;
+    session.active.lastInput = value;
+    session.active.lastActivityAt = Date.now();
     session.draft[key] = value;
     const errors = checkFields(session, session.draft, [key]);
     if (errors[key]) return errors;
+    session.active.lastInput = null;
     if (session.fieldIndex + 1 === fields.length) complete(session);
     else session.fieldIndex += 1;
     return {};

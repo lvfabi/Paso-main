@@ -7,7 +7,7 @@ const pairs = [
   ["accent", "soft"], ["on-accent", "accent"], ["error", "error-bg"],
   ["focus", "page", 3], ["focus", "surface", 3], ["focus", "soft", 3],
   ["line", "page", 3], ["line", "surface", 3], ["on-banner", "banner"],
-  ["on-warm", "warm"], ["warm", "banner", 3], ["success-ink", "success-bg"],
+  ["on-warm", "warm"], ["warm", "banner"], ["success-ink", "surface"], ["success-ink", "success-bg"],
   ["focus", "success-bg", 3], ["accent", "success-bg", 3],
   ["ink", "guide-bg"], ["muted", "guide-bg"], ["accent", "guide-bg"], ["focus", "guide-bg", 3],
   ["surface", "ink"], ["on-banner", "banner", 3], ["line", "guide-bg", 3],

@@ -4,7 +4,7 @@ Paso toma WCAG 2.2 AA como referencia. Se usaron Chromium 156 con Playwright 1.6
 
 | Comprobación | Método | Resultado | Problema encontrado y corrección | Pendiente |
 |---|---|---|---|---|
-| Contraste normal y alto | Script de luminancia sobre los pares de uso | 62 de 62 superaron sus umbrales. El valor para copiar alcanzó 7,42 a 1 en modo normal y 10,68 a 1 en alto contraste | El dato se perdía entre el resto del texto. Ahora lleva rótulo, borde y valor destacado. El error incluye el texto «Revise este dato» | No comprobado con colores forzados del sistema |
+| Contraste normal y alto | Script de luminancia sobre los pares de uso | 64 de 64 superaron sus umbrales. El valor para copiar alcanzó 7,42 a 1 en modo normal y 10,68 a 1 en alto contraste | El dato se perdía entre el resto del texto. Ahora lleva rótulo, borde y valor destacado. El error incluye el texto «Revise este dato» | No comprobado con colores forzados del sistema |
 | Pista del certificado | Comparación de la pista con el título de la opción en los tres niveles | En Conocer y Practicar se lee «participación». En Aplicar se lee «asistencia». La segunda pista destaca la misma palabra en la opción | La indicación anterior dejaba implícita la palabra que había que encontrar | Pendiente observar su comprensión con participantes |
 | Apertura directa | jsdom con URL de archivo, scripts en orden y una función que detecta llamadas a fetch | El recorrido local completó tres niveles y refuerzo sin llamar a fetch | El navegador compartido bloqueó la apertura directa de archivos con ERR_BLOCKED_BY_ADMINISTRATOR | Apertura directa con doble clic en navegador de usuario: **No comprobado** |
 | Desplazamiento en el paso 3 y el paso 4 | Coordenadas de las opciones, referencia y acción principal en Chromium a 320 × 640, 360 × 640, 1280 × 800 y 1527 × 859 | Con tamaño de texto inicial, las tres opciones y el botón principal de cada dato quedaron visibles al llegar al paso correspondiente, sin desplazamiento manual. Sin desborde horizontal en esos estados | La primera medición dejaba el botón fuera de la vista en celular. Se agruparon el contador y la ayuda, se ajustó el ancho de botones y se ubicó el inicio del paso junto al aviso | No comprobado con teclado virtual abierto en teléfono físico |
@@ -30,7 +30,7 @@ La disposición con el trámite a la izquierda y la guía a la derecha es una de
 
 ## Comprobación de Clara y de la pantalla completa
 
-Se midió `document.documentElement.scrollHeight` sobre el portal renderizado en Chromium. A 320 × 640 y 360 × 640, con el texto inicial y el menú cerrado, la altura medida fue 640 px en la portada, la ficha, el código, la elección de documento, la entrada de datos, la revisión y el comprobante. También dieron 640 px la pregunta final, el directorio de los niveles siguientes, los cierres de nivel, la recomendación, el refuerzo de correo y la guía con la tercera pista del correo. El resumen detallado, los paneles desplegados y el texto ampliado pueden requerir desplazamiento vertical. El contenido sigue accesible por teclado.
+Se midió `document.documentElement.scrollHeight` sobre el portal renderizado en Chromium. A 320 × 640 y 360 × 640, con el texto inicial y el menú cerrado, la altura medida fue 640 px en la portada anterior, la ficha, el código, la elección de documento, la entrada de datos, la revisión y el comprobante. También dieron 640 px la pregunta final, el directorio de los niveles siguientes, los cierres de nivel, la recomendación, el refuerzo de correo y la guía con la tercera pista del correo. El resumen detallado, los paneles desplegados y el texto ampliado pueden requerir desplazamiento vertical. El contenido sigue accesible por teclado.
 
 Los dos PNG coinciden byte por byte con los del paquete entregado. Se inspeccionó una captura del retrato en el portal y se comprobó la selección de las animaciones de saludo y asentimiento en Chromium. Se ejercitaron la boca durante la reproducción, el retorno al reposo, la lectura de una explicación, la parada, el ocultamiento de Clara y la preferencia de movimiento reducido. El texto se mantuvo disponible. La boca utiliza un movimiento aproximado.
 
@@ -38,4 +38,14 @@ La voz incluida es Copihue, sintetizada a partir de un modelo femenino de españ
 
 ## Indicadores para el One Pager
 
-El script de contraste pasó 62 comprobaciones. En las 40 con umbral 4,5:1 el mínimo fue 6,47:1. En las 22 con umbral 3:1 el mínimo fue 4,28:1. El aviso del boletín utiliza texto sobre el fondo suave de la aplicación y una región de estado. Se puede activar por teclado. El foco permanece en el botón y el certificado sigue disponible. La lectura del aviso con tecnología de asistencia queda pendiente. Los paneles explicativos expandidos pueden requerir desplazamiento vertical.
+En la revisión previa al mapa, el script de contraste pasó 62 comprobaciones. En las 40 con umbral 4,5:1 el mínimo fue 6,47:1. En las 22 con umbral 3:1 el mínimo fue 4,28:1. El aviso del boletín utiliza texto sobre el fondo suave de la aplicación y una región de estado. Se puede activar por teclado. El foco permanece en el botón y el certificado sigue disponible. La lectura del aviso con tecnología de asistencia queda pendiente. Los paneles explicativos expandidos pueden requerir desplazamiento vertical.
+
+En la actualización de pistas por intento se comprobó en Chromium el recorrido de tres niveles por teclado, los anchos de 320 y 360 píxeles y los ajustes de texto y contraste. En el formulario, Copiar y Pegar se probaron también en el caso de código y en los tres campos de perfil. El aviso de copia usa una región de estado y Pegar devuelve el foco al campo. Quedan pendientes la escucha del diagnóstico variable en dispositivos físicos con voz local y una prueba con lector de pantalla.
+
+## Mapa de misiones y pago simulado
+
+| Comprobación | Método y resultado | Ajuste o pendiente |
+|---|---|---|
+| Distribución del mapa | Chromium, a 1280 px las cuatro tarjetas forman dos filas de dos. A 320 y 360 px caben sin desplazamiento horizontal. | En celular se recorre la lista verticalmente para mantener el tamaño de lectura. |
+| Vistas previas | En DOM simulado, Salud y Banco Seguro muestran cuatro pasos. Volver al mapa devuelve el foco al botón que abrió el recorrido. | Pendiente probar con lector de pantalla y participantes. |
+| Comprobante de luz | Chromium cargó los recursos locales desde el origen de prueba. Se activaron las acciones con teclado y se comprobó el contenido del TXT descargado, incluido el importe de práctica y el número de operación. | La navegación directa a file:// en este Chromium quedó bloqueada por la configuración del navegador. |

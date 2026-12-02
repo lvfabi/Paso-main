@@ -1,8 +1,8 @@
 (() => {
   const { el, button, box } = Paso.ui;
   function diagnosis(session) {
-    const { counts, change } = Paso.summary.comparison(session.attempts);
-    const diag = Paso.adaptation.autonomy(session.attempts);
+    const { counts, change } = Paso.summary.comparison(Paso.metrics.forMission(session));
+    const diag = Paso.adaptation.autonomy(Paso.metrics.forMission(session));
     const card = box(el("h2", "Diagnóstico de autonomía: " + diag.label), el("p", diag.detail));
     card.classList.add("autonomy-card");
     const details = el("details");
@@ -26,7 +26,7 @@
       if (recommendation) suggestion.append(el("p", recommendation.rule, "muted"));
       if (recommendation?.step) {
         const activity = el("details");
-        activity.append(el("summary", "Actividad sugerida"), el("p", recommendation.skill === "completar_formulario"
+        activity.append(el("summary", "Actividad sugerida"), el("p", session.missionId !== "hogar" && recommendation.skill === "completar_formulario"
           ? Paso.mission.reservation + ". El refuerzo usa la plantilla de correo con otro perfil ficticio."
           : "Puede repetir el paso señalado con sus ayudas."));
         suggestion.append(activity);
@@ -36,7 +36,7 @@
       status.setAttribute("role", "status");
       if (recommendation?.step) root.append(button("Practicar la actividad sugerida", async control => {
         if (control.getAttribute("aria-disabled") === "true") return;
-        if (recommendation.skill !== "completar_formulario") return context.revisit(recommendation.step);
+        if (session.missionId === "hogar" || recommendation.skill !== "completar_formulario") return context.revisit(recommendation.step);
         control.setAttribute("aria-disabled", "true");
         status.textContent = "Preparando el ejercicio de práctica…";
         const exercise = await Paso.scenarioProvider.variant(recommendation);
@@ -46,6 +46,9 @@
     } else {
       root.append(el("h1", "Terminó el nivel Aplicar"), diagnosis(session));
     }
+    const earned = Paso.metrics.points(Paso.metrics.forMission(session).filter(row => row.run === session.run));
+    root.append(el("p", "Ganó " + earned + " puntos en esta actividad. Total de la sesión: " + Paso.metrics.points(session.attempts) + "."),
+      button("Volver al mapa de misiones", context.catalog));
     root.append(button("Repetir este nivel", () => context.start(session.level)));
     document.querySelector("#step-options").append(button("Empezar de nuevo", context.reset));
     if (Paso.summary) root.append(button("Ver resumen de la sesión", context.summary));

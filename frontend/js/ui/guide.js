@@ -61,7 +61,7 @@
         button("Retomar mi práctica", context.resume, "primary"));
       return guide;
     }
-    guide.append(el("p", "Las tarjetas agrupan los trámites por lo que necesita hacer. Para obtener un comprobante, busque el servicio de certificados."),
+    guide.append(el("p", "Elija qué quiere practicar hoy. Puede obtener un certificado de taller o pagar una cuenta de luz ficticia."),
       el("p", "Use los datos ficticios de Paso. Puede pedir ayuda, repetir o detenerse.", "guide-detail"));
     const example = specimen();
     example.id = "ejemplo-inicial";
@@ -81,7 +81,8 @@
     const detail = el("details", "", "guide-stages");
     detail.append(el("summary", "Ver las seis etapas"));
     const list = el("ol");
-    ["Servicio", "Verificación", "Documento", "Información", "Revisión", "Resultado"].forEach((name, index) => {
+    const names = session.missionId === "hogar" ? ["Cuenta", "Código", "Boleta", "Datos", "Revisión", "Comprobante"] : ["Servicio", "Verificación", "Documento", "Información", "Revisión", "Resultado"];
+    names.forEach((name, index) => {
       const item = el("li", name);
       if (index === session.index) {
         item.setAttribute("aria-current", "step");
@@ -97,9 +98,9 @@
     const content = Paso.guidance.forStep(guideKey, session.scenario);
     const guide = frame(true);
     const direction = el("p", content.direction);
-    direction.hidden = session.hiddenHelp || session.level !== 1;
+    direction.hidden = session.hiddenHelp;
     direction.className = "guide-direction";
-    const invitation = el("p", "Puede pedirme una pista cuando lo necesite.", "guide-invitation");
+    const source = el("small", "", "hint-source");
     const message = el("p", "", "guide-feedback");
     message.setAttribute("role", "status");
     const audioStatus = el("p", "", "audio-status");
@@ -112,19 +113,55 @@
 
     const panel = el("div", "", "guide-tools stack compact");
     panel.id = "ayudas";
-    const helpButton = disclosure("Más opciones", panel);
-    const actions = el("div", "", "guide-actions");
-    actions.append(helpButton);
+    panel.hidden = true;
     panel.append(exampleButton, example);
     const highlight = enabled => targets.forEach(node => node.classList.toggle("guided", enabled));
     const showWord = enabled => targets.forEach(node => node.classList.toggle("hint-match", enabled));
-    highlight(!direction.hidden);
+    highlight(!direction.hidden && session.level === 1);
 
     let tier = session.guideHints[content.audioGroup] ?? 0;
     let speaking = false;
     let explanation = false;
+    let generation = 0;
+    let adapted = null;
+    function signal(afterSubmit = false) {
+      const input = targets.find(node => node.tagName === "INPUT");
+      return Paso.hints.payload(session, guideKey, input?.value, afterSubmit);
+    }
+    function display(result) {
+      if (!session.active.hintOrigins.includes(result.origin)) session.active.hintOrigins.push(result.origin);
+      explanation = false;
+      adapted = result;
+      message.textContent = result.message;
+      source.textContent = (result.origin === "ai" ? "Pista adaptada a su intento" : "Pista revisada") + " · " + result.reason;
+    }
+    function adapt(afterSubmit = false) {
+      const current = ++generation;
+      const data = signal(afterSubmit);
+      if (session.missionId === "hogar") {
+        if (data.field && data.user_input != null && data.user_input !== data.expected_value) display(Paso.hints.local(data));
+        else if (afterSubmit) display({ message: content.hints[2], origin: "reviewed_fallback", reason: "La opción elegida corresponde a otra tarea." });
+        return;
+      }
+      const observed = data.user_input != null && data.user_input !== data.expected_value;
+      if (observed) display(Paso.hints.local(data));
+      if (!observed && document.body.dataset.connected !== "true") return;
+      Paso.scenarioProvider.hint(data).then(result => {
+        if (current !== generation || !guide.isConnected || speaking || signal().user_input !== data.user_input) return;
+        if (observed || result.origin === "ai") display(result);
+      });
+    }
+    let failures = 0;
+    guide.addEventListener("paso-error", () => {
+      failures++;
+      if (failures >= 2) { Paso.hintPlayer.stop(); adapt(true); }
+    });
     function showHint() {
       explanation = false;
+      adapted = null;
+      if (!session.active.hintOrigins.includes("reviewed_fallback")) session.active.hintOrigins.push("reviewed_fallback");
+      source.textContent = "Pista revisada";
+      panel.hidden = tier < 2;
       listen.textContent = "Escuchar a Clara";
       message.textContent = "Pista " + tier + " de 3. " + content.hints[tier - 1];
       if (tier >= 2) showWord(true);
@@ -142,18 +179,17 @@
       Paso.hintPlayer.stop();
       audioStatus.textContent = "";
       requestHint();
-    }, "request-hint");
+      adapt();
+    }, "primary request-hint");
     const listen = button("Escuchar a Clara", () => {
       if (speaking) {
         Paso.hintPlayer.stop();
         return;
       }
-      if (!explanation) {
-        if (tier) showHint();
-        else if (direction.hidden) requestHint();
-      }
+      ++generation;
+      const spoken = adapted;
       let counted = false;
-      Paso.hintPlayer.play(content.audioGroup, explanation ? "explicacion" : (tier || "indicacion"), state => {
+      const update = state => {
         speaking = state === "loading" || state === "playing";
         listen.textContent = speaking ? "Detener voz" : "Escuchar a Clara";
         guide.classList.toggle("is-speaking", state === "playing");
@@ -162,10 +198,13 @@
           session.active.aids.push(explanation ? "escucha de explicación" : tier ? "escucha de pista" : "escucha de indicación");
         }
         audioStatus.textContent = state === "error" ? "El audio no pudo reproducirse. Puede leer la pista y volver a escucharla." : "";
-      });
+      };
+      if (spoken) Paso.hintPlayer.read(spoken.message, update);
+      else if (content.localVoice) Paso.hintPlayer.read(explanation ? content.explanation : tier ? content.hints[tier - 1] : content.direction, update);
+      else Paso.hintPlayer.play(content.audioGroup, explanation ? "explicacion" : (tier || "indicacion"), update);
     }, "listen");
     const hintActions = el("div", "", "guide-actions hint-actions");
-    hintActions.append(listen, nextHint);
+    hintActions.append(nextHint, listen);
     if (tier && !session.hiddenHelp) showHint();
 
     panel.append(
@@ -173,6 +212,7 @@
         Paso.hintPlayer.stop();
         audioStatus.textContent = "";
         session.active.aids.push("explicación");
+        ++generation; adapted = null; source.textContent = "";
         explanation = true;
         listen.textContent = "Escuchar a Clara";
         message.textContent = content.explanation;
@@ -186,15 +226,15 @@
         direction.hidden = example.hidden = panel.hidden = true;
         exampleButton.setAttribute("aria-expanded", "false");
         exampleButton.textContent = "Ver un ejemplo";
-        helpButton.setAttribute("aria-expanded", "false");
+        ++generation; adapted = null; source.textContent = "";
         highlight(false);
         showWord(false);
         audioStatus.textContent = message.textContent = "";
-        helpButton.focus();
+        nextHint.focus();
       })
     );
     if (session.scenario.steps.length > 1) panel.append(stages(session));
-    guide.append(invitation, direction, hintActions, message, audioStatus, actions, panel);
+    guide.append(direction, hintActions, message, source, audioStatus, panel);
     return guide;
   }
 

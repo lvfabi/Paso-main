@@ -54,7 +54,7 @@ class PracticeBrowserTests(unittest.TestCase):
     def open_documents(self):
         self.button("Ver ficha de certificados").click()
         self.button("Iniciar solicitud").click()
-        self.page.get_by_label("Código de cuatro números").fill("4261")
+        self.page.get_by_label("Código de cuatro números", exact=True).fill("4261")
         self.button("Verificar código").click()
 
     def no_horizontal_scroll(self):
@@ -65,6 +65,38 @@ class PracticeBrowserTests(unittest.TestCase):
         self.assertIsNotNone(box)
         self.assertGreaterEqual(box["y"], -1)
         self.assertLessEqual(box["y"] + box["height"], self.page.viewport_size["height"] + 1)
+
+    def test_household_receipt_and_map(self):
+        for width in (320, 360, 1280):
+            self.page.set_viewport_size({"width": width, "height": 800})
+            self.no_horizontal_scroll()
+            cards = self.page.locator(".service-card")
+            self.assertEqual(cards.count(), 4)
+            if width == 1280:
+                boxes = [card.bounding_box() for card in cards.all()]
+                self.assertEqual(boxes[0]["y"], boxes[1]["y"])
+                self.assertEqual(boxes[2]["y"], boxes[3]["y"])
+
+        self.activate("Practicar pago de luz")
+        self.activate("Luz eléctrica")
+        self.page.get_by_label("Código de cuatro números", exact=True).fill("5182")
+        self.activate("Verificar código")
+        self.activate("Boleta de noviembre")
+        for name, value, action in [
+            ("Titular", "Titular Demo", "Siguiente dato"),
+            ("Número de cliente", "CLI-8840", "Siguiente dato"),
+            ("Correo de práctica", "hogar01@example.com", "Comprobar información"),
+        ]:
+            self.page.get_by_label(name, exact=True).fill(value)
+            self.activate(action)
+        self.activate("Confirmar pago simulado")
+        with self.page.expect_download() as downloading:
+            self.activate("Descargar documento de práctica")
+        download = downloading.value
+        self.assertEqual(download.suggested_filename, "pago-simulado-PASO-0001.txt")
+        receipt = download.path().read_text(encoding="utf-8")
+        for text in ("SIN VALIDEZ", "Número de operación: PASO-0001", "Boleta de noviembre", "$24.500", "Sin cobro real"):
+            self.assertIn(text, receipt)
 
     def test_document_and_form_fit(self):
         for width, height in [(320, 640), (360, 640), (1280, 800), (1527, 859)]:
@@ -109,7 +141,7 @@ class PracticeBrowserTests(unittest.TestCase):
         self.activate("Mostrar a Clara")
         self.activate("Dame una pista")
         expect(guide).to_be_visible()
-        expect(guide.locator(".guide-feedback")).to_contain_text("Pista 1 de 3")
+        expect(guide.locator(".guide-feedback")).to_contain_text("Persona Demo")
         expect(self.button("Dame una pista")).to_be_focused()
         expect(self.page.get_by_label("Nombre", exact=True)).to_have_value("Persona")
         self.page.get_by_label("Nombre", exact=True).focus()
@@ -128,7 +160,7 @@ class PracticeBrowserTests(unittest.TestCase):
         self.assertEqual(head.evaluate(animation), "clara-saludo")
         self.button("Iniciar solicitud").click()
         self.assertEqual(head.evaluate(animation), "clara-asiente")
-        self.page.get_by_label("Código de cuatro números").fill("4261")
+        self.page.get_by_label("Código de cuatro números", exact=True).fill("4261")
         self.button("Verificar código").click()
         self.page.set_viewport_size({"width": 360, "height": 640})
         self.assertFalse(any(p.endswith(".mp3") for p in self.requests))
@@ -154,7 +186,6 @@ class PracticeBrowserTests(unittest.TestCase):
         expect(guide).to_have_count(0)
         self.button("Escuchar a Clara").click()
         expect(guide).to_be_visible()
-        self.button("Más opciones").click()
         self.button("Ver otra explicación").click()
         self.button("Escuchar a Clara").click()
         expect(guide).to_be_visible()

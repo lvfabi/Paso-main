@@ -1,13 +1,13 @@
 // Las muestras enseñan el gesto con datos distintos de los que evalúa el escenario.
 (() => {
   const service = {
-    direction: "En un portal los servicios se agrupan por tarea. Busque la sección que entrega documentos de talleres.",
+    direction: "Elija la tarjeta «Certificados» para buscar el comprobante de su taller.",
     explanation: "El directorio agrupa los servicios por lo que puede hacer en cada uno. Lea la descripción antes de elegir.",
     example: [["Si necesita", "Saber a qué hora abre una oficina"], ["Busque en el directorio", "Horarios de atención"]],
     hints: ["Lea los nombres de los servicios.", "Busque la sección que entrega documentos.", "El control marcado abre Certificados."]
   };
   const form = {
-    direction: "Mire «Copie este dato». Compare con su ficha letra por letra antes de avanzar.",
+    direction: "Puede escribir el dato de la ficha o pulsar «Copiar» junto al dato y luego «Pegar» en el campo.",
     explanation: "Complete un dato a la vez. Puede volver al dato anterior para revisarlo.",
     example: [["La ficha de ejemplo dice", "taller@example.com"], ["En el campo Correo se escribe", "taller@example.com"]],
     hints: ["Mire el recuadro que dice «Copie este dato».", "Escriba en el campo lo mismo que aparece en el recuadro.", "Compare lo que escribió en el campo marcado con el dato del recuadro."]
@@ -66,6 +66,7 @@
     }
   };
   function forStep(key, scenario) {
+    if (scenario?.missionId === "hogar") return Paso.household.guide(key, scenario);
     if (key !== "documento") return { ...guides[key], audioGroup: key };
     return { ...guides.documento, audioGroup: "documento-" + scenario.selections.documento,
       hints: [

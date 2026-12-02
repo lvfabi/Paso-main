@@ -79,11 +79,9 @@ main.screen-mission, main.screen-file, main.screen-home { padding-block: .4rem; 
 @media (max-width: 42rem) {
  .header-inner { align-items: center; }
  .brand { white-space: nowrap; }
- .screen-home .kicker { display: none; }
  .screen-home .work-panel > h2, .step-verificacion > h2, .step-revision > h2, .step-formulario > h2, .service-file > h2 {
    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
  }
- .screen-home .service-card { padding: .25rem; }
  .screen-home .service-icon { display: none; }
  .step-layout .work-panel dl dd { margin: 0 0 .15rem; padding: 0; border: none; }
  .step-layout .work-panel dl dt { font-size: .9rem; }
