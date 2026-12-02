@@ -124,7 +124,7 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
     assert.match(window.document.querySelector("textarea").value, /Intento 1 · Nivel 1 · Servicios en línea[^\n]*\n[^\n]*Otras ayudas: ejemplo/);
     assert.equal(requests, 0);
     click("Empezar de nuevo");
-    assert.equal(title(), "Trámites en línea");
+    assert.equal(title(), "Vamos paso a paso");
     assert.equal(window.document.documentElement.style.fontSize, "150%");
   } finally {
     dom.window.close();
@@ -138,7 +138,7 @@ test("Modo equipo muestra datos ficticios y puede volver a la práctica normal",
     window.location.hash = "equipo";
     window.dispatchEvent(new window.HashChangeEvent("hashchange"));
     click("Cargar desempeño ficticio y ver recomendación");
-    click("Mis solicitudes");
+    click("Mis documentos");
     assert.match(window.document.querySelector(".receipt").textContent, /PASO-0001/);
     click("Retomar mi práctica");
     click("Ver resumen de la sesión");
@@ -147,7 +147,7 @@ test("Modo equipo muestra datos ficticios y puede volver a la práctica normal",
     click("Volver a la sesión normal");
     assert.equal(title(), "Certificados de talleres");
     assert.doesNotMatch(window.document.querySelector("main").textContent, /Datos de demostración/);
-    click("Mis solicitudes");
+    click("Mis documentos");
     assert.equal(window.document.querySelectorAll(".receipt").length, 0);
   } finally {
     dom.window.close();
@@ -225,7 +225,7 @@ test("El ejemplo enseña con otros datos, conserva el foco y permite volver al m
     assert.match(example.textContent, /8153/);
     assert.equal(document.activeElement.textContent, "Ocultar ejemplo");
     assert.equal(document.querySelector('[name="codigo"]').value, "42");
-    click("Mis solicitudes");
+    click("Mis documentos");
     assert.match(document.querySelector("main").textContent, /en preparación/);
     assert.equal(document.querySelectorAll(".receipt").length, 0);
     click("Retomar mi práctica");
@@ -246,7 +246,7 @@ test("El ejemplo enseña con otros datos, conserva el foco y permite volver al m
     click("Comprobar información");
     click("Confirmar y enviar solicitud");
     const issued = document.querySelector(".receipt").textContent;
-    click("Mis solicitudes");
+    click("Mis documentos");
     assert.equal(document.querySelector(".receipt").textContent, issued);
     click("Retomar mi práctica");
     click("Repetir este paso");
@@ -258,7 +258,7 @@ test("El ejemplo enseña con otros datos, conserva el foco y permite volver al m
     assert.match(report, /Otras ayudas: ejemplo, ocultar indicaciones/);
     assert.match(report, /Intentos incorrectos: 0/);
     click("Empezar de nuevo");
-    click("Mis solicitudes");
+    click("Mis documentos");
     assert.equal(document.querySelectorAll(".receipt").length, 0);
   } finally {
     dom.window.close();
@@ -350,10 +350,10 @@ test("Volver desde la guía o la carpeta conserva el dato y su referencia", () =
     assert.equal(document.querySelector(".step-layout").dataset.panel, "guide");
     click("Ocultar ayuda y volver al trámite");
     assert.equal(document.activeElement.value, "DEMO-24");
-    click("Dato anterior");
+    click("Volver un paso");
     assert.equal(document.querySelector(".task-form input").value, "Persona Demo");
     click("Siguiente dato");
-    click("Mis solicitudes");
+    click("Mis documentos");
     click("Retomar mi práctica");
     assert.equal(document.querySelector(".task-form input").value, "DEMO-24");
     assert.equal(document.querySelector(".field-reference strong").textContent, "DEMO-2401");

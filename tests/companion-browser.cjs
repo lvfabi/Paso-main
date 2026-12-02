@@ -1,0 +1,62 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const { pathToFileURL } = require('node:url');
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 1100 } });
+    const errors = []; page.on('pageerror', error => errors.push(error.message));
+    const dir = process.env.PASO_SCREENSHOTS;
+    const shot = async name => { if (dir) { fs.mkdirSync(dir, { recursive: true }); await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: path.join(dir, name + '.png'), fullPage: true }); } };
+    const fit = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'No horizontal overflow');
+    await page.goto(pathToFileURL(path.resolve('frontend/index.html')).href);
+    await page.evaluate(() => document.fonts.ready);
+    const before = await page.locator('.side-menu').boundingBox();
+    await page.evaluate(() => scrollTo(0, 300));
+    const after = await page.locator('.side-menu').boundingBox();
+    assert.ok(before.y - after.y > 250, 'Sidebar must move with the page');
+    assert.ok((await page.locator('.home-guide .cl-art').boundingBox()).width >= 220);
+    await shot('companion-home-desktop');
+    await page.getByRole('button', { name: 'Ver ficha de certificados', exact: true }).click();
+    assert.ok((await page.locator('.practice-guide .cl-art').boundingBox()).width >= 180);
+    await shot('companion-file-desktop');
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.ok(await page.locator('.mobile-clara .cl-art').isVisible(), 'Clara must be visible in the mobile circle');
+    assert.ok(await page.locator('.work-panel').isVisible(), 'The task must remain visible');
+    await fit(); await shot('companion-file-mobile');
+    await page.getByRole('button', { name: 'Iniciar solicitud', exact: true }).click();
+    await page.locator('[name=codigo]').fill('12');
+    await page.getByRole('button', { name: 'Verificar código', exact: true }).click();
+    assert.equal(await page.locator('.mobile-clara .cl-art').getAttribute('data-pose'), 'review');
+    assert.equal(await page.locator('[name=codigo]').inputValue(), '12');
+    assert.ok(await page.locator('.mobile-clara .cl-art').isVisible(), 'Field focus must not hide Clara');
+    await page.getByRole('button', { name: 'Ver más ayuda', exact: true }).click();
+    await page.locator('.practice-guide .request-hint').click();
+    assert.equal(await page.locator('.mobile-clara .cl-art').getAttribute('data-pose'), 'explain');
+    assert.ok(await page.locator('[name=codigo]').isVisible(), 'Asking for a hint must not hide the form');
+    await fit(); await shot('companion-hint-mobile');
+    await page.locator('[name=codigo]').fill('4261');
+    await page.getByRole('button', { name: 'Verificar código', exact: true }).click();
+    assert.equal(await page.locator('.mobile-clara .cl-art').getAttribute('data-pose'), 'celebrate');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await page.locator('.cl-avatar-head').last().evaluate(node => getComputedStyle(node).animationName), 'none');
+    await page.locator('#office-menu > summary').click();
+    await page.getByRole('button', { name: 'Sin movimiento', exact: true }).click();
+    assert.ok(await page.locator('.mobile-clara .cl-art').evaluate(node => node.classList.contains('still')));
+    await page.getByRole('button', { name: 'Ocultar a Clara', exact: true }).click();
+    assert.ok(!(await page.locator('.mobile-clara .cl-art').isVisible()));
+    await page.getByRole('button', { name: 'Ocultar a Clara', exact: true }).click();
+    assert.ok(await page.locator('.mobile-clara .cl-art').isVisible());
+    await page.locator('#office-menu > summary').click();
+    for (const width of [320, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 900 }); await fit();
+      assert.ok(await page.locator(width <= 700 ? '.mobile-clara .cl-art' : '.practice-guide .cl-art').isVisible());
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = '175%'; });
+    await fit(); assert.ok(await page.locator('.practice-guide .cl-art').isVisible(), 'Large text must not hide Clara');
+    assert.deepEqual(errors, []);
+    console.log('PASS: scrolling sidebar, larger Clara, mobile guide and task together, review/explain/celebrate poses, preserved input, reduced motion and visibility settings.');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

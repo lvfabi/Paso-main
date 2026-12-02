@@ -10,6 +10,8 @@
       smaller.setAttribute("aria-disabled", String(preferences.size === 0));
       larger.setAttribute("aria-disabled", String(preferences.size === Paso.config.textSizes.length - 1));
       contrast.setAttribute("aria-pressed", String(preferences.contrast));
+      document.querySelectorAll("[data-font-index]").forEach(control => control.setAttribute("aria-pressed", String(Number(control.dataset.fontIndex) === preferences.size)));
+      document.querySelectorAll(".comfort-contrast").forEach(control => control.setAttribute("aria-pressed", String(preferences.contrast)));
     }
     smaller.onclick = () => { preferences.size = Math.max(0, preferences.size - 1); update(); };
     larger.onclick = () => { preferences.size = Math.min(Paso.config.textSizes.length - 1, preferences.size + 1); update(); };
@@ -35,5 +37,24 @@
   }
 
   Paso.ui ??= {};
-  Paso.ui.accessibility = Paso.access = { connect, focusTitle, frameStep, preferences };
+  function controls() {
+    const { el, button } = Paso.ui;
+    const panel = el("section", "", "comfort-widget card stack");
+    panel.append(el("h2", "Ver más cómodo"));
+    const sizes = el("div", "", "comfort-sizes");
+    sizes.setAttribute("role", "group"); sizes.setAttribute("aria-label", "Tamaño de letra");
+    ["Normal", "Grande", "Muy grande"].forEach((label, index) => {
+      const control = button(label, () => {
+        while (preferences.size < index) document.getElementById("larger").click();
+        while (preferences.size > index) document.getElementById("smaller").click();
+      });
+      control.dataset.fontIndex = index;
+      control.setAttribute("aria-pressed", String(preferences.size === index));
+      sizes.append(control);
+    });
+    const contrast = button("Alto contraste", () => document.getElementById("contrast").click(), "comfort-contrast");
+    contrast.setAttribute("aria-pressed", String(preferences.contrast));
+    panel.append(sizes, contrast); return panel;
+  }
+  Paso.ui.accessibility = Paso.access = { connect, controls, focusTitle, frameStep, preferences };
 })();

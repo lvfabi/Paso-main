@@ -55,24 +55,29 @@
   }
 
   function introduction(context) {
-    const guide = frame();
+    const guide = frame(true);
+    guide.classList.add("home-guide");
+    const welcome = "¿Qué trámite le gustaría hacer hoy? Elija una opción. Yo le acompaño.";
+    const audioStatus = el("p", "", "audio-status"); audioStatus.setAttribute("role", "status");
+    const listen = button("Escuchar", () => {
+      Paso.clara.gesture("explain");
+      Paso.hintPlayer.read(welcome, state => {
+        guide.classList.toggle("is-speaking", state === "playing");
+        audioStatus.textContent = state === "error" ? "Puede leer mi mensaje. La voz no está disponible en este equipo en este momento." : "";
+      });
+    }, "listen");
+    guide.append(el("p", welcome, "guide-direction"), listen, audioStatus);
     if (context.session.screen !== "home") {
-      guide.append(el("p", "Su práctica sigue abierta. Puede volver al punto donde la dejó."),
+      guide.append(el("p", "Le espero donde quedó. Podemos seguir con calma."),
         button("Retomar mi práctica", context.resume, "primary"));
       return guide;
     }
-    guide.append(el("p", "Elija qué quiere practicar hoy. Puede obtener un certificado de taller o pagar una cuenta de luz ficticia."),
-      el("p", "Use los datos ficticios de Paso. Puede pedir ayuda, repetir o detenerse.", "guide-detail"));
+    guide.append(el("p", "Use la ficha de práctica. Sus datos reales no son necesarios.", "guide-detail"));
     const example = specimen();
     example.id = "ejemplo-inicial";
     const toggle = disclosure("Ver un ejemplo", example, open => {
       if (open) context.recordIntroExample();
     }, "Ocultar ejemplo");
-    if (window.matchMedia?.("(min-width: 60em)").matches) {
-      example.hidden = false;
-      toggle.setAttribute("aria-expanded", "true");
-      toggle.textContent = "Ocultar ejemplo";
-    }
     guide.append(toggle, example);
     return guide;
   }
@@ -153,6 +158,7 @@
     }
     let failures = 0;
     guide.addEventListener("paso-error", () => {
+      Paso.clara.gesture("review");
       failures++;
       if (failures >= 2) { Paso.hintPlayer.stop(); adapt(true); }
     });
@@ -168,6 +174,7 @@
       if (tier === 3) highlight(true);
     }
     function requestHint() {
+      Paso.clara.gesture("explain");
       if (tier < content.hints.length) {
         tier += 1;
         session.active.hints.push(tier);
@@ -180,6 +187,7 @@
       audioStatus.textContent = "";
       requestHint();
       adapt();
+      listen.click();
     }, "primary request-hint");
     const listen = button("Escuchar a Clara", () => {
       if (speaking) {
@@ -188,6 +196,7 @@
       }
       ++generation;
       const spoken = adapted;
+      Paso.clara.gesture("explain");
       let counted = false;
       const update = state => {
         speaking = state === "loading" || state === "playing";
@@ -201,7 +210,7 @@
       };
       if (spoken) Paso.hintPlayer.read(spoken.message, update);
       else if (content.localVoice) Paso.hintPlayer.read(explanation ? content.explanation : tier ? content.hints[tier - 1] : content.direction, update);
-      else Paso.hintPlayer.play(content.audioGroup, explanation ? "explicacion" : (tier || "indicacion"), update);
+      else Paso.hintPlayer.play(content.audioGroup, explanation ? "explicacion" : (tier || "indicacion"), update, explanation ? content.explanation : tier ? content.hints[tier - 1] : content.direction);
     }, "listen");
     const hintActions = el("div", "", "guide-actions hint-actions");
     hintActions.append(nextHint, listen);
@@ -216,6 +225,7 @@
         explanation = true;
         listen.textContent = "Escuchar a Clara";
         message.textContent = content.explanation;
+        listen.click();
       }),
       button("Intentarlo sin indicaciones", () => {
         Paso.hintPlayer.stop();

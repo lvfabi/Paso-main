@@ -34,7 +34,7 @@
 
   function folder(root, context) {
     const { session } = context;
-    root.append(pageHead("Mis solicitudes", "Oficina virtual"));
+    root.append(pageHead("Mis documentos", "SU ESPACIO DE PRÁCTICA"));
     const board = el("section", "", "work-panel stack");
     if (session.screen === "mission" && session.scenario.steps.length > 1 && session.index > 0 && !session.receipt) {
       const draft = el("div", "", "pending-file stack compact");
@@ -45,7 +45,7 @@
     if (session.receipts.length) {
       for (const receipt of [...session.receipts].reverse()) board.append(receiptCard(receipt));
     } else {
-      board.append(el("p", "Aquí aparecerá su comprobante cuando confirme la solicitud."));
+      board.append(el("p", "Aún no tiene documentos. Al terminar una práctica, podrá encontrar y descargar aquí su comprobante."));
     }
     if (session.screen === "home") board.append(button("Buscar un trámite", context.catalog, "primary"));
     else board.append(button("Retomar mi práctica", context.resume, "primary"));

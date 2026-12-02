@@ -38,7 +38,8 @@
     icon.setAttribute("aria-hidden", "true");
     const header = el("div", "", "mission-card-heading");
     header.append(icon, el("h3", service.title));
-    info.append(header, el("p", service.preview ? "Próxima misión" : "Disponible · 3 niveles", "service-status"),
+    if (service.preview) card.classList.add("coming-soon");
+    info.append(header, el("p", service.preview ? "Pronto · Puede conocer el recorrido" : "Puede comenzar · 3 niveles", "service-status"),
       el("p", service.description), launch);
     card.append(info);
     return { card, service };
@@ -106,7 +107,7 @@
     const empty = el("p", "Pruebe con otra palabra o seleccione Ver todos.", "card");
     empty.hidden = true;
 
-    const heading = el("h2", "Mapa de misiones");
+    const heading = el("h2", "¿Qué necesita hacer?");
     heading.id = "catalogo";
     heading.tabIndex = -1;
     const directory = el("section", "", "mission-map stack");
@@ -116,8 +117,30 @@
     const finder = el("details");
     finder.append(el("summary", "Buscar en el mapa"), search(entries, status, empty));
     directory.append(heading, rows, finder, status, empty);
-    root.append(Paso.ui.pageHead("Trámites en línea"), scoreboard(context.session), directory,
-      Paso.guide.introduction(context));
+    const session = context.session;
+    const layout = el("div", "", "home-dashboard");
+    const center = el("div", "", "home-center stack");
+    const welcome = Paso.ui.pageHead("Vamos paso a paso", "SU ESPACIO DE PRÁCTICA");
+    welcome.append(el("p", "Practique con tranquilidad. Equivocarse también es aprender."));
+    const continuing = session.screen !== "home";
+    const resume = el("section", "", "resume-widget stack");
+    resume.append(el("p", continuing ? "Siga donde quedó" : "Comience aquí", "kicker"),
+      el("h2", continuing ? (session.missionId === "hogar" ? "Su cuenta del hogar" : "Su documento de práctica") : "Su primer trámite, con compañía"),
+      el("p", continuing && session.scenario ? `Paso ${session.index + 1} de ${session.scenario.steps.length}. Puede continuar sin apuro.` : "Elija una de las opciones de abajo. Clara le acompaña en cada paso."),
+      button(continuing ? "Continuar" : "Elegir una práctica", continuing ? context.resume : () => heading.focus(), "primary"));
+    center.append(welcome);
+    if (continuing) center.append(resume);
+    center.append(directory, scoreboard(session));
+    const widgets = el("aside", "", "home-widgets stack"); widgets.setAttribute("aria-label", "Su acompañamiento y sus documentos");
+    const documents = el("section", "", "card documents-widget stack");
+    documents.append(el("h2", "Mis documentos"));
+    if (!session.receipts.length) documents.append(el("p", "Aún no tiene documentos. Cuando termine una práctica, su comprobante aparecerá aquí."));
+    else for (const receipt of session.receipts.slice(-2).reverse()) {
+      documents.append(el("p", "✓ " + receipt.title), button("Abrir documento", () => Paso.receipts.download(receipt)));
+    }
+    documents.append(button("Ver mis documentos", () => document.getElementById("portal-folder").click(), "subtle"));
+    widgets.append(Paso.guide.introduction(context), documents, Paso.access.controls());
+    layout.append(center, widgets); root.append(layout);
   }
 
   Paso.home = home;

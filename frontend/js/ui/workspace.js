@@ -60,6 +60,7 @@
     titleRow.append(heading, hide, back);
     layout.classList.toggle("guide-collapsed", Boolean(session.guideCollapsed));
     layout.append(restore);
+    Paso.mobileClara.mount(layout, guide, work);
     return layout;
   }
 

@@ -56,6 +56,8 @@
       layout.dataset.panel = "guide";
       guideHeading.focus();
       if (practice) Paso.clara.gesture("welcome");
+      Paso.hintPlayer.stop();
+      guide.querySelector(".listen")?.click();
       if (practice) Paso.access.frameStep(layout.parentElement, guideHeading);
     }, "panel-jump");
     if (practice) jump.setAttribute("aria-label", "Necesito ayuda con este paso");

@@ -5,11 +5,13 @@
   let normal = Paso.state.create();
   let session = normal;
   let avatarHidden = false;
+  let encouragement = "";
   const screens = { home: Paso.home, mission: Paso.practice, file: Paso.office.file,
     folder: Paso.office.folder, end: Paso.results, team: Paso.team, summary: Paso.showSummary };
 
   function render(focus = true) {
     session.avatarHidden = avatarHidden;
+    Paso.mobileClara.cleanup();
     Paso.hintPlayer.stop();
     const screen = session.portalView ?? session.screen;
     document.querySelector("#office-menu").open = false;
@@ -23,6 +25,14 @@
     if (screen === "folder") folderControl.setAttribute("aria-current", "page");
     if (session.demo) root.append(Paso.ui.el("p", "Solo demostración · Datos de demostración", "kicker"));
     screens[screen](root, context());
+    if (encouragement) {
+      const message = Paso.ui.el("p", encouragement, "encouragement");
+      message.setAttribute("role", "status"); root.prepend(message); encouragement = "";
+    }
+    document.querySelectorAll("[data-nav]").forEach(control => {
+      const active = control.dataset.nav === (screen === "home" ? "home" : screen === "folder" ? "documents" : "practice");
+      if (active) control.setAttribute("aria-current", "page"); else control.removeAttribute("aria-current");
+    });
     const actions = root.querySelector(".practice-actions");
     if (actions) options.append(actions);
     document.title = root.querySelector("h1").textContent + " · Paso";
@@ -80,6 +90,7 @@
   }
 
   function advance() {
+    encouragement = "✓ Muy bien. Dio un paso más. Seguimos a su ritmo.";
     const step = Paso.state.current(session);
     if (session.reviewing) {
       session.reviewing = false;
@@ -110,6 +121,7 @@
   function context() {
     return { session, start, advance, reset, resume, openFile, openFromCatalog,
       fieldChanged: () => {
+        encouragement = "✓ Muy bien. Sigamos con el siguiente dato.";
         render(false);
         Paso.clara.gesture("nod");
         const current = root.querySelector("#dato-actual");
@@ -163,6 +175,30 @@
 
   catalogControl.onclick = () => view("home");
   folderControl.onclick = () => view("folder");
+  document.querySelectorAll("[data-nav]").forEach(control => control.addEventListener("click", () => {
+    if (control.dataset.nav === "documents") return view("folder");
+    if (["home", "practice"].includes(control.dataset.nav)) {
+      view("home");
+      if (control.dataset.nav === "practice") document.getElementById("catalogo")?.focus();
+      return;
+    }
+    if (Paso.mobileClara.open()) return;
+    const restore = root.querySelector(".guide-restore");
+    if (restore && root.querySelector(".guide-collapsed")) restore.click();
+    const help = root.querySelector('.panel-jump[aria-label="Necesito ayuda con este paso"]');
+    if (help) help.click();
+    const hint = root.querySelector(".request-hint");
+    if (hint) hint.click();
+    const guide = root.querySelector(".practice-guide");
+    if (guide) {
+      guide.scrollIntoView({ block: "center", behavior: "instant" });
+      const target = guide.querySelector(".request-hint, .listen, button"); target?.focus();
+      if (!hint) guide.querySelector(".listen")?.click();
+    } else {
+      document.getElementById("office-menu").open = true;
+      document.getElementById("clara-settings").querySelector("button")?.focus();
+    }
+  }));
   document.querySelector('#office-menu a[href="#equipo"]').addEventListener("click", event => {
     if (location.hash === "#equipo") { event.preventDefault(); route(); }
   });
@@ -172,6 +208,7 @@
     session.avatarHidden = hidden;
   }));
   Paso.ui.accessibility.connect();
+  document.querySelector(".office-menu-body").append(Paso.access.controls());
   render(false);
   if (location.hash === "#equipo") route();
 })();
