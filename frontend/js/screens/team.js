@@ -24,6 +24,7 @@
     scenario.steps.forEach((step, index) => {
       if (index) Paso.state.enter(session, index);
       session.active.completed = true;
+      if (session.active.obstacle) session.active.corrections = 1;
       if (step.id === "documento") session.active.hints.push(1);
     });
     session.level3 = "Completado";

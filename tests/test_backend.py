@@ -40,6 +40,12 @@ class VariantTests(unittest.TestCase):
         with patch("backend.provider.propose", AsyncMock(return_value=proposal)):
             self.assertEqual(self.request_variant(), FALLBACK.model_dump())
 
+    def test_document_challenge_is_local_to_apply_level(self):
+        proposal = FALLBACK.model_dump(exclude={"origin"})
+        proposal["challenge_id"] = "documento_guion"
+        with patch("backend.provider.propose", AsyncMock(return_value=proposal)):
+            self.assertEqual(self.request_variant(), FALLBACK.model_dump())
+
     def test_timeout(self):
         with patch("backend.provider.propose", AsyncMock(side_effect=TimeoutError)):
             self.assertEqual(self.request_variant(), FALLBACK.model_dump())

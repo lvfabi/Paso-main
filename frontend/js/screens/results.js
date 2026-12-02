@@ -2,9 +2,11 @@
   const { el, button, box } = Paso.ui;
   function diagnosis(session) {
     const { counts, change } = Paso.summary.comparison(session.attempts);
-    const card = box(el("h2", "Diagnóstico de Autonomía Digital"), el("p", "Pistas de Clara · " + counts), el("p", change));
+    const diag = Paso.adaptation.autonomy(session.attempts);
+    const card = box(el("h2", "Diagnóstico de autonomía: " + diag.label), el("p", diag.detail));
+    card.classList.add("autonomy-card");
     const details = el("details");
-    details.append(el("summary", "Cómo se interpreta"), el("p", "Se compara el último intento de cada uno de los seis pasos. Escuchar de nuevo una pista y realizar el refuerzo quedan fuera del conteo. La medida describe esta simulación."));
+    details.append(el("summary", "Comparar solo las pistas"), el("p", "Pistas de Clara · " + counts), el("p", change), el("p", "Se compara el último intento de cada uno de los seis pasos. Escuchar de nuevo una pista y realizar el refuerzo quedan fuera del conteo. La medida describe esta simulación."));
     const rec = session.recommendation;
     if (rec) details.append(el("p", rec.reason), el("p", rec.rule));
     card.append(details);
@@ -20,13 +22,16 @@
       root.append(el("h1", "Terminó el refuerzo"), el("p", "Corrigió el correo para la reserva de hora en biblioteca."), el("p", session.active.origin === "ai" ? "Origen: propuesta de IA validada." : "Origen: respaldo revisado."),
         button("Continuar al Nivel 3", () => context.start(3), "primary"));
     } else if (session.level === 2) {
-      root.append(el("h1", "Su siguiente actividad"), box(el("p", recommendation?.reason ?? "Puede continuar al Nivel 3.")));
-      const rule = el("details");
-      rule.append(el("summary", "Regla de repaso orientativa"), el("p", recommendation?.rule ?? "La regla revisa el último intento de cada paso."));
-      if (recommendation?.step) rule.append(el("p", recommendation.skill === "completar_formulario"
-        ? Paso.mission.reservation + ". El refuerzo usa la plantilla de correo con otro perfil ficticio."
-        : "Puede repetir el paso señalado con sus ayudas."));
-      root.lastElementChild.append(rule);
+      const suggestion = box(el("p", recommendation?.reason ?? "Puede continuar al Nivel 3."));
+      if (recommendation) suggestion.append(el("p", recommendation.rule, "muted"));
+      if (recommendation?.step) {
+        const activity = el("details");
+        activity.append(el("summary", "Actividad sugerida"), el("p", recommendation.skill === "completar_formulario"
+          ? Paso.mission.reservation + ". El refuerzo usa la plantilla de correo con otro perfil ficticio."
+          : "Puede repetir el paso señalado con sus ayudas."));
+        suggestion.append(activity);
+      }
+      root.append(el("h1", "Su siguiente actividad"), suggestion);
       const status = el("p");
       status.setAttribute("role", "status");
       if (recommendation?.step) root.append(button("Practicar la actividad sugerida", async control => {

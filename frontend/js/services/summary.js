@@ -39,7 +39,9 @@
       };
     });
     const comparisonResult = comparison(session.attempts);
+    const diag = Paso.adaptation.autonomy(session.attempts);
     const highlights = {
+      "Indicador de autonomía": diag.label + ". " + diag.detail,
       "Pistas de Clara por nivel": comparisonResult.counts + " " + comparisonResult.change,
       "Regla de repaso": session.recommendation?.rule ?? "Pendiente hasta terminar Practicar.",
       "Tareas completadas por intento": total.completed,

@@ -3,9 +3,9 @@
 
 **Para quién.** Personas mayores en Chile que usan el celular y quieren practicar actividades de varios pasos. Nuestra hipótesis es que un espacio de ensayo con datos ficticios puede ayudar a practicar antes de entrar a un portal real.
 
-**Qué hace la persona.** En el Portal Ciudadano de Práctica elige un certificado, usa un código simulado, completa y revisa una ficha y descarga un comprobante sin validez. Recorre tres niveles con ayudas ajustables. En Aplicar encuentra también un boletín. Si lo abre, aprende a verificar el nombre del documento y su folio antes de descargar.
+**Qué hace la persona.** En el Portal Ciudadano de Práctica elige un certificado, usa un código simulado, completa y revisa una ficha y descarga un comprobante sin validez. En Practicar corrige un correo. En Aplicar recibe otra ficha y debe detectar el guion que falta en el documento. Antes de descargar puede distinguir el certificado de un boletín.
 
-**Qué puede observar el facilitador.** El Diagnóstico de Autonomía Digital compara las pistas pedidas en Practicar y Aplicar usando el último intento de cada uno de los seis pasos. Ejemplo ficticio: pasar de 2 pistas a 1 equivale a un 50 % menos en esa sesión. El resumen también muestra tareas completadas, correcciones y obstáculos. Estas observaciones se limitan al simulador.
+**Qué puede observar el facilitador.** El diagnóstico compara cuántas ayudas pidió la persona y cuántos intentos incorrectos registró en cada nivel. Cuenta las repeticiones de Practicar y Aplicar, y excluye el refuerzo. El resumen también muestra tareas completadas, correcciones y obstáculos. Estas observaciones se limitan al simulador.
 
 **Cómo se elige la siguiente actividad.** Se prioriza un paso incompleto. Si todos se completaron, se ofrece repaso cuando las pistas y los intentos incorrectos suman al menos tres en un mismo paso. Para formularios, se vuelve a revisar un correo en una reserva ficticia de biblioteca. La persona puede aceptar, repetir o continuar.
 

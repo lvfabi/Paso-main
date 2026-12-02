@@ -51,12 +51,17 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
       click("Verificar código");
       assert.equal(window.document.activeElement.name, "codigo");
       assert.equal(window.document.activeElement.getAttribute("aria-invalid"), "true");
-      fill("codigo", "4261");
+      fill("codigo", level === 3 ? "7394" : "4261");
       click("Verificar código");
       click(level === 3 ? "Certificado de asistencia" : "Certificado de participación");
-      fill("nombre", "Persona Demo");
+      fill("nombre", level === 3 ? "Persona Muestra" : "Persona Demo");
       click("Siguiente dato");
-      fill("documento", "DEMO-2401");
+      if (level === 3) {
+        assert.equal(window.document.querySelector('[name="documento"]').value, "DEMO2403");
+        click("Siguiente dato");
+        assert.match(window.document.querySelector('[id="campo-documento-error"]').textContent, /guion/);
+      }
+      fill("documento", level === 3 ? "DEMO-2403" : "DEMO-2401");
       click("Siguiente dato");
       if (level === 2) {
         assert.equal(window.document.querySelector('[name="correo"]').value, "practica01@examplecom");
@@ -65,7 +70,7 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
         assert.equal(window.document.activeElement.textContent, "Pedir una pista");
         click("Ver otra explicación");
       }
-      fill("correo", "practica01@example.com");
+      fill("correo", level === 3 ? "practica03@example.com" : "practica01@example.com");
       click("Comprobar información");
       if (level === 1) {
         click("Corregir información");
@@ -92,7 +97,7 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
       click("Hay una confirmación y un número");
       if (level === 1) click("Continuar al Nivel 2");
       if (level === 2) {
-        assert.match(window.document.querySelector(".screen-end details").textContent, /umbral de 3/);
+        assert.match(window.document.querySelector(".screen-end .muted").textContent, /umbral de 3/);
         assert.equal(title(), "Su siguiente actividad");
         click("Practicar la actividad sugerida");
         await Promise.resolve();
@@ -105,10 +110,16 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
       }
     }
     assert.equal(title(), "Terminó el nivel Aplicar");
+    const card = window.document.querySelector(".autonomy-card");
+    assert.match(card.querySelector("h2").textContent, /Diagnóstico de autonomía: Menos ayudas/);
+    const comparisonDetail = card.querySelector("p").textContent;
+    assert.match(comparisonDetail, /Practicar: ayudas \(4\), errores \(1\).*Aplicar: ayudas \(0\), errores \(1\)/);
     assert.equal(downloadLabel, "certificado-PASO-0003.txt");
     assert.match(await download.text(), /Certificado de asistencia/);
     assert.match(await download.text(), /DOCUMENTO DE PRÁCTICA · SIN VALIDEZ/);
     click("Ver resumen de la sesión");
+    assert.ok(window.document.querySelector("textarea").value.includes(comparisonDetail));
+    assert.match(window.document.querySelector("textarea").value, /Indicador de autonomía: Menos ayudas/);
     assert.match(window.document.querySelector("textarea").value, /Resultado del Nivel 3: Completado/);
     assert.match(window.document.querySelector("textarea").value, /Respaldo revisado/);
     assert.match(window.document.querySelector("textarea").value, /Intento 1 · Nivel 1 · Servicios en línea[^\n]*\n[^\n]*Otras ayudas: ejemplo/);
@@ -298,7 +309,7 @@ test("El objetivo, las pistas y la opción marcada usan el título real de cada 
       click(`Ir al Nivel ${level} · ${Paso.mission.levels[level - 1].title}`);
       click("Certificados");
       click("Iniciar solicitud");
-      fill("codigo", "4261");
+      fill("codigo", level === 3 ? "7394" : "4261");
       click("Verificar código");
       click("Certificado de inscripción");
       assert.ok(document.querySelector(".choice-feedback:not(:empty)").textContent.includes(scenario.target));
@@ -385,6 +396,16 @@ test("Escuchar, repetir y detener usan la pista visible y mantienen los conteos 
     assert.match(guide.querySelector(".audio-status").textContent, /leer la pista/);
     assert.equal(session.active.incorrect, 0);
     assert.equal(session.active.aids.length, 3);
+    Paso.state.enter(session, 3);
+    const documentGuide = Paso.guide.forStep(session, "documento_guion", []);
+    const listen = [...documentGuide.querySelectorAll("button")].find(node => node.textContent === "Escuchar pista");
+    listen.click();
+    await Promise.resolve();
+    assert.match(documentGuide.querySelector(".audio-status").textContent, /leer la pista/);
+    assert.ok(documentGuide.querySelector(".guide-feedback").textContent.includes(
+      Paso.guidance.forStep("documento_guion", session.scenario).hints[0]
+    ));
+    assert.equal(session.active.incorrect, 0);
   } finally { dom.window.close(); }
 });
 

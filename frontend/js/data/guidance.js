@@ -45,6 +45,12 @@
       explanation: "Participación indica que tomó parte en el taller. Asistencia indica que estuvo presente. Inscripción indica que se anotó.",
       example: [["Si quisiera acreditar", "Que reservó un cupo"], ["Elegiría", "Certificado de inscripción"]]
     },
+    documento_guion: {
+      direction: Paso.mission.instructions.documento_guion,
+      explanation: "El guion forma parte del documento ficticio. En la ficha separa las letras de los números.",
+      example: [["Documento sin separador", "DEMO8120"], ["Documento con su guion", "DEMO-8120", "-"]],
+      hints: ["Compare el documento con la ficha.", "Mire qué hay entre las letras y los números.", "En el campo marcado, escriba el guion que aparece en la ficha."]
+    },
     formulario: form, correo_punto: point, correo_digito: digit,
     revision: {
       direction: "Lea el documento elegido y los datos. Puede corregir la información antes de enviarla.",

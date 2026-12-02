@@ -2,7 +2,7 @@
 
 Paso es un videojuego educativo para personas mayores en Chile. Ofrece un espacio para practicar cómo encontrar un servicio, usar un código, completar y revisar datos y reconocer el resultado. La falta de espacios de práctica es la hipótesis de trabajo del proyecto.
 
-El prototipo incluye una misión ficticia de seis pasos, tres niveles, ayudas a demanda, repaso, un refuerzo de correo, una descarga de texto y un resumen para facilitación. La variante del Nivel 3 cambia el documento objetivo. El Portal Ciudadano de Práctica y sus certificados son ficticios.
+El prototipo incluye una misión ficticia de seis pasos, tres niveles, ayudas a demanda, repaso, un refuerzo de correo, una descarga de texto y un resumen para facilitación. En Aplicar se solicita otro certificado con una ficha nueva y un documento al que le falta el guion. El Portal Ciudadano de Práctica y sus certificados son ficticios.
 
 ## Abrir sin conexión
 
@@ -11,7 +11,7 @@ Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegado
 1. En el directorio, elija **Ver ficha de certificados** y luego **Iniciar solicitud**.
 2. En **Seleccione un certificado**, compare la palabra destacada en el objetivo con las opciones. La segunda pista nombra el título exacto del nivel.
 3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. Para consultar los ajustes o repetir el paso, abra **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
-4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar pista**. Puede detenerla, volver a escucharla o usar **Pedir una pista** para avanzar a la siguiente. **Volver al trámite** recupera el campo o la opción donde estaba. En **Necesito ayuda → Ver otra explicación** puede leer el texto y pulsar **Escuchar explicación**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 40 audios locales usan Copihue, una voz sintética femenina de español chileno.
+4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar pista**. Puede detenerla, volver a escucharla o usar **Pedir una pista** para avanzar a la siguiente. **Volver al trámite** recupera el campo o la opción donde estaba. En **Necesito ayuda → Ver otra explicación** puede leer el texto y pulsar **Escuchar explicación**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 44 audios locales usan Copihue, una voz sintética femenina de español chileno.
 
 **Mis solicitudes** permite consultar el borrador o descargar el certificado emitido. **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
 
@@ -86,7 +86,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/styles/portal.css | Portada, catálogo y solicitud por etapas | HTML y pantallas | Cambia la presentación del portal |
 | frontend/styles/practice.css | Dato destacado, guía en una columna y personaje con movimiento opcional | Formulario y guía | Cambian los pasos, la distribución o los gestos del retrato |
 | frontend/audio/CREDITOS.md | Licencia de la voz y regeneración de los clips | Pistas y herramienta de edición | Cambia la voz o el procedimiento |
-| frontend/audio/*.mp3 | 40 clips generados con pistas y explicaciones | Guía y reproductor | Cambia una pista o una variante de documento |
+| frontend/audio/*.mp3 | 44 clips generados con pistas y explicaciones | Guía y reproductor | Cambia una pista o una variante de documento |
 | frontend/js/config.js | Plazo del cliente y ajustes | Accesibilidad y proveedor | Cambia la escala de texto |
 | frontend/js/main.js | Composición, pantallas y sesiones | Motor y pantallas | Cambia una transición |
 | frontend/js/data/mission.js | Niveles, perfil, textos y catálogo | Motor, pantalla de práctica y proveedor | Cambia la misión |
@@ -143,3 +143,7 @@ Edite el texto en `frontend/js/data/guidance.js` y regenere los audios con el pr
 [One Pager](ONE-PAGER.md) · [Versión PDF para imprimir](docs/Paso-One-Pager.pdf) · [Guion de 85 segundos](demo-script.md). El Markdown contiene la síntesis de producto y el PDF su versión de una página. Actualice ambos cuando cambien la evidencia o el alcance.
 
 En **Menú → Modo equipo → Ver comparación ficticia de niveles** se puede mostrar la tarjeta de diagnóstico con dos pistas frente a una. En la práctica normal, las cifras proceden de los intentos de esa sesión.
+
+En Aplicar, el código es 7394 y la ficha corresponde a Persona Muestra. El documento ficticio viene escrito como DEMO2403. Al compararlo con la ficha, la persona puede corregirlo a DEMO-2403. Este desafío se ejecuta localmente. La plantilla del backend sigue limitada a ejercicios de correo.
+
+El indicador de autonomía suma las pistas, las demás ayudas y los errores de todos los intentos de Practicar y Aplicar, excluido el refuerzo. El desglose opcional de pistas usa el último intento de cada paso. Ambos describen la sesión. Las repeticiones, el nuevo perfil y el cambio de desafío influyen en la comparación.

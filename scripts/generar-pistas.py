@@ -38,8 +38,14 @@ process.stdout.write(JSON.stringify(catalog));
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("demo", type=Path, help="Carpeta demo de sanoTTS-es-cl")
-    demo = parser.parse_args().demo.resolve()
+    parser.add_argument("--grupo", help="Regenerar solo las pistas y explicación de este grupo")
+    args = parser.parse_args()
+    demo = args.demo.resolve()
     catalog = json.loads(subprocess.check_output(["node", "-e", CATALOG], cwd=ROOT, encoding="utf-8"))
+    if args.grupo:
+        catalog = {stem: text for stem, text in catalog.items() if stem.startswith(args.grupo + "-")}
+        if not catalog:
+            parser.error("Grupo de audio desconocido")
     with sync_playwright() as driver, tempfile.TemporaryDirectory() as temp:
         browser = driver.chromium.launch(executable_path=shutil.which("chromium"))
         page = browser.new_page()

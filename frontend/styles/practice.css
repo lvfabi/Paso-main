@@ -141,3 +141,5 @@ main.screen-mission, main.screen-file, main.screen-home { padding-block: .4rem; 
 @media (max-width: 42rem) {
  .screen-mission:has(.receipt-downloads) .page-head h1 { font-size: 1.2rem; }
 }
+
+.autonomy-card { border-inline-start: .3rem solid var(--accent); }

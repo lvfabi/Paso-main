@@ -188,15 +188,15 @@ class PracticeBrowserTests(unittest.TestCase):
             if level > 1:
                 self.activate("Certificados")
             self.activate("Iniciar solicitud")
-            self.enter_data("Código de cuatro números", "4261")
+            self.enter_data("Código de cuatro números", "7394" if level == 3 else "4261")
             self.activate("Certificado de asistencia" if level == 3 else "Certificado de participación")
-            self.enter_data("Nombre", "Persona Demo")
-            self.enter_data("Documento", "DEMO-2401")
+            self.enter_data("Nombre", "Persona Muestra" if level == 3 else "Persona Demo")
+            self.enter_data("Documento", "DEMO-2403" if level == 3 else "DEMO-2401")
             if level == 2:
                 self.tab_to(self.page.get_by_label("Correo de práctica", exact=True))
                 self.page.keyboard.press("Enter")
                 expect(self.page.locator('[aria-invalid="true"]')).to_be_focused()
-            self.enter_data("Correo de práctica", "practica01@example.com")
+            self.enter_data("Correo de práctica", "practica03@example.com" if level == 3 else "practica01@example.com")
             self.activate("Confirmar y enviar solicitud")
             if level == 3:
                 self.activate("Descargar boletín")

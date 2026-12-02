@@ -84,3 +84,5 @@ La guía monta el SVG y la imagen entregados en un componente local. Los gestos 
 ## Comparación entre niveles y criterio de descarga
 
 La adaptación conserva el motivo y la regla aplicada. El servicio de resumen calcula la comparación a partir del último intento de cada paso común de Practicar y Aplicar. La pantalla de cierre y el resumen comparten ese cálculo. El catálogo define el contexto del refuerzo y la opción secundaria del Nivel 3. La interacción con el boletín proporciona orientación local sin pasar por la evaluación de respuestas.
+
+El motor de adaptación expone autonomy(attempts) para comparar conteos acumulados de ayudas y errores. El cierre de Aplicar y el resumen exportable llaman a esa misma función. El desafío documento_guion es una variante local del paso de formulario. El contrato correo_v1 de la API conserva su catálogo de dos desafíos de correo.

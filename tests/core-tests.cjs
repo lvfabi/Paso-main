@@ -68,7 +68,7 @@ test("Los tres niveles y el refuerzo usan las mismas reglas", () => {
   }
   assert.equal(session.attempts.length, 19);
   assert.ok(session.attempts.every(entry => entry.completed));
-  assert.equal(session.attempts.filter(entry => entry.obstacle).length, 2);
+  assert.equal(session.attempts.filter(entry => entry.obstacle).length, 3);
   assert.equal(session.attempts.at(-1).origin, "reviewed_fallback");
 });
 
@@ -105,4 +105,28 @@ test("Los tres datos comparten un intento y solo se comprueba el campo enviado",
   assert.equal(session.fieldIndex, 0);
   assert.deepEqual(Object.keys(session.draft), []);
   assert.equal(session.values.nombre, undefined);
+});
+
+test("Autonomía cuenta todas las ayudas y errores de los intentos, excluido el refuerzo", () => {
+  const row = (level, step, hints, aids, incorrect) => ({ level, step, hints, aids, incorrect });
+  const attempts = [row(2, "documento", [1], ["ejemplo"], 1), row(2, "documento", [], ["escucha de pista"], 0),
+    row(2, "refuerzo", [1, 2], [], 3), row(1, "documento", [], [], 5)];
+  assert.equal(adaptation.autonomy(attempts).label, "Comparación pendiente");
+  const diag = adaptation.autonomy([...attempts, row(3, "documento", [], [], 2)]);
+  assert.equal(diag.label, "Menos ayudas y más errores");
+  assert.match(diag.detail, /Practicar: ayudas \(3\), errores \(1\).*Aplicar: ayudas \(0\), errores \(2\)/);
+});
+
+test("El guion precargado en Aplicar cuenta como obstáculo y admite corrección", () => {
+  const session = state.create();
+  const scenario = mission.setup(3);
+  assert.equal(scenario.expected.codigo, "7394");
+  state.start(session, 3, scenario);
+  state.enter(session, 3);
+  assert.equal(session.values.documento, "DEMO2403");
+  assert.ok(state.submit(session, { ...scenario.expected, documento: session.values.documento }).documento);
+  assert.equal(session.active.incorrect, 0);
+  state.submit(session, scenario.expected);
+  assert.equal(session.active.corrections, 1);
+  assert.equal(session.active.completed, true);
 });

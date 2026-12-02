@@ -58,13 +58,15 @@
   const levels = [
     { title: "Conocer", profile: "demo01", target: "participacion", code: "4261", description: "Una práctica guiada con indicaciones a la vista." },
     { title: "Practicar", profile: "demo01", target: "participacion", code: "4261", description: "Revise un dato que viene escrito en el formulario.", challenge: "correo_punto" },
-    { title: "Aplicar", secondaryDownload: bulletin, profile: "demo01", target: "asistencia", code: "4261", description: "Elija un documento distinto con los controles que ya conoce." }
+    { title: "Aplicar", secondaryDownload: bulletin, profile: "demo03", target: "asistencia", code: "7394", challenge: "documento_guion", description: "Use otra ficha y revise el formato de sus datos." }
   ];
   const challenges = {
+    documento_guion: { field: "documento", label: "Falta el guion del documento de práctica", feedback: "Compare las letras y los números con la ficha. Sepárelos con un guion.", corrupt: value => value.replace("-", "") },
     correo_punto: { field: "correo", label: "Falta un punto en el correo de práctica", feedback: "Falta el punto antes de com. Agréguelo y vuelva a comprobar el correo.", corrupt: value => value.replace(".com", "com") },
     correo_digito: { field: "correo", label: "El correo de práctica contiene un número distinto", feedback: "Revise el número justo antes de la arroba y cámbielo por el de la ficha.", corrupt: value => value.replace(/\d@/, "9@") }
   };
   const instructions = {
+    documento_guion: "Compare el documento escrito con la ficha y revise dónde va el guion.",
     correo_punto: "Compare el correo escrito con la tarjeta y revise dónde va el punto.",
     correo_digito: "Compare el correo escrito con la tarjeta y revise el número antes de la arroba."
   };
