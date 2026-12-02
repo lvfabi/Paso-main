@@ -121,6 +121,8 @@ class PracticeBrowserTests(unittest.TestCase):
     def test_guide_audio_motion_and_return(self):
         self.page.set_viewport_size({"width": 1280, "height": 800})
         self.button("Ver ficha de certificados").click()
+        expect(self.page.locator(".practice-sheet")).to_be_visible()
+        self.in_view(self.page.locator(".workspace-actions"))
         head = self.page.locator(".cl-avatar-head")
         animation = "el => getComputedStyle(el).animationName"
         self.assertEqual(head.evaluate(animation), "clara-saludo")

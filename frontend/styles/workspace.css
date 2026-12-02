@@ -1,14 +1,14 @@
 /* La ficha completa y la barra inferior comparten espacio con la tarea solo si caben. */
-.screen-mission { container-type: inline-size; }
+:is(.screen-mission, .screen-file) { container-type: inline-size; }
 .practice-sheet, .workspace-actions, .guide-invitation { display: none; }
-main.screen-mission { max-width: 1440px; }
+main:is(.screen-mission, .screen-file) { max-width: 1440px; }
 
 @container (min-width: 50rem) {
-  .screen-mission .page-head {
+  :is(.screen-mission, .screen-file) .page-head {
     display: flex; align-items: baseline; justify-content: space-between;
     flex-wrap: wrap; gap: .3rem 1rem; padding-block: .8rem .6rem;
   }
-  .screen-mission .page-head .kicker { order: 1; font-size: 1rem; }
+  :is(.screen-mission, .screen-file) .page-head .kicker { order: 1; font-size: 1rem; }
   .practice-workspace {
     display: grid;
     grid-template-columns: minmax(0, .93fr) minmax(0, 1.28fr) minmax(0, 1fr);

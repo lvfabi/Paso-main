@@ -1,5 +1,5 @@
 (() => {
-  const { el, button, list, pageHead, split } = Paso.ui;
+  const { el, button, list, pageHead } = Paso.ui;
 
   function receiptCard(receipt) {
     const card = el("article", "", "receipt stack");
@@ -28,7 +28,7 @@
         "Qué recibirá": "Un certificado con folio."
       }), start);
     root.append(pageHead("Certificados de talleres", "Paso 1 de 6 · Servicio elegido"),
-      split(Paso.guide.forStep(session, "ficha", [start]), panel),
+      Paso.workspace.compose(session, Paso.state.current(session), Paso.guide.forStep(session, "ficha", [start]), panel),
       button("Repetir este paso", context.repeat, "subtle practice-actions"));
   }
 
