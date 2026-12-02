@@ -1,6 +1,6 @@
 # Arquitectura de Paso
 
-Frontend sin compilación, con HTML semántico, CSS y scripts clásicos ordenados bajo `window.Paso`. Permite abrir index.html directamente y evita módulos ES, CDN, fuentes externas y fetch de archivos locales. FastAPI sirve los mismos archivos y un endpoint del mismo origen. Python y Pydantic aíslan el proveedor y sus credenciales.
+Frontend sin compilación, con HTML semántico, CSS y scripts clásicos ordenados bajo `window.Paso`. Permite abrir index.html directamente y evita módulos ES, CDN, fuentes externas y fetch de archivos locales. FastAPI sirve los mismos archivos y dos endpoints del mismo origen. Python y Pydantic aíslan el proveedor y sus credenciales.
 
 ```mermaid
 flowchart LR
@@ -8,8 +8,8 @@ flowchart LR
   U --> M[Motor y eventos en memoria]
   M --> U
   M --> R[Recomendación y resumen]
-  U -->|solo refuerzo conectado| A[FastAPI y Pydantic]
-  A -->|IDs y conteos| O[OpenAI Responses]
+  U -->|refuerzo o pista conectada| A[FastAPI y Pydantic]
+  A -->|contexto ficticio validado| O[OpenAI Responses]
   O --> A
   A -->|propuesta validada o respaldo| U
   D -->|respaldo local| U
@@ -36,7 +36,7 @@ flowchart LR
 
 ## Estado y contrato
 
-Sesión y formulario en memoria. Cada intento guarda nivel, paso, habilidad, obstáculo, errores explícitos, correcciones, pistas, ayudas, finalización y origen. El motor recibe configuración y evalúa valores mediante reglas; los valores escritos no entran en los eventos. El modo equipo usa una sesión separada y conserva la sesión normal hasta que se elige comenzar una limpia. Los ajustes viven durante la pestaña.
+Sesión y formulario en memoria. Cada intento guarda nivel, paso, habilidad, obstáculo, errores explícitos, correcciones, pistas, ayudas, finalización y origen. El motor recibe configuración y evalúa valores mediante reglas; el último texto solo se usa en memoria y se excluye del resumen. El modo equipo usa una sesión separada y conserva la sesión normal hasta que se elige comenzar una limpia. Los ajustes viven durante la pestaña.
 
 El modo local completa los tres niveles y el refuerzo revisado sin solicitudes de red. El modo servido solicita una variante solo al elegir el refuerzo de formularios. La API recibe plantilla, habilidad, dificultad y conteos acotados. La propuesta contiene exercise_id, template_id, skill_id, difficulty, profile_id, challenge_id e instruction. El modelo elige una combinación de catálogo. Pydantic y reglas de coherencia rechazan IDs y combinaciones externas, claves adicionales e instrucciones fuera de una lista de textos aprobados. Los perfiles están definidos en código, con correo example.com. El navegador vuelve a comprobar el catálogo y obtiene el resultado correcto desde las reglas del formulario. Los textos se insertan como texto.
 
@@ -90,3 +90,5 @@ El motor de adaptación expone autonomy(attempts) para comparar conteos acumulad
 ## Distribución de la práctica
 
 La pantalla de misión compone la ficha de referencia, la tarea del motor y la guía de Clara. Un módulo de interfaz prepara la ficha con los datos del escenario vigente y la barra de ayuda. El formulario, el reproductor y la guía siguen a cargo de sus respectivas acciones. La presentación usa el ancho disponible en relación con el tamaño de letra: en escritorio las tres zonas quedan a la vista y en celular se muestra el dato activo junto al campo, con acceso a Clara y retorno al mismo borrador.
+
+El contrato de /api/hint comprueba valores y contexto contra el catálogo también en el servidor. Clara muestra el diagnóstico local de inmediato ante una diferencia y puede actualizarlo con una redacción validada si el intento sigue vigente. El resumen distingue los orígenes de las pistas mostradas del origen del escenario.

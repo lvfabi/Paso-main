@@ -54,7 +54,7 @@ class PracticeBrowserTests(unittest.TestCase):
     def open_documents(self):
         self.button("Ver ficha de certificados").click()
         self.button("Iniciar solicitud").click()
-        self.page.get_by_label("Código de cuatro números").fill("4261")
+        self.page.get_by_label("Código de cuatro números", exact=True).fill("4261")
         self.button("Verificar código").click()
 
     def no_horizontal_scroll(self):
@@ -109,7 +109,7 @@ class PracticeBrowserTests(unittest.TestCase):
         self.activate("Mostrar a Clara")
         self.activate("Dame una pista")
         expect(guide).to_be_visible()
-        expect(guide.locator(".guide-feedback")).to_contain_text("Pista 1 de 3")
+        expect(guide.locator(".guide-feedback")).to_contain_text("Persona Demo")
         expect(self.button("Dame una pista")).to_be_focused()
         expect(self.page.get_by_label("Nombre", exact=True)).to_have_value("Persona")
         self.page.get_by_label("Nombre", exact=True).focus()
@@ -128,7 +128,7 @@ class PracticeBrowserTests(unittest.TestCase):
         self.assertEqual(head.evaluate(animation), "clara-saludo")
         self.button("Iniciar solicitud").click()
         self.assertEqual(head.evaluate(animation), "clara-asiente")
-        self.page.get_by_label("Código de cuatro números").fill("4261")
+        self.page.get_by_label("Código de cuatro números", exact=True).fill("4261")
         self.button("Verificar código").click()
         self.page.set_viewport_size({"width": 360, "height": 640})
         self.assertFalse(any(p.endswith(".mp3") for p in self.requests))
@@ -154,7 +154,6 @@ class PracticeBrowserTests(unittest.TestCase):
         expect(guide).to_have_count(0)
         self.button("Escuchar a Clara").click()
         expect(guide).to_be_visible()
-        self.button("Más opciones").click()
         self.button("Ver otra explicación").click()
         self.button("Escuchar a Clara").click()
         expect(guide).to_be_visible()

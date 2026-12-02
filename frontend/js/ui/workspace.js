@@ -23,6 +23,7 @@
         term.append(el("span", "Copie este dato", "sheet-marker"));
       }
       row.append(term, el("dd", value));
+      row.append(Paso.clipboard.copy(session, value, label));
       data.append(row);
     };
     fields.forEach(key => add(key, Paso.mission.fields[key], session.scenario.profile[key]));
@@ -34,6 +35,7 @@
   function compose(session, step, guide, work) {
     const layout = split(guide, work);
     layout.classList.add("practice-workspace");
+    layout.addEventListener("paso-error", () => guide.dispatchEvent(new Event("paso-error")));
     layout.prepend(practiceSheet(session, step));
     const heading = guide.querySelector("h2");
     const titleRow = el("div", "", "clara-title-row");

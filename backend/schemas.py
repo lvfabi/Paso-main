@@ -44,3 +44,50 @@ class Exercise(Contract):
 
 class VariantResponse(Exercise):
     origin: Literal["ai", "reviewed_fallback"]
+
+class HintRequest(Contract):
+    level: int = Field(ge=1, le=3)
+    step_id: Literal["servicio", "ficha", "verificacion", "documento", "formulario", "refuerzo", "revision", "resultado"]
+    skill_id: Literal["encontrar_y_elegir", "verificacion", "completar_formulario", "revisar_informacion", "confirmar_y_descargar"]
+    field: Literal["correo", "documento", "codigo", "nombre"] | None = None
+    user_input: str | None = Field(default=None, max_length=80)
+    expected_value: str | None = Field(default=None, max_length=80)
+    incorrect_count: int = Field(ge=0, le=999)
+    hints_used: int = Field(ge=0, le=999)
+    seconds_idle: int = Field(ge=0, le=86400)
+
+    @model_validator(mode="after")
+    def validate_fixture(self):
+        choices = {
+            "servicio": ("encontrar_y_elegir", {"certificados"}, {"horarios", "consultas"}),
+            "documento": ("encontrar_y_elegir", {"participacion", "asistencia"}, {"inscripcion"}),
+            "resultado": ("confirmar_y_descargar", {"confirmacion"}, {"formulario", "inicio"}),
+            "revision": ("revisar_informacion", {"confirmar"}, set()),
+            "ficha": ("encontrar_y_elegir", {None}, set()),
+        }
+        if self.step_id in choices:
+            skill, expected, extras = choices[self.step_id]
+            valid = self.field is None and self.skill_id == skill
+        else:
+            skill = "verificacion" if self.step_id == "verificacion" else "completar_formulario"
+            fields = {"verificacion": {"codigo"}, "refuerzo": {"correo"}, "formulario": {"nombre", "documento", "correo"}}
+            valid = self.field in fields[self.step_id] and self.skill_id == skill
+            fixtures = {
+                "nombre": {"Persona Demo", "Persona Ensayo", "Persona Muestra"},
+                "codigo": {"4261", "7394"},
+                "correo": {f"practica0{i}@example.com" for i in range(1, 4)},
+                "documento": {f"DEMO-240{i}" for i in range(1, 4)},
+            }
+            expected = fixtures.get(self.field, set())
+            extras = {value.replace(".com", "com").replace("-", "") for value in expected}
+            if self.field == "correo":
+                extras.add("practica09@example.com")
+        if not valid or self.expected_value not in expected or self.user_input not in expected | extras | {"", None}:
+            raise ValueError("Se requieren datos del escenario ficticio")
+        return self
+
+
+class HintResponse(Contract):
+    message: str = Field(min_length=1, max_length=280)
+    reason: str = Field(min_length=1, max_length=140)
+    origin: Literal["ai", "reviewed_fallback"]

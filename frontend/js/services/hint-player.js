@@ -31,7 +31,29 @@
     }
   }
 
+  function read(text, update) {
+    stop();
+    const synth = window.speechSynthesis;
+    const voices = synth?.getVoices().filter(voice => voice.localService && /^es[-_]/i.test(voice.lang)) ?? [];
+    const voice = voices.find(v => v.lang === "es-CL") ?? voices[0];
+    if (!voice || !window.SpeechSynthesisUtterance) { update("error"); return; }
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.voice = voice;
+    speech.lang = voice.lang;
+    const finish = state => {
+      speech.onstart = speech.onend = speech.onerror = null;
+      cancel = null;
+      update(state);
+    };
+    cancel = () => { finish("idle"); synth.cancel(); };
+    speech.onstart = () => update("playing");
+    speech.onend = () => finish("idle");
+    speech.onerror = () => finish("error");
+    update("loading");
+    try { synth.speak(speech); } catch { finish("error"); }
+  }
+
   window.addEventListener("pagehide", stop);
   document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
-  Paso.hintPlayer = { play, stop };
+  Paso.hintPlayer = { play, stop, read };
 })();

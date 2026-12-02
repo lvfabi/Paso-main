@@ -32,24 +32,23 @@ def output_text(response):
 
 
 async def propose(context: VariantRequest):
+    raw = await request_json(
+        "Elija un microejercicio de correo de práctica. Respete cada combinación del catálogo y copie su instrucción aprobada.",
+        {"contexto": context.model_dump(), "catalogo": CATALOG, "instrucciones": INSTRUCTIONS},
+        "paso_exercise", Exercise.model_json_schema(),
+    )
+    return Exercise.model_validate_json(raw)
+
+
+async def request_json(instruction, data, name, schema):
     key = os.getenv("OPENAI_API_KEY", "").strip()
     model = os.getenv("OPENAI_MODEL", "").strip()
     if not key or not model:
         raise ValueError("Proveedor sin configuración")
-
     payload = {
-        "model": model,
-        "store": False,
-        "instructions": "Elija un microejercicio de correo de práctica. Respete cada combinación del catálogo y copie su instrucción aprobada. Use los conteos como contexto. Devuelva solo la propuesta.",
-        "input": json.dumps({
-            "contexto": context.model_dump(),
-            "catalogo": CATALOG,
-            "instrucciones": INSTRUCTIONS,
-        }, ensure_ascii=False),
-        "text": {"format": {
-            "type": "json_schema", "name": "paso_exercise",
-            "strict": True, "schema": Exercise.model_json_schema(),
-        }},
+        "model": model, "store": False, "instructions": instruction,
+        "input": json.dumps(data, ensure_ascii=False),
+        "text": {"format": {"type": "json_schema", "name": name, "strict": True, "schema": schema}},
     }
     seconds = timeout_seconds()
     async with asyncio.timeout(seconds), httpx.AsyncClient(timeout=seconds) as client:
@@ -57,4 +56,4 @@ async def propose(context: VariantRequest):
             RESPONSES_URL, json=payload, headers={"Authorization": f"Bearer {key}"}
         )
         response.raise_for_status()
-        return Exercise.model_validate_json(output_text(response.json()))
+        return output_text(response.json())

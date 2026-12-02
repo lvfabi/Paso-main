@@ -11,7 +11,7 @@ Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegado
 1. En el directorio, elija **Ver ficha de certificados** y luego **Iniciar solicitud**.
 2. En **Seleccione un certificado**, compare la palabra destacada en el objetivo con las opciones. La segunda pista nombra el título exacto del nivel.
 3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. **A−**, **A+** y **Contraste** están en la cabecera. Para repetir el paso, abra **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
-4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar a Clara**. Puede detenerla, volver a escucharla o usar **Dame una pista** para avanzar a la siguiente. **Ocultar ayuda** recupera el campo o la opción donde estaba. En **Más opciones → Ver otra explicación** puede leer el texto y pulsar **Escuchar a Clara**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 55 audios locales usan Copihue, una voz sintética femenina de español chileno.
+4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar a Clara**. Puede detenerla, volver a escucharla o usar **Dame una pista** para avanzar a la siguiente. **Ocultar ayuda** recupera el campo o la opción donde estaba. Desde la segunda pista se ofrecen un ejemplo y **Ver otra explicación**. Puede leer el texto y pulsar **Escuchar a Clara**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 55 audios locales usan Copihue, una voz sintética femenina de español chileno.
 
 **Mis solicitudes** permite consultar el borrador o descargar el certificado emitido. **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Distribución del nivel Practicar](docs/capturas/distribucion-practicar.png) · [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
 
@@ -26,7 +26,7 @@ python -m pip install -r backend/requirements.txt
 python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 ```
 
-En Windows PowerShell puede activar el entorno con `.venv\Scripts\Activate.ps1`. Abra `http://127.0.0.1:8000/`. FastAPI sirve la interfaz y `POST /api/variant` desde ese origen. Puede arrancar con el respaldo sin configurar el proveedor.
+En Windows PowerShell puede activar el entorno con `.venv\Scripts\Activate.ps1`. Abra `http://127.0.0.1:8000/`. FastAPI sirve la interfaz y las rutas `POST /api/variant` y `POST /api/hint` desde ese origen. Puede arrancar con el respaldo sin configurar el proveedor.
 
 | Variable | Configuración |
 |---|---|
@@ -90,6 +90,9 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/audio/*.mp3 | 55 clips generados con pistas y explicaciones | Guía y reproductor | Cambia una pista o una variante de documento |
 | frontend/js/config.js | Plazo del cliente y ajustes | Accesibilidad y proveedor | Cambia la escala de texto |
 | frontend/js/main.js | Composición, pantallas y sesiones | Motor y pantallas | Cambia una transición |
+| frontend/js/data/hints.js | Prepara señales, filtra valores de práctica y explica diferencias localmente | Motor y proveedor de escenarios | Se amplían perfiles o diagnósticos |
+| frontend/js/ui/clipboard.js | Copia datos ficticios y pega desde memoria de la sesión | Ficha y formulario | Cambian los controles de copia |
+| backend/hints.py | Calcula correcciones literales y valida la elección del modelo entre dos redacciones aprobadas | Contratos y proveedor | Se amplían los patrones de error |
 | frontend/js/data/mission.js | Niveles, perfil, textos y catálogo | Motor, pantalla de práctica y proveedor | Cambia la misión |
 | frontend/js/data/guidance.js | Indicaciones, explicaciones, ejemplos y pistas | Guía y misión | Cambia una ayuda didáctica |
 | frontend/js/core/state.js | Intentos y evaluación de acciones | Contenido y métricas | Se agrega un tipo de interacción |
@@ -149,3 +152,9 @@ En **Menú → Modo equipo → Ver comparación ficticia de niveles** se puede m
 En Aplicar, el código es 7394 y la ficha corresponde a Persona Muestra. El documento ficticio viene escrito como DEMO2403. Al compararlo con la ficha, la persona puede corregirlo a DEMO-2403. Este desafío se ejecuta localmente. La plantilla del backend sigue limitada a ejercicios de correo.
 
 El indicador de autonomía suma las pistas, las demás ayudas y los errores de todos los intentos de Practicar y Aplicar, excluido el refuerzo. El desglose opcional de pistas usa el último intento de cada paso. Ambos describen la sesión. Las repeticiones, el nuevo perfil y el cambio de desafío influyen en la comparación.
+
+## Probar la pista adaptativa
+
+En Practicar, llegue al correo precargado y pulse **Dame una pista**, o compruebe dos veces el dato sin corregirlo. Clara señala el punto que falta antes de «com» y muestra el motivo y el origen. **Copiar** toma el dato de la ficha. **Pegar** usa la última copia de esta sesión aunque el navegador deniegue el permiso del portapapeles. Una copia enviada al portapapeles del dispositivo puede seguir disponible después de cerrar Paso.
+
+El navegador mantiene el último valor del intento y la hora de actividad en memoria. Al pedir ayuda envía únicamente coincidencias literales con el catálogo ficticio, junto con el paso, los conteos y los segundos desde la última actividad. Ante errores repetidos se usa la pausa inmediatamente anterior al envío. Una entrada libre se compara en el dispositivo. El tiempo solo aporta contexto para la pista. Los MP3 de indicaciones y pistas generales se distribuyen con Paso. El diagnóstico variable se lee con una voz española local cuando el dispositivo la ofrece; el texto sigue visible si falta esa voz.

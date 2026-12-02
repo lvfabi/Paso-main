@@ -21,6 +21,7 @@
       const control = button(label, () => {
         const errors = finish(id);
         if (errors.choice) {
+          panel.dispatchEvent(new Event("paso-error", { bubbles: true }));
           if (lastFeedback && lastFeedback !== feedback) lastFeedback.textContent = "";
           lastFeedback = feedback;
           feedback.textContent = step.id === "documento"

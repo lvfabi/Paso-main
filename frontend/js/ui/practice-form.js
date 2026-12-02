@@ -58,7 +58,16 @@
     error.id = input.id + "-error";
     input.setAttribute("aria-describedby", [card.id, error.id].join(" "));
     const field = el("div", "", "field");
-    field.append(label, input, error);
+    const edit = el("div", "", "paste-row");
+    const status = el("p", "", "paste-status");
+    status.setAttribute("role", "status");
+    input.addEventListener("input", () => {
+      session.active.lastInput = input.value;
+      session.active.lastActivityAt = Date.now();
+    });
+    edit.append(input, Paso.clipboard.paste(session, input, status));
+    field.append(label, edit, error, status);
+    card.append(Paso.clipboard.copy(session, session.scenario.expected[key], labelText));
     if (!verify && total === 1) card.firstElementChild.textContent = labelText + " · Copie este dato";
     form.append(card, field);
 
@@ -87,6 +96,7 @@
         if (error.textContent !== message) error.textContent = message;
         input.setAttribute("aria-invalid", "true");
         input.focus();
+        panel.dispatchEvent(new Event("paso-error", { bubbles: true }));
       } else if (session.active.completed) context.advance();
       else context.fieldChanged();
     });

@@ -39,3 +39,5 @@ La voz incluida es Copihue, sintetizada a partir de un modelo femenino de españ
 ## Indicadores para el One Pager
 
 El script de contraste pasó 62 comprobaciones. En las 40 con umbral 4,5:1 el mínimo fue 6,47:1. En las 22 con umbral 3:1 el mínimo fue 4,28:1. El aviso del boletín utiliza texto sobre el fondo suave de la aplicación y una región de estado. Se puede activar por teclado. El foco permanece en el botón y el certificado sigue disponible. La lectura del aviso con tecnología de asistencia queda pendiente. Los paneles explicativos expandidos pueden requerir desplazamiento vertical.
+
+En la actualización de pistas por intento se comprobó en Chromium el recorrido de tres niveles por teclado, los anchos de 320 y 360 píxeles y los ajustes de texto y contraste. En el formulario, Copiar y Pegar se probaron también en el caso de código y en los tres campos de perfil. El aviso de copia usa una región de estado y Pegar devuelve el foco al campo. Quedan pendientes la escucha del diagnóstico variable en dispositivos físicos con voz local y una prueba con lector de pantalla.

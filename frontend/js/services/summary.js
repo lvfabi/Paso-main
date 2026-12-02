@@ -35,7 +35,7 @@
       if (helps) aidCounts.set(entry.skill, (aidCounts.get(entry.skill) ?? 0) + helps);
       return {
         title: `Intento ${entry.number} · Nivel ${entry.level} · ${entry.title}`,
-        detail: `${entry.completed ? "Completado" : "Incompleto"}. ${skills[entry.skill]}. Obstáculo: ${entry.obstacle ?? "ninguno"}. Intentos incorrectos: ${entry.incorrect}. Correcciones: ${entry.corrections}. ${entry.practicedSkills.length ? "Habilidad adicional: " + entry.practicedSkills.map(id => skills[id]).join(", ") + ". " : ""} Pistas: ${entry.hints.join(", ") || "ninguna"}. Otras ayudas: ${entry.aids.join(", ") || "ninguna"}. Origen: ${sources[entry.origin]}.`
+        detail: `${entry.completed ? "Completado" : "Incompleto"}. ${skills[entry.skill]}. Obstáculo: ${entry.obstacle ?? "ninguno"}. Intentos incorrectos: ${entry.incorrect}. Correcciones: ${entry.corrections}. ${entry.practicedSkills.length ? "Habilidad adicional: " + entry.practicedSkills.map(id => skills[id]).join(", ") + ". " : ""} Pistas: ${entry.hints.join(", ") || "ninguna"}. Otras ayudas: ${entry.aids.join(", ") || "ninguna"}. Origen: ${sources[entry.origin]}. Origen de pistas mostradas: ${entry.hintOrigins?.map(id => sources[id]).join(", ") || "ninguna"}.`
       };
     });
     const comparisonResult = comparison(session.attempts);

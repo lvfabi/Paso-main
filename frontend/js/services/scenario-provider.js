@@ -39,5 +39,22 @@
       clearTimeout(timer);
     }
   }
-  Paso.scenarioProvider = { variant };
+  async function hint(payload) {
+    const fallback = Paso.hints.local(payload);
+    if (document.body.dataset.connected !== "true" || !Paso.hints.safeForNetwork(payload)) return fallback;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Paso.config.clientTimeoutMs);
+    try {
+      const response = await fetch("/api/hint", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload), signal: controller.signal });
+      if (!response.ok) return fallback;
+      const data = await response.json();
+      if (!["ai", "reviewed_fallback"].includes(data.origin) ||
+        typeof data.message !== "string" || !data.message.trim() || data.message.length > 280 ||
+        typeof data.reason !== "string" || !data.reason.trim() || data.reason.length > 140) return fallback;
+      return data;
+    } catch { return fallback; }
+    finally { clearTimeout(timer); }
+  }
+  Paso.scenarioProvider = { variant, hint };
 })();
