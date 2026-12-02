@@ -39,7 +39,19 @@ def guidance(request):
 
 async def get_hint(request: HintRequest) -> HintResponse:
     message, reason = guidance(request)
+    if request.hints_used == 1:
+        message = ("Mire el correo de la ficha, especialmente el punto antes de «com»." if request.field == "correo"
+                   else "Busque el valor de referencia junto al campo." if request.field
+                   else {"ficha": "Busque el apartado que explica qué recibirá.", "revision": "Mire el resumen de los datos antes de confirmar.",
+                         "resultado": "Mire el estado y el folio en su comprobante."}.get(request.step_id, "Lea los nombres de las opciones y el objetivo de este paso."))
+    elif request.hints_used >= 3:
+        if request.field:
+            message = f"El campo debe quedar así: «{request.expected_value}»."
+        else:
+            message = f"Pulse «{LABELS.get(request.expected_value, 'Iniciar solicitud')}»."
     allowed = [message, "Vamos paso a paso: " + message[0].lower() + message[1:]]
+    allowed = [option for option in allowed if option != request.previous_hint]
+    message = allowed[0]
     schema = {"type": "object", "properties": {"message": {"type": "string", "enum": allowed}},
               "required": ["message"], "additionalProperties": False}
     try:
@@ -47,7 +59,7 @@ async def get_hint(request: HintRequest) -> HintResponse:
             "Es Clara, guía paciente para personas mayores en Chile. Compare user_input con expected_value. "
             "Elija la indicación literal aprobada más adecuada a las señales. Use hasta dos frases, sin jerga "
             "ni trámites inventados. El tiempo no mide capacidad.",
-            {"intento": request.model_dump(), "opciones": allowed}, "paso_hint", schema)
+            {"intento": request.model_dump(exclude={"previous_hint"}), "opciones": allowed}, "paso_hint", schema)
         result = json.loads(raw)
         if not isinstance(result, dict) or result.get("message") not in allowed:
             raise ValueError("Pista fuera del catálogo")

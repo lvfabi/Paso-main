@@ -75,5 +75,5 @@
         `Elija «${scenario.target}», la opción marcada en la lista.`
       ] };
   }
-  Paso.guidance = { forStep };
+  Paso.guidance = { forStep, greeting: "¡Hola! Soy Clara y le acompañaré en esta práctica segura. Elija una de las tarjetas disponibles de abajo (Pensión y Certificados o Cuentas del Hogar) para comenzar." };
 })();

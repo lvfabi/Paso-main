@@ -13,6 +13,7 @@
     Paso.hintPlayer.stop();
     const screen = session.portalView ?? session.screen;
     document.querySelector("#office-menu").open = false;
+    document.getElementById("home-shortcut").hidden = screen === "home";
     const options = document.querySelector("#step-options");
     options.replaceChildren();
     root.replaceChildren();
@@ -161,6 +162,8 @@
     }
   }
 
+  document.getElementById("home-shortcut").onclick = () => view("home");
+  document.getElementById("brand-home").onclick = event => { event.preventDefault(); view("home"); };
   catalogControl.onclick = () => view("home");
   folderControl.onclick = () => view("folder");
   document.querySelector('#office-menu a[href="#equipo"]').addEventListener("click", event => {

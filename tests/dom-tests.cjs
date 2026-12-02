@@ -418,7 +418,8 @@ test("Escuchar, repetir y detener usan la pista visible y mantienen los conteos 
 test("Cada pista reproducible tiene un MP3 local con la transcripción de la interfaz", () => {
   const { dom, window: { Paso } } = setup();
   try {
-    const clips = new Set();
+    const clips = new Set(["bienvenida-indicacion.mp3"]);
+    assert.ok(fs.readFileSync(path.join(frontend, "audio", "bienvenida-indicacion.mp3")).includes(Buffer.from(Paso.guidance.greeting)));
     function check(key, scenario) {
       const content = Paso.guidance.forStep(key, scenario);
       [...content.hints, content.explanation, content.direction].forEach((hint, index) => {
@@ -572,5 +573,27 @@ test("Mapa, dos vistas previas y tres niveles de Hogar conservan el puntaje al c
     click("Volver al mapa de misiones");
     assert.match(doc.querySelector(".scoreboard").textContent, /500 pts · Autónomo/);
     assert.match(doc.querySelector(".scoreboard").textContent, /2 de 2/);
+  } finally { dom.window.close(); }
+});
+
+test("Inicio conserva el borrador y Clara avanza tres pistas por campo", () => {
+  const {dom,window,click,fill} = setup();
+  try {
+    const doc = window.document;
+    assert.ok(doc.querySelector(".welcome-clara .cl-art"));
+    click("Ver ficha de certificados"); click("Iniciar solicitud");
+    fill("codigo","42"); click("Inicio");
+    assert.equal(doc.querySelectorAll(".service-card").length,4);
+    click("Ver ficha de certificados");
+    assert.equal(doc.querySelector("#campo-codigo").value,"42");
+    const hints = [];
+    for (let i = 0; i < 3; i++) {
+      click("Dame una pista");
+      hints.push(doc.querySelector(".guide-feedback").textContent);
+    }
+    assert.equal(new Set(hints).size,3);
+    assert.match(hints[2],/4261/);
+    doc.getElementById("brand-home").click();
+    assert.ok(doc.querySelector(".scoreboard"));
   } finally { dom.window.close(); }
 });

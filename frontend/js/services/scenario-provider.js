@@ -39,8 +39,7 @@
       clearTimeout(timer);
     }
   }
-  async function hint(payload) {
-    const fallback = Paso.hints.local(payload);
+  async function hint(payload, fallback = Paso.hints.local(payload)) {
     if (document.body.dataset.connected !== "true" || !Paso.hints.safeForNetwork(payload)) return fallback;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), Paso.config.clientTimeoutMs);

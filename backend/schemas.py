@@ -53,6 +53,7 @@ class HintRequest(Contract):
     user_input: str | None = Field(default=None, max_length=80)
     expected_value: str | None = Field(default=None, max_length=80)
     incorrect_count: int = Field(ge=0, le=999)
+    previous_hint: str | None = Field(default=None, max_length=280)
     hints_used: int = Field(ge=0, le=999)
     seconds_idle: int = Field(ge=0, le=86400)
 

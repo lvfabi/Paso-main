@@ -19,7 +19,7 @@ require('./frontend/js/config.js');
 require('./frontend/js/data/mission.js');
 require('./frontend/js/data/guidance.js');
 const { mission, guidance } = Paso;
-const catalog = {};
+const catalog = { "bienvenida-indicacion": guidance.greeting };
 function add(key, scenario) {
   const guide = guidance.forStep(key, scenario);
   catalog[guide.audioGroup + '-indicacion'] = guide.direction;

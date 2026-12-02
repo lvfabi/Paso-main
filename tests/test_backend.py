@@ -88,3 +88,17 @@ class VariantTests(unittest.TestCase):
         self.assertIn("guion", baseline["message"])
         with patch("backend.provider.request_json", AsyncMock(return_value='{"message":"Instrucción ajena"}')):
             self.assertEqual(self.client.post("/api/hint", json=data).json(), baseline)
+
+    def test_progressive_hint_fallback(self):
+        payload = dict(level=2, step_id="formulario", skill_id="completar_formulario", field="correo",
+                       expected_value="practica01@example.com", user_input="practica01@examplecom",
+                       incorrect_count=1, seconds_idle=5)
+        messages = []
+        with patch("backend.provider.request_json", AsyncMock(side_effect=TimeoutError)):
+            for tier in (1, 2, 3):
+                hint = self.client.post("/api/hint", json=dict(payload, hints_used=tier,
+                                        previous_hint=messages[-1] if messages else None)).json()
+                self.assertEqual(hint["origin"], "reviewed_fallback")
+                messages.append(hint["message"])
+        self.assertEqual(len(set(messages)), 3)
+        self.assertIn(payload["expected_value"], messages[-1])

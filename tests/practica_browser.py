@@ -141,6 +141,8 @@ class PracticeBrowserTests(unittest.TestCase):
         self.activate("Mostrar a Clara")
         self.activate("Dame una pista")
         expect(guide).to_be_visible()
+        expect(guide.locator(".guide-feedback")).to_contain_text("Copie este dato")
+        self.activate("Dame una pista")
         expect(guide.locator(".guide-feedback")).to_contain_text("Persona Demo")
         expect(self.button("Dame una pista")).to_be_focused()
         expect(self.page.get_by_label("Nombre", exact=True)).to_have_value("Persona")

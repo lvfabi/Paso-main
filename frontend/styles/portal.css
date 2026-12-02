@@ -165,3 +165,17 @@ footer { border-top: 1px solid var(--edge); }
 .scoreboard progress::-webkit-progress-bar { background: var(--banner); }
 .scoreboard progress::-webkit-progress-value { background: var(--warm); }
 .scoreboard progress::-moz-progress-bar { background: var(--warm); }
+
+.header .brand { color: var(--on-banner); text-decoration: none; }
+#home-shortcut { color: var(--on-banner); background: transparent; border-color: currentColor; }
+.welcome-clara { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem 1rem; background: var(--guide-bg); padding: .65rem 1rem; border-radius: .5rem; }
+.welcome-clara p:first-of-type { flex: 1 1 18rem; }
+.welcome-clara .cl-art { width: 3.5rem; }
+@media(max-width: 30rem) { .header .brand-caption, .header .brand .mark { display: none; } }
+
+.mobile-home { display: none; }
+@media (max-width: 26rem) {
+  .header-inner:has(#home-shortcut:not([hidden])) #home-shortcut,
+  .header-inner:has(#home-shortcut:not([hidden])) .brand > div { display: none; }
+  .header-inner:has(#home-shortcut:not([hidden])) .mobile-home { display: inline; font-size: 1rem; text-decoration: underline; }
+}

@@ -119,42 +119,57 @@
     const showWord = enabled => targets.forEach(node => node.classList.toggle("hint-match", enabled));
     highlight(!direction.hidden && session.level === 1);
 
-    let tier = session.guideHints[content.audioGroup] ?? 0;
+    const field = Paso.state.current(session).fields?.[session.fieldIndex];
+    const key = guideKey + "/" + (field ?? "");
+    if (session.hintKey !== key) {
+      session.guideHints = {};
+      session.active.lastHint = null;
+    }
+    session.hintKey = key;
+    let tier = session.guideHints[key] ?? 0;
     let speaking = false;
     let explanation = false;
     let generation = 0;
     let adapted = null;
     function signal(afterSubmit = false) {
       const input = targets.find(node => node.tagName === "INPUT");
-      return Paso.hints.payload(session, guideKey, input?.value, afterSubmit);
+      return { ...Paso.hints.payload(session, guideKey, input?.value, afterSubmit), hints_used: tier };
     }
     function display(result) {
       if (!session.active.hintOrigins.includes(result.origin)) session.active.hintOrigins.push(result.origin);
       explanation = false;
       adapted = result;
+      session.active.lastHint = result;
       message.textContent = result.message;
       source.textContent = (result.origin === "ai" ? "Pista adaptada a su intento" : "Pista revisada") + " · " + result.reason;
     }
-    function adapt(afterSubmit = false) {
+    function adapt(afterSubmit = false, previous = "") {
       const current = ++generation;
       const data = signal(afterSubmit);
-      if (session.missionId === "hogar") {
-        if (data.field && data.user_input != null && data.user_input !== data.expected_value) display(Paso.hints.local(data));
-        else if (afterSubmit) display({ message: content.hints[2], origin: "reviewed_fallback", reason: "La opción elegida corresponde a otra tarea." });
-        return;
+      data.previous_hint = previous || null;
+      const step = Paso.state.current(session);
+      const target = step.options?.find(([id]) => id === data.expected_value)?.[1];
+      const observed = data.field && data.user_input && data.user_input !== data.expected_value;
+      let literal;
+      if (afterSubmit || tier === 2) {
+        if (observed) literal = Paso.hints.local(data).message;
+        else if (field) literal = "Pulse «Copiar» junto al dato de la ficha y después «Pegar» junto al campo.";
+      } else if (tier === 3) {
+        if (data.field) literal = "El campo debe quedar así: «" + data.expected_value + "».";
+        else if (target) literal = "Seleccione «" + target + "».";
       }
-      const observed = data.user_input != null && data.user_input !== data.expected_value;
-      if (observed) display(Paso.hints.local(data));
-      if (!observed && document.body.dataset.connected !== "true") return;
-      Paso.scenarioProvider.hint(data).then(result => {
+      const fallback = { message: literal ?? content.hints[Math.max(0, tier - 1)], origin: "reviewed_fallback", reason: "Indicación para este paso." };
+      if (literal) display(fallback);
+      if (session.missionId === "hogar" || document.body.dataset.connected !== "true") return;
+      Paso.scenarioProvider.hint(data, fallback).then(result => {
         if (current !== generation || !guide.isConnected || speaking || signal().user_input !== data.user_input) return;
-        if (observed || result.origin === "ai") display(result);
+        if (result.message !== previous && (result.message !== fallback.message || result.origin === "ai")) display(result);
       });
     }
     let failures = 0;
     guide.addEventListener("paso-error", () => {
       failures++;
-      if (failures >= 2) { Paso.hintPlayer.stop(); adapt(true); }
+      if (failures >= 2 && tier < 3) { Paso.hintPlayer.stop(); adapt(true); }
     });
     function showHint() {
       explanation = false;
@@ -171,15 +186,26 @@
       if (tier < content.hints.length) {
         tier += 1;
         session.active.hints.push(tier);
-        session.guideHints[content.audioGroup] = tier;
+        session.guideHints[key] = tier;
       }
       showHint();
     }
     const nextHint = button("Dame una pista", () => {
       Paso.hintPlayer.stop();
       audioStatus.textContent = "";
+      if (tier >= 3) {
+        if (session.hiddenHelp) {
+          session.hiddenHelp = false;
+          showHint();
+          adapt();
+        }
+        return;
+      }
+      const previous = adapted?.message ?? (tier ? content.hints[tier - 1] : "");
+      session.active.lastHint = null;
       requestHint();
-      adapt();
+      adapt(false, previous);
+      if (tier === 3) nextHint.setAttribute("aria-disabled", "true");
     }, "primary request-hint");
     const listen = button("Escuchar a Clara", () => {
       if (speaking) {
@@ -205,7 +231,11 @@
     }, "listen");
     const hintActions = el("div", "", "guide-actions hint-actions");
     hintActions.append(nextHint, listen);
-    if (tier && !session.hiddenHelp) showHint();
+    if (tier && !session.hiddenHelp) {
+      showHint();
+      if (session.active.lastHint) display(session.active.lastHint);
+      if (tier === 3) nextHint.setAttribute("aria-disabled", "true");
+    }
 
     panel.append(
       button("Ver otra explicación", () => {
@@ -221,6 +251,7 @@
         Paso.hintPlayer.stop();
         session.active.aids.push("ocultar indicaciones");
         session.hiddenHelp = true;
+        nextHint.removeAttribute("aria-disabled");
         explanation = false;
         listen.textContent = "Escuchar a Clara";
         direction.hidden = example.hidden = panel.hidden = true;

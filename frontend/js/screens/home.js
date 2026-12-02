@@ -12,6 +12,8 @@
   ];
 
   function preview(root, service, context) {
+    Paso.hintPlayer.stop();
+    document.getElementById("home-shortcut").hidden = false;
     root.replaceChildren();
     if (context.session.demo) root.append(el("p", "Solo demostración · Datos de demostración"));
     root.append(Paso.ui.pageHead(service.title, "Próxima misión"));
@@ -42,6 +44,25 @@
       el("p", service.description), launch);
     card.append(info);
     return { card, service };
+  }
+
+  function welcome() {
+    const card = el("section", "", "welcome-clara");
+    card.setAttribute("aria-label", "Bienvenida de Clara");
+    const greeting = Paso.guidance.greeting;
+    const status = el("p");
+    status.setAttribute("role", "status");
+    let playing = false;
+    const listen = button("Escuchar a Clara", () => {
+      if (playing) return Paso.hintPlayer.stop();
+      Paso.hintPlayer.play("bienvenida", "indicacion", state => {
+        playing = state === "playing" || state === "loading";
+        listen.textContent = playing ? "Detener voz" : "Escuchar a Clara";
+        status.textContent = state === "error" ? "Puede leer la bienvenida en esta tarjeta." : "";
+      });
+    });
+    card.append(Paso.clara.portrait(), el("p", greeting), listen, status);
+    return card;
   }
 
   function scoreboard(session) {
@@ -116,7 +137,7 @@
     const finder = el("details");
     finder.append(el("summary", "Buscar en el mapa"), search(entries, status, empty));
     directory.append(heading, rows, finder, status, empty);
-    root.append(Paso.ui.pageHead("Trámites en línea"), scoreboard(context.session), directory,
+    root.append(Paso.ui.pageHead("Trámites en línea"), scoreboard(context.session), welcome(), directory,
       Paso.guide.introduction(context));
   }
 
