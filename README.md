@@ -10,7 +10,7 @@ Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegado
 
 1. En el directorio, elija **Ver ficha de certificados** y luego **Iniciar solicitud**.
 2. En **Seleccione un certificado**, compare la palabra destacada en el objetivo con las opciones. La segunda pista nombra el título exacto del nivel.
-3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. Para consultar los ajustes o repetir el paso, abra **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
+3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. **A+** y **Contraste** están en la cabecera. Para reducir el texto o repetir el paso, abra **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
 4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar pista**. Puede detenerla, volver a escucharla o usar **Pedir una pista** para avanzar a la siguiente. **Volver al trámite** recupera el campo o la opción donde estaba. En **Necesito ayuda → Ver otra explicación** puede leer el texto y pulsar **Escuchar explicación**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 44 audios locales usan Copihue, una voz sintética femenina de español chileno.
 
 **Mis solicitudes** permite consultar el borrador o descargar el certificado emitido. **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Distribución del nivel Practicar](docs/capturas/distribucion-practicar.png) · [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
@@ -104,7 +104,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/js/ui/clara.js | Montaje del retrato y preferencias de visibilidad y movimiento | Guía, controlador, SVG y practice.css | Cambian los gestos o las preferencias |
 | frontend/js/ui/guide.js | Guía de práctica, ejemplos resueltos y registro de ayudas | Contenido y pantallas | Cambia la interacción con la guía |
 | frontend/js/ui/practice-form.js | Referencia, campo, error y avance entre datos | Pantalla de misión y motor | Cambia la presentación de un dato |
-| frontend/js/ui/workspace.js | Compone la ficha del escenario y los controles para pedir pista u ocultar la guía sin perder el borrador | Pantalla de misión, guía y componentes | Cambian los datos de referencia o las acciones de ayuda |
+| frontend/js/ui/workspace.js | Compone la ficha del escenario y el control para ocultar o mostrar la guía sin perder el borrador | Pantalla de misión, guía y componentes | Cambian los datos de referencia o las acciones de ayuda |
 | frontend/js/ui/components.js | Controles, columnas y acceso por teclado a los paneles | Pantallas y contenido | Cambia un componente compartido |
 | frontend/js/ui/accessibility.js | Tamaño, contraste y foco | Ajustes y controlador | Cambia una preferencia |
 | frontend/js/screens/home.js | Portada, buscador y catálogo | Controlador | Cambia el inicio |

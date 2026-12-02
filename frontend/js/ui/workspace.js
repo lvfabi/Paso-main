@@ -38,11 +38,6 @@
     const bar = el("div", "", "workspace-actions");
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", "Ayuda de Clara");
-    const hint = guide.querySelector(".request-hint");
-    const ask = button("Pedir una pista", () => {
-      showGuide(true);
-      hint.click();
-    }, "primary workspace-hint");
     const toggle = button("", () => showGuide(Boolean(session.guideCollapsed)));
     toggle.setAttribute("aria-controls", guide.id);
     function showGuide(show) {
@@ -53,7 +48,7 @@
       toggle.textContent = show ? "Ocultar ayuda de Clara" : "Mostrar ayuda de Clara";
     }
     showGuide(!session.guideCollapsed);
-    bar.append(ask, toggle);
+    bar.append(toggle);
     layout.append(bar);
     return layout;
   }

@@ -112,7 +112,7 @@
 
     const panel = el("div", "", "guide-tools stack compact");
     panel.id = "ayudas";
-    const helpButton = disclosure("Necesito ayuda", panel);
+    const helpButton = disclosure("Más opciones", panel);
     const actions = el("div", "", "guide-actions");
     actions.append(helpButton, exampleButton);
     const highlight = enabled => targets.forEach(node => node.classList.toggle("guided", enabled));

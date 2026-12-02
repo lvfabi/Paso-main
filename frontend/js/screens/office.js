@@ -27,7 +27,7 @@
         "Qué necesita": "El código y la ficha ficticia de Paso.",
         "Qué recibirá": "Un certificado con folio."
       }), start);
-    root.append(pageHead("Certificados de talleres", "Paso 1 de 6 · Servicio elegido"),
+    root.append(pageHead("Certificados de talleres", "Paso 1 de 6 · Servicio elegido", { current: 1, total: session.scenario.steps.length }),
       Paso.workspace.compose(session, Paso.state.current(session), Paso.guide.forStep(session, "ficha", [start]), panel),
       button("Repetir este paso", context.repeat, "subtle practice-actions"));
   }

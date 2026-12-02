@@ -143,7 +143,7 @@
     const guide = Paso.guide.forStep(session, guideKey, targets);
     const tools = el("div", "", "actions practice-actions");
     tools.append(button("Repetir este paso", context.repeat, "subtle"), button("Empezar de nuevo", context.reset, "subtle"));
-    root.append(pageHead(step.title, stage),
+    root.append(pageHead(step.title, stage, exercise ? null : { current: session.index + 1, total: session.scenario.steps.length }),
       Paso.workspace.compose(session, step, guide, panel), tools);
   }
   Paso.practice = mission;

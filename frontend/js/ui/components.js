@@ -25,9 +25,17 @@
     return node;
   }
 
-  function pageHead(title, context = "") {
+  function pageHead(title, context = "", progress) {
     const header = el("div", "", "page-head");
     if (context) header.append(el("p", context, "kicker"));
+    if (progress) {
+      const blocks = el("span", "", "step-blocks");
+      blocks.setAttribute("aria-hidden", "true");
+      for (let i = 1; i <= progress.total; i++) {
+        blocks.append(el("span", i < progress.current ? "✓" : "", i === progress.current ? "current" : ""));
+      }
+      header.firstElementChild.append(blocks);
+    }
     header.append(el("h1", title));
     return header;
   }

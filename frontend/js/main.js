@@ -158,7 +158,7 @@
   });
   window.addEventListener("hashchange", route);
   document.querySelector(".office-menu-body .settings").after(Paso.clara.settings());
-  Paso.access.connect();
+  Paso.ui.accessibility.connect();
   render(false);
   if (location.hash === "#equipo") route();
 })();

@@ -143,3 +143,26 @@ main.screen-mission, main.screen-file, main.screen-home { padding-block: .4rem; 
 }
 
 .autonomy-card { border-inline-start: .3rem solid var(--accent); }
+
+.quick-settings { margin-inline-start: auto; }
+.header .quick-settings button { padding-inline: .35rem; }
+.header .quick-settings button[aria-pressed="true"] { color: var(--on-warm); }
+.step-blocks { display: inline-flex; vertical-align: middle; gap: .16rem; margin-inline-start: .4rem; }
+.step-blocks span { width: .85rem; height: .65rem; border: 1px solid var(--accent); border-radius: .13rem; text-align: center; font-size: .55rem; line-height: 1; }
+.step-blocks span:not(:empty) { background: var(--accent); color: var(--on-accent); }
+.step-blocks .current { border: 3px double var(--accent); }
+.task-form input { font-size: 1.15rem; padding-block: max(14px, .6rem); }
+.task-form input::placeholder { color: var(--muted); opacity: 1; }
+.field-actions > .primary { flex: 1 1 100%; text-align: center; margin-top: .35rem; }
+@media (max-width: 34rem) {
+  .header-inner { gap: .15rem; padding-inline: .4rem; }
+  .quick-settings { gap: .15rem; }
+  .step-blocks { margin-inline-start: .2rem; }
+  .step-blocks span { width: .55rem; }
+}
+@media (max-width: 26rem) {
+  .header .brand .mark { display: none; }
+  #office-menu summary { padding-inline: .2rem; font-size: .9rem; }
+  .screen-mission .page-head .kicker { font-size: .85rem; }
+  .step-documento .choice-row { padding-block: .22rem; }
+}

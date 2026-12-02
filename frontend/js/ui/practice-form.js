@@ -37,6 +37,13 @@
 
     const card = reference(key, session, verify);
     const input = el("input");
+    const placeholders = {
+      nombre: "Escriba el nombre de la ficha",
+      documento: "Copie el documento con guion",
+      correo: "Escriba el correo de la ficha",
+      codigo: "Escriba los cuatro números"
+    };
+    input.placeholder = placeholders[key];
     input.name = key;
     input.id = "campo-" + key;
     input.value = session.draft[key] ?? session.values[key] ?? "";

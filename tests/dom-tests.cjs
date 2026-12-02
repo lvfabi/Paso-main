@@ -65,7 +65,7 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
       click("Siguiente dato");
       if (level === 2) {
         assert.equal(window.document.querySelector('[name="correo"]').value, "practica01@examplecom");
-        click("Necesito ayuda");
+        click("Más opciones");
         for (let step = 0; step < 3; step++) click("Pedir una pista");
         assert.equal(window.document.activeElement.textContent, "Pedir una pista");
         click("Ver otra explicación");
@@ -229,10 +229,10 @@ test("El ejemplo enseña con otros datos, conserva el foco y permite volver al m
     assert.equal(document.querySelectorAll(".receipt").length, 0);
     click("Retomar mi práctica");
     assert.equal(document.querySelector('[name="codigo"]').value, "42");
-    click("Necesito ayuda");
+    click("Más opciones");
     click("Intentarlo sin indicaciones");
     assert.equal(document.querySelectorAll(".guided").length, 0);
-    assert.equal(document.activeElement.textContent, "Necesito ayuda");
+    assert.equal(document.activeElement.textContent, "Más opciones");
     fill("codigo", "4261");
     click("Verificar código");
     click("Certificado de participación");
