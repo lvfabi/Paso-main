@@ -12,7 +12,7 @@ Para probar Hogar, elija **Practicar pago de luz**, seleccione **Luz eléctrica*
 
 Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegador. Mantenga las carpetas `styles`, `js`, `assets` y `audio` junto al archivo. Para actualizar desde la terminal de VS Code en esa carpeta, ejecute `git pull --ff-only` y recargue la página.
 
-1. En el directorio, elija **Ver ficha de certificados** y luego **Iniciar solicitud**.
+1. En el directorio, elija **Practicar certificados** y luego **Iniciar solicitud**.
 2. En **Seleccione un certificado**, compare la palabra destacada en el objetivo con las opciones. La segunda pista nombra el título exacto del nivel.
 3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. **A−**, **A+** y **Contraste** están en la cabecera. Para repetir el paso, abra **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
 4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar a Clara**. Puede detenerla, volver a escucharla o usar **Dame una pista** para avanzar a la siguiente. **Ocultar ayuda** recupera el campo o la opción donde estaba. Desde la segunda pista se ofrecen un ejemplo y **Ver otra explicación**. Puede leer el texto y pulsar **Escuchar a Clara**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 56 audios locales usan Copihue, una voz sintética femenina de español chileno.

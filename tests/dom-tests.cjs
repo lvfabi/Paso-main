@@ -41,7 +41,7 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
     click("A+");
     click("Ver un ejemplo");
     assert.match(window.document.querySelector("#ejemplo-inicial").textContent, /Muestra de certificado/);
-    click("Ver ficha de certificados");
+    click("Practicar certificados");
     assert.equal(window.document.activeElement.tagName, "H1");
     for (const level of [1, 2, 3]) {
       if (level > 1) click("Certificados");
@@ -134,7 +134,7 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
 test("Modo equipo muestra datos ficticios y puede volver a la práctica normal", () => {
   const { dom, window, click, title } = setup();
   try {
-    click("Ver ficha de certificados");
+    click("Practicar certificados");
     window.location.hash = "equipo";
     window.dispatchEvent(new window.HashChangeEvent("hashchange"));
     click("Cargar desempeño ficticio y ver recomendación");
@@ -188,7 +188,7 @@ test("El catálogo filtra y permite retomar un paso con el dato ingresado", () =
     click("Ver todos");
     assert.equal(document.querySelectorAll(".service-card:not([hidden])").length, 4);
 
-    click("Ver ficha de certificados");
+    click("Practicar certificados");
     click("Iniciar solicitud");
     assert.match(document.querySelector('[aria-current="step"]').textContent, /Verificación/);
     fill("codigo", "4261");
@@ -208,7 +208,7 @@ test("El ejemplo enseña con otros datos, conserva el foco y permite volver al m
   const { dom, window, click, fill } = setup();
   const { document } = window;
   try {
-    click("Ver ficha de certificados");
+    click("Practicar certificados");
     click("Iniciar solicitud");
     fill("codigo", "42");
     const code = document.querySelector('[name="codigo"]');
@@ -335,7 +335,7 @@ test("Volver desde la guía o la carpeta conserva el dato y su referencia", () =
   const { dom, window, click, fill } = setup();
   const { document } = window;
   try {
-    click("Ver ficha de certificados");
+    click("Practicar certificados");
     click("Iniciar solicitud");
     fill("codigo", "4261");
     click("Verificar código");
@@ -476,7 +476,7 @@ test("La comparación del jurado muestra cifras ficticias solo en modo equipo", 
 test("Copiar y pegar en la sesión, diagnosticar sin transmitir texto ajeno al catálogo", async () => {
   const {dom, window, click, fill} = setup();
   try {
-    click("Ver ficha de certificados");
+    click("Practicar certificados");
     click("Iniciar solicitud");
     const doc = window.document;
     const input = doc.querySelector("#campo-codigo");
@@ -515,11 +515,11 @@ test("Mapa, dos vistas previas y tres niveles de Hogar conservan el puntaje al c
   const doc = window.document;
   try {
     for (const name of ["Salud","Banco Seguro"]) {
-      click("Ver recorrido de " + name);
+      click("Ver pasos de " + name);
       assert.equal(title(), name);
       assert.equal(doc.querySelectorAll(".preview-steps li").length, 4);
       click("Volver al mapa");
-      assert.equal(doc.activeElement.textContent, "Ver recorrido de " + name);
+      assert.equal(doc.activeElement.getAttribute("aria-label"), "Ver pasos de " + name);
     }
     click("Practicar pago de luz");
     for (const level of [1,2,3]) {
@@ -545,14 +545,14 @@ test("Mapa, dos vistas previas y tres niveles de Hogar conservan el puntaje al c
     click("Volver al mapa de misiones");
     assert.match(doc.querySelector(".scoreboard").textContent, /250 pts · Autónomo/);
     assert.match(doc.querySelector(".scoreboard").textContent, /1 de 2/);
-    click("Ver ficha de certificados");
+    click("Practicar certificados");
     click("Trámites y servicios");
     assert.match(doc.querySelector(".scoreboard").textContent, /260 pts/);
     click("Practicar pago de luz");
     click("Ver resumen de la sesión");
     assert.match(doc.querySelector("textarea").value, /Puntos de Autonomía: 260/);
     click("Trámites y servicios");
-    click("Ver ficha de certificados");
+    click("Practicar certificados");
     for (const level of [1, 2, 3]) {
       if (level > 1) click("Certificados");
       click("Iniciar solicitud");
@@ -581,10 +581,10 @@ test("Inicio conserva el borrador y Clara avanza tres pistas por campo", () => {
   try {
     const doc = window.document;
     assert.ok(doc.querySelector(".welcome-clara .cl-art"));
-    click("Ver ficha de certificados"); click("Iniciar solicitud");
+    click("Practicar certificados"); click("Iniciar solicitud");
     fill("codigo","42"); click("Inicio");
     assert.equal(doc.querySelectorAll(".service-card").length,4);
-    click("Ver ficha de certificados");
+    click("Practicar certificados");
     assert.equal(doc.querySelector("#campo-codigo").value,"42");
     const hints = [];
     for (let i = 0; i < 3; i++) {

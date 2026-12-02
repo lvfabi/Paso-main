@@ -52,7 +52,7 @@ class PracticeBrowserTests(unittest.TestCase):
         return self.page.get_by_role("button", name=name, exact=True)
 
     def open_documents(self):
-        self.button("Ver ficha de certificados").click()
+        self.button("Practicar certificados").click()
         self.button("Iniciar solicitud").click()
         self.page.get_by_label("Código de cuatro números", exact=True).fill("4261")
         self.button("Verificar código").click()
@@ -154,7 +154,7 @@ class PracticeBrowserTests(unittest.TestCase):
 
     def test_guide_audio_motion_and_return(self):
         self.page.set_viewport_size({"width": 1280, "height": 800})
-        self.button("Ver ficha de certificados").click()
+        self.button("Practicar certificados").click()
         expect(self.page.locator(".practice-sheet")).to_be_visible()
         self.in_view(self.button("Ocultar ayuda"))
         head = self.page.locator(".cl-avatar-head")
@@ -244,7 +244,7 @@ class PracticeBrowserTests(unittest.TestCase):
         self.page.keyboard.press("Enter")
 
     def test_three_levels_by_keyboard(self):
-        self.activate("Ver ficha de certificados")
+        self.activate("Practicar certificados")
         for level in (1, 2, 3):
             if level > 1:
                 self.activate("Certificados")
