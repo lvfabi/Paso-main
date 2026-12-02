@@ -82,13 +82,41 @@ class PracticeBrowserTests(unittest.TestCase):
                     ("Correo de práctica", "practica01@example.com", "Comprobar información"),
                 ]:
                     self.assertLessEqual(self.page.evaluate("document.documentElement.scrollHeight"), height + 1)
-                    self.in_view(self.page.locator(".field-reference"))
+                    self.in_view(self.page.locator(".sheet-current:visible, .field-reference:visible"))
                     self.in_view(self.button(action))
                     self.no_horizontal_scroll()
                     self.assertEqual(self.page.locator(".task-form input").count(), 1)
                     self.page.get_by_label(name, exact=True).fill(value)
                     self.button(action).click()
                 expect(self.page.locator("h1")).to_have_text("Revisión de la solicitud")
+
+    def test_three_columns_and_help_bar(self):
+        self.page.set_viewport_size({"width": 1280, "height": 714})
+        self.open_documents()
+        self.button("Certificado de participación").click()
+        sheet = self.page.locator(".practice-sheet")
+        work = self.page.locator(".work-panel")
+        guide = self.page.locator(".practice-guide")
+        footer = self.page.locator(".workspace-actions")
+        columns = [panel.bounding_box() for panel in (sheet, work, guide)]
+        for left, right in zip(columns, columns[1:]):
+            self.assertLess(left["x"] + left["width"], right["x"])
+            self.assertAlmostEqual(left["y"], right["y"], delta=2)
+        self.assertGreater(footer.bounding_box()["y"], max(col["y"] + col["height"] for col in columns))
+        self.in_view(footer)
+        self.page.get_by_label("Nombre", exact=True).fill("Persona")
+        self.activate("Ocultar ayuda de Clara")
+        expect(guide).to_be_hidden()
+        expect(self.button("Mostrar ayuda de Clara")).to_be_focused()
+        self.activate("Pedir una pista")
+        expect(guide).to_be_visible()
+        expect(guide.locator(".guide-feedback")).to_contain_text("Pista 1 de 3")
+        expect(self.button("Pedir una pista")).to_be_focused()
+        expect(self.page.get_by_label("Nombre", exact=True)).to_have_value("Persona")
+        self.page.set_viewport_size({"width": 360, "height": 640})
+        expect(sheet).to_be_hidden()
+        self.in_view(self.page.locator(".field-reference"))
+        self.no_horizontal_scroll()
 
     def test_guide_audio_motion_and_return(self):
         self.page.set_viewport_size({"width": 1280, "height": 800})

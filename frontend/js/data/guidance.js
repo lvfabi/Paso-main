@@ -8,7 +8,7 @@
   };
   const form = {
     direction: "Lea el recuadro «Copie este dato» y escriba su contenido en el campo.",
-    explanation: "La ficha muestra un dato a la vez. Puede volver al dato anterior para revisarlo.",
+    explanation: "Complete un dato a la vez. Puede volver al dato anterior para revisarlo.",
     example: [["La ficha de ejemplo dice", "taller@example.com"], ["En el campo Correo se escribe", "taller@example.com"]],
     hints: ["Mire el recuadro que dice «Copie este dato».", "Escriba en el campo lo mismo que aparece en el recuadro.", "Compare lo que escribió en el campo marcado con el dato del recuadro."]
   };

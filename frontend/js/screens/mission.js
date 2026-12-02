@@ -1,5 +1,5 @@
 (() => {
-  const { el, button, list, pageHead, split } = Paso.ui;
+  const { el, button, list, pageHead } = Paso.ui;
 
   function documentTitle(title, word, tag) {
     const name = el(tag);
@@ -71,7 +71,7 @@
 
   const panelTitles = {
     servicio: "Directorio de servicios", verificacion: "Ingreso al servicio",
-    documento: "Su objetivo", formulario: "Use estos datos de práctica", refuerzo: "Use estos datos de práctica",
+    documento: "Su objetivo", formulario: "Complete la solicitud", refuerzo: "Revisión del correo",
     revision: "Borrador de la solicitud"
   };
 
@@ -144,7 +144,7 @@
     const tools = el("div", "", "actions practice-actions");
     tools.append(button("Repetir este paso", context.repeat, "subtle"), button("Empezar de nuevo", context.reset, "subtle"));
     root.append(pageHead(step.title, stage),
-      split(guide, panel), tools);
+      Paso.workspace.compose(session, step, guide, panel), tools);
   }
   Paso.practice = mission;
 })();

@@ -13,7 +13,7 @@ Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegado
 3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. Para consultar los ajustes o repetir el paso, abra **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
 4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar pista**. Puede detenerla, volver a escucharla o usar **Pedir una pista** para avanzar a la siguiente. **Volver al trámite** recupera el campo o la opción donde estaba. En **Necesito ayuda → Ver otra explicación** puede leer el texto y pulsar **Escuchar explicación**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 44 audios locales usan Copihue, una voz sintética femenina de español chileno.
 
-**Mis solicitudes** permite consultar el borrador o descargar el certificado emitido. **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
+**Mis solicitudes** permite consultar el borrador o descargar el certificado emitido. **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Distribución del nivel Practicar](docs/capturas/distribucion-practicar.png) · [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
 
 ## Iniciar con el backend
 
@@ -77,13 +77,14 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | DECLARACION.md | Alcance y evidencia | Producto y pruebas | Cambia lo comprobado |
 | ACCESIBILIDAD.md | Registro de evaluación | Interfaz y pruebas | Se ejecuta otra comprobación |
 | demo-script.md | Secuencia de presentación | Modo equipo y resumen | Cambia la demo |
-| docs/capturas/*.png | Capturas generadas del objetivo en escritorio y del correo en celular | README y comprobaciones | Cambian estas dos vistas |
+| docs/capturas/*.png | Capturas generadas del objetivo y del formulario en escritorio y del correo en celular | README y comprobaciones | Cambia la pantalla de práctica |
 | .gitignore | Excluir secretos, entorno y caché | Git y Python | Aparece un nuevo archivo temporal |
 | frontend/index.html | Menú, ajustes, plantilla SVG del retrato y carga | CSS y scripts | Añade un módulo de entrada |
 | frontend/styles/tokens.css | Colores y alto contraste | Script de contraste | Cambia la paleta |
 | frontend/styles/base.css | Tipografía, foco, impresión y reflujo | Todas las pantallas | Cambia un comportamiento global |
 | frontend/styles/components.css | Tarjetas, botones y campos | Componentes UI | Cambia un patrón visual |
 | frontend/styles/portal.css | Portada, catálogo y solicitud por etapas | HTML y pantallas | Cambia la presentación del portal |
+| frontend/styles/workspace.css | Ficha a la izquierda, trámite al centro, Clara a la derecha y ayudas al pie cuando caben | Pantalla de misión y componentes de práctica | Cambia la distribución adaptable |
 | frontend/styles/practice.css | Dato destacado, guía en una columna y personaje con movimiento opcional | Formulario y guía | Cambian los pasos, la distribución o los gestos del retrato |
 | frontend/audio/CREDITOS.md | Licencia de la voz y regeneración de los clips | Pistas y herramienta de edición | Cambia la voz o el procedimiento |
 | frontend/audio/*.mp3 | 44 clips generados con pistas y explicaciones | Guía y reproductor | Cambia una pista o una variante de documento |
@@ -103,6 +104,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/js/ui/clara.js | Montaje del retrato y preferencias de visibilidad y movimiento | Guía, controlador, SVG y practice.css | Cambian los gestos o las preferencias |
 | frontend/js/ui/guide.js | Guía de práctica, ejemplos resueltos y registro de ayudas | Contenido y pantallas | Cambia la interacción con la guía |
 | frontend/js/ui/practice-form.js | Referencia, campo, error y avance entre datos | Pantalla de misión y motor | Cambia la presentación de un dato |
+| frontend/js/ui/workspace.js | Compone la ficha del escenario y los controles para pedir pista u ocultar la guía sin perder el borrador | Pantalla de misión, guía y componentes | Cambian los datos de referencia o las acciones de ayuda |
 | frontend/js/ui/components.js | Controles, columnas y acceso por teclado a los paneles | Pantallas y contenido | Cambia un componente compartido |
 | frontend/js/ui/accessibility.js | Tamaño, contraste y foco | Ajustes y controlador | Cambia una preferencia |
 | frontend/js/screens/home.js | Portada, buscador y catálogo | Controlador | Cambia el inicio |

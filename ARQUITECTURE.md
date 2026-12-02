@@ -86,3 +86,7 @@ La guía monta el SVG y la imagen entregados en un componente local. Los gestos 
 La adaptación conserva el motivo y la regla aplicada. El servicio de resumen calcula la comparación a partir del último intento de cada paso común de Practicar y Aplicar. La pantalla de cierre y el resumen comparten ese cálculo. El catálogo define el contexto del refuerzo y la opción secundaria del Nivel 3. La interacción con el boletín proporciona orientación local sin pasar por la evaluación de respuestas.
 
 El motor de adaptación expone autonomy(attempts) para comparar conteos acumulados de ayudas y errores. El cierre de Aplicar y el resumen exportable llaman a esa misma función. El desafío documento_guion es una variante local del paso de formulario. El contrato correo_v1 de la API conserva su catálogo de dos desafíos de correo.
+
+## Distribución de la práctica
+
+La pantalla de misión compone la ficha de referencia, la tarea del motor y la guía de Clara. Un módulo de interfaz prepara la ficha con los datos del escenario vigente y la barra de ayuda. El formulario, el reproductor y la guía siguen a cargo de sus respectivas acciones. La presentación usa el ancho disponible en relación con el tamaño de letra: en escritorio las tres zonas quedan a la vista y en celular se muestra el dato activo junto al campo, con acceso a Clara y retorno al mismo borrador.

@@ -98,6 +98,8 @@
     const guide = frame(true);
     const direction = el("p", content.direction);
     direction.hidden = session.hiddenHelp || session.level !== 1;
+    direction.className = "guide-direction";
+    const invitation = el("p", "Puede pedirme una pista cuando lo necesite.", "guide-invitation");
     const message = el("p", "", "guide-feedback");
     message.setAttribute("role", "status");
     const audioStatus = el("p", "", "audio-status");
@@ -139,7 +141,7 @@
       Paso.hintPlayer.stop();
       audioStatus.textContent = "";
       requestHint();
-    });
+    }, "request-hint");
     const listen = button("Escuchar pista", () => {
       if (speaking) {
         Paso.hintPlayer.stop();
@@ -191,7 +193,7 @@
       })
     );
     if (session.scenario.steps.length > 1) panel.append(stages(session));
-    guide.append(direction, hintActions, message, audioStatus, actions, example, panel);
+    guide.append(invitation, direction, hintActions, message, audioStatus, actions, example, panel);
     return guide;
   }
 

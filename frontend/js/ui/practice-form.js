@@ -52,7 +52,7 @@
     input.setAttribute("aria-describedby", [card.id, error.id].join(" "));
     const field = el("div", "", "field");
     field.append(label, input, error);
-    if (!verify && total === 1) card.firstElementChild.replaceWith(label);
+    if (!verify && total === 1) card.firstElementChild.textContent = labelText + " · Copie este dato";
     form.append(card, field);
 
     const last = index + 1 === total;

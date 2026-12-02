@@ -17,7 +17,7 @@ Paso toma WCAG 2.2 AA como referencia. Se usaron Chromium 156 con Playwright 1.6
 | Reinicio, descarga y resumen | Diálogo de confirmación, descarga de Chromium y lectura del archivo y del resumen. Comprobación de preferencias en jsdom | Se descargó el documento rotulado, el resumen indicó el Nivel 3 completado y se pudo volver al inicio. El ajuste de texto se conservó al reiniciar | Sin incidencias en estas pruebas | Impresión y portapapeles del sistema: **No comprobado** |
 | Respaldo de IA | TestClient y solicitud simulada en frontend | Se obtuvo respaldo por falta de configuración, propuesta inválida, timeout y red interrumpida | Sin incidencias en estas pruebas | Generación con proveedor real: **No comprobado** |
 
-El aviso de simulación está en el flujo de la página. La ficha y la guía comparten espacio en celular. En escritorio pueden consultarse lado a lado. Las dos capturas muestran pantallas de la aplicación con datos ficticios. [Pista en escritorio](docs/capturas/pista-certificado.png) · [Ficha en celular](docs/capturas/dato-de-practica.png)
+El aviso de simulación está en el flujo de la página. La ficha y la guía comparten espacio en celular. En escritorio pueden consultarse lado a lado. En Chromium a 1280 × 714 se comprobaron las posiciones de la ficha, el trámite, Clara y la barra inferior. Ocultar la guía y volver a pedir una pista con teclado conservó el foco y el borrador. A 360 × 640 el dato activo quedó junto al campo. Falta comprobar esta distribución con participantes y teclado virtual. [Distribución de Practicar](docs/capturas/distribucion-practicar.png) [Pista en escritorio](docs/capturas/pista-certificado.png) · [Ficha en celular](docs/capturas/dato-de-practica.png)
 
 ## Investigación aplicada al rediseño
 
