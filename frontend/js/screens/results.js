@@ -1,5 +1,15 @@
 (() => {
   const { el, button, box } = Paso.ui;
+  function diagnosis(session) {
+    const { counts, change } = Paso.summary.comparison(session.attempts);
+    const card = box(el("h2", "Diagnóstico de Autonomía Digital"), el("p", "Pistas de Clara · " + counts), el("p", change));
+    const details = el("details");
+    details.append(el("summary", "Cómo se interpreta"), el("p", "Se compara el último intento de cada uno de los seis pasos. Escuchar de nuevo una pista y realizar el refuerzo quedan fuera del conteo. La medida describe esta simulación."));
+    const rec = session.recommendation;
+    if (rec) details.append(el("p", rec.reason), el("p", rec.rule));
+    card.append(details);
+    return card;
+  }
   function results(root, context) {
     const { session } = context;
     const recommendation = session.recommendation;
@@ -7,11 +17,16 @@
       root.append(el("h1", "Terminó el nivel Conocer"), el("p", "Encontró el servicio y reconoció la confirmación en esta práctica."),
         button("Continuar al Nivel 2", () => context.start(2), "primary"));
     } else if (session.level === 2 && session.active?.step === "refuerzo") {
-      root.append(el("h1", "Terminó el refuerzo"), el("p", "Corrigió el correo con la tarjeta de práctica."),
+      root.append(el("h1", "Terminó el refuerzo"), el("p", "Corrigió el correo para la reserva de hora en biblioteca."), el("p", session.active.origin === "ai" ? "Origen: propuesta de IA validada." : "Origen: respaldo revisado."),
         button("Continuar al Nivel 3", () => context.start(3), "primary"));
     } else if (session.level === 2) {
-      root.append(el("h1", "Su siguiente actividad"), box(el("h2", "Sugerencia orientativa"),
-        el("p", recommendation?.reason ?? "Puede continuar al Nivel 3.")));
+      root.append(el("h1", "Su siguiente actividad"), box(el("p", recommendation?.reason ?? "Puede continuar al Nivel 3.")));
+      const rule = el("details");
+      rule.append(el("summary", "Regla de repaso orientativa"), el("p", recommendation?.rule ?? "La regla revisa el último intento de cada paso."));
+      if (recommendation?.step) rule.append(el("p", recommendation.skill === "completar_formulario"
+        ? Paso.mission.reservation + ". El refuerzo usa la plantilla de correo con otro perfil ficticio."
+        : "Puede repetir el paso señalado con sus ayudas."));
+      root.lastElementChild.append(rule);
       const status = el("p");
       status.setAttribute("role", "status");
       if (recommendation?.step) root.append(button("Practicar la actividad sugerida", async control => {
@@ -24,7 +39,7 @@
       }, "primary"), status);
       root.append(button("Continuar al Nivel 3", () => context.start(3)));
     } else {
-      root.append(el("h1", "Terminó el nivel Aplicar"), el("p", "Eligió un documento distinto y reconoció el resultado en esta práctica."));
+      root.append(el("h1", "Terminó el nivel Aplicar"), diagnosis(session));
     }
     root.append(button("Repetir este nivel", () => context.start(session.level)));
     document.querySelector("#step-options").append(button("Empezar de nuevo", context.reset));

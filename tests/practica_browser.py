@@ -199,6 +199,9 @@ class PracticeBrowserTests(unittest.TestCase):
             self.enter_data("Correo de práctica", "practica01@example.com")
             self.activate("Confirmar y enviar solicitud")
             if level == 3:
+                self.activate("Descargar boletín")
+                expect(self.page.locator("#aviso-boletin")).to_contain_text("folio")
+                expect(self.button("Descargar boletín")).to_be_focused()
                 with self.page.expect_download() as result:
                     self.activate("Descargar documento de práctica")
                 self.assertIn("DOCUMENTO DE PRÁCTICA · SIN VALIDEZ", result.value.path().read_text(encoding="utf-8"))

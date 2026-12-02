@@ -78,15 +78,26 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
         assert.equal(title(), "Revisión de la solicitud");
       }
       click("Confirmar y enviar solicitud");
+      const bulletin = [...window.document.querySelectorAll("button")].find(node => node.textContent === "Descargar boletín");
+      assert.equal(Boolean(bulletin), level === 3);
+      if (bulletin) {
+        const prior = download;
+        click("Descargar boletín");
+        assert.equal(prior, download);
+        assert.match(window.document.querySelector("#aviso-boletin").textContent, /nombre del certificado y su folio/);
+        assert.equal(window.document.activeElement, bulletin);
+      }
       click("Descargar documento de práctica");
       click("Continuar a la pregunta");
       click("Hay una confirmación y un número");
       if (level === 1) click("Continuar al Nivel 2");
       if (level === 2) {
+        assert.match(window.document.querySelector(".screen-end details").textContent, /umbral de 3/);
         assert.equal(title(), "Su siguiente actividad");
         click("Practicar la actividad sugerida");
         await Promise.resolve();
         assert.equal(title(), "Repase el correo de práctica");
+        assert.match(window.document.querySelector(".page-head").textContent, /Reserva en biblioteca/);
         fill("correo", "practica02@example.com");
         click("Comprobar información");
         assert.equal(title(), "Terminó el refuerzo");
@@ -398,5 +409,38 @@ test("Cada pista reproducible tiene un MP3 local con la transcripción de la int
     }
     Object.keys(Paso.mission.challenges).forEach(key => check(key));
     assert.deepEqual([...clips].sort(), fs.readdirSync(path.join(frontend, "audio")).filter(n => n.endsWith(".mp3")).sort());
+  } finally { dom.window.close(); }
+});
+
+test("Diagnóstico compara últimos intentos completos sin sumar el refuerzo", () => {
+  const { dom, window: { Paso } } = setup();
+  try {
+    const compare = Paso.summary.comparison;
+    const attempts = [2, 3].flatMap(level => Paso.mission.stepIds.map(step => ({
+      step, level, hints: [], completed: true
+    })));
+    assert.match(compare([]).counts, /Practicar: pendiente/);
+    assert.match(compare(attempts).change, /misma cantidad/);
+    attempts.at(-1).hints = [1];
+    assert.match(compare(attempts).change, /cero pistas/);
+    attempts.push({ ...attempts[0], hints: [1, 2, 3] }, { ...attempts[0], step: "refuerzo", hints: [1, 2] });
+    assert.match(compare(attempts).change, /66,7 % menos/);
+    attempts.push({ ...attempts[0], completed: false });
+    assert.match(compare(attempts).counts, /Practicar: pendiente/);
+  } finally { dom.window.close(); }
+});
+
+test("La comparación del jurado muestra cifras ficticias solo en modo equipo", () => {
+  const { dom, window, click } = setup();
+  try {
+    window.location.hash = "equipo";
+    window.dispatchEvent(new window.HashChangeEvent("hashchange"));
+    click("Ver comparación ficticia de niveles");
+    const result = window.document.querySelector("main").textContent;
+    assert.match(result, /Datos de demostración/);
+    assert.match(result, /Practicar: 2 · Aplicar: 1/);
+    assert.match(result, /50 % menos/);
+    click("Ver resumen de la sesión");
+    assert.match(window.document.querySelector("textarea").value, /50 % menos/);
   } finally { dom.window.close(); }
 });

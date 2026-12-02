@@ -1,5 +1,27 @@
 (() => {
   const sources = { reviewed: "Contenido revisado", reviewed_fallback: "Respaldo revisado", ai: "Propuesta de IA validada" };
+  function comparison(attempts) {
+    const steps = Paso.mission.stepIds;
+    function hints(level) {
+      const latest = Paso.metrics.latest(attempts.filter(entry => entry.level === level && steps.includes(entry.step)));
+      if (latest.length !== steps.length || latest.some(entry => !entry.completed)) return null;
+      return latest.reduce((sum, entry) => sum + entry.hints.length, 0);
+    }
+    const practice = hints(2);
+    const apply = hints(3);
+    const counts = `Practicar: ${practice ?? "pendiente"} · Aplicar: ${apply ?? "pendiente"}.`;
+    let change = "La comparación requiere seis pasos completos en ambos niveles.";
+    if (practice !== null && apply !== null) {
+      if (practice === apply) change = "Pidió la misma cantidad de pistas en ambos niveles.";
+      else if (!practice) change = "En Practicar pidió cero pistas. La variación porcentual carece de base.";
+      else {
+        const percent = Math.abs((apply - practice) / practice * 100).toLocaleString("es-CL", { maximumFractionDigits: 1 });
+        change = `En Aplicar pidió un ${percent} % ${apply < practice ? "menos" : "más"} de pistas.`;
+      }
+    }
+    return { counts, change };
+  }
+
   function report(session) {
     const { skills } = Paso.mission;
     const total = { completed: 0, obstacles: 0, incorrect: 0, corrections: 0 };
@@ -16,7 +38,10 @@
         detail: `${entry.completed ? "Completado" : "Incompleto"}. ${skills[entry.skill]}. Obstáculo: ${entry.obstacle ?? "ninguno"}. Intentos incorrectos: ${entry.incorrect}. Correcciones: ${entry.corrections}. ${entry.practicedSkills.length ? "Habilidad adicional: " + entry.practicedSkills.map(id => skills[id]).join(", ") + ". " : ""} Pistas: ${entry.hints.join(", ") || "ninguna"}. Otras ayudas: ${entry.aids.join(", ") || "ninguna"}. Origen: ${sources[entry.origin]}.`
       };
     });
+    const comparisonResult = comparison(session.attempts);
     const highlights = {
+      "Pistas de Clara por nivel": comparisonResult.counts + " " + comparisonResult.change,
+      "Regla de repaso": session.recommendation?.rule ?? "Pendiente hasta terminar Practicar.",
       "Tareas completadas por intento": total.completed,
       "Obstáculos presentados": total.obstacles,
       "Intentos incorrectos": total.incorrect,
@@ -32,5 +57,5 @@
       ...records.flatMap(row => [row.title, row.detail]), note].join("\n");
     return { highlights, records, note, text };
   }
-  Paso.summary = { report };
+  Paso.summary = { report, comparison };
 })();

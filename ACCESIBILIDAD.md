@@ -35,3 +35,7 @@ Se midió `document.documentElement.scrollHeight` sobre el portal renderizado en
 Los dos PNG coinciden byte por byte con los del paquete entregado. Se inspeccionó una captura del retrato en el portal y se comprobó la selección de las animaciones de saludo y asentimiento en Chromium. Se ejercitaron la boca durante la reproducción, el retorno al reposo, la lectura de una explicación, la parada, el ocultamiento de Clara y la preferencia de movimiento reducido. El texto se mantuvo disponible. La boca utiliza un movimiento aproximado.
 
 La voz incluida es Copihue, sintetizada a partir de un modelo femenino de español de Chile. La naturalidad percibida, el volumen en un celular físico, la comodidad de los gestos y la utilidad con participantes mayores quedan pendientes de una sesión de escucha y práctica. [Muestra de la voz](frontend/audio/documento-participacion-2.mp3)
+
+## Indicadores para el One Pager
+
+El script de contraste pasó 62 comprobaciones. En las 40 con umbral 4,5:1 el mínimo fue 6,47:1. En las 22 con umbral 3:1 el mínimo fue 4,28:1. El aviso del boletín utiliza texto sobre el fondo suave de la aplicación y una región de estado. Se puede activar por teclado. El foco permanece en el botón y el certificado sigue disponible. La lectura del aviso con tecnología de asistencia queda pendiente. Los paneles explicativos expandidos pueden requerir desplazamiento vertical.

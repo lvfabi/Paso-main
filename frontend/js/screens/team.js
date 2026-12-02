@@ -17,6 +17,19 @@
     session.screen = "end";
   }
 
+  function seedComparison(session) {
+    seed(session);
+    const scenario = Paso.mission.setup(3);
+    Paso.state.start(session, 3, scenario);
+    scenario.steps.forEach((step, index) => {
+      if (index) Paso.state.enter(session, index);
+      session.active.completed = true;
+      if (step.id === "documento") session.active.hints.push(1);
+    });
+    session.level3 = "Completado";
+    session.screen = "end";
+  }
+
   function team(root, context) {
     root.append(el("h1", "Modo equipo"), el("p", "Elija un punto de inicio para mostrar la práctica."));
     Paso.mission.levels.forEach((level, index) => {
@@ -26,6 +39,10 @@
       seed(context.session);
       context.render();
     }, "primary"),
+    button("Ver comparación ficticia de niveles", () => {
+      seedComparison(context.session);
+      context.render();
+    }),
     button("Volver a la sesión normal", () => context.leaveTeam(false)),
     button("Empezar una sesión limpia", () => context.leaveTeam(true)));
   }

@@ -130,3 +130,14 @@ main.screen-mission, main.screen-file, main.screen-home { padding-block: .4rem; 
  .step-layout .practice-guide > .guide-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
  .step-layout .practice-guide > .guide-actions button { padding: .15rem .25rem; line-height: 1.5; }
 }
+.bulletin-note:empty { display: none; }
+.bulletin-note:not(:empty) { background: var(--soft); color: var(--ink); padding: .45rem; }
+@media (max-width: 42rem) {
+ .screen-end .card details > summary { padding-block: .15rem; }
+ .screen-end { gap: .18rem; }
+}
+.receipt-downloads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; }
+.receipt-downloads button { padding-inline: .25rem; }
+@media (max-width: 42rem) {
+ .screen-mission:has(.receipt-downloads) .page-head h1 { font-size: 1.2rem; }
+}

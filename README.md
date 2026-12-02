@@ -137,3 +137,9 @@ El contenido cubre una misión y un refuerzo. No se reproduce un trámite chilen
 ## Cambiar las ayudas de Clara
 
 Edite el texto en `frontend/js/data/guidance.js` y regenere los audios con el procedimiento de créditos. La plantilla de `frontend/index.html` superpone las partes del dibujo aprobado. El montaje y las preferencias están en `frontend/js/ui/clara.js`. Para ajustar el saludo, el asentimiento o la boca, modifique sus animaciones en `frontend/styles/practice.css`. El inicio y el avance de una acción correcta se conectan desde `frontend/js/main.js`, y el inicio y el fin de la voz desde `frontend/js/ui/guide.js`. [Escuchar una pista](frontend/audio/documento-participacion-2.mp3) · [Créditos y regeneración](frontend/audio/CREDITOS.md)
+
+## Presentación al jurado
+
+[One Pager](ONE-PAGER.md) · [Versión PDF para imprimir](docs/Paso-One-Pager.pdf) · [Guion de 85 segundos](demo-script.md). El Markdown contiene la síntesis de producto y el PDF su versión de una página. Actualice ambos cuando cambien la evidencia o el alcance.
+
+En **Menú → Modo equipo → Ver comparación ficticia de niveles** se puede mostrar la tarjeta de diagnóstico con dos pistas frente a una. En la práctica normal, las cifras proceden de los intentos de esa sesión.

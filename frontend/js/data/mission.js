@@ -50,10 +50,15 @@
     documento: "Copie las letras, el guion y los números del documento de práctica.",
     correo: "Compare los números, la arroba y el punto con el correo de la ficha."
   };
+  const reservation = "Reserva de hora en biblioteca";
+  const bulletin = {
+    label: "Descargar boletín",
+    feedback: "El boletín contiene novedades del taller. Para guardar su trámite, compruebe el nombre del certificado y su folio. Luego elija «Descargar certificado»."
+  };
   const levels = [
     { title: "Conocer", profile: "demo01", target: "participacion", code: "4261", description: "Una práctica guiada con indicaciones a la vista." },
     { title: "Practicar", profile: "demo01", target: "participacion", code: "4261", description: "Revise un dato que viene escrito en el formulario.", challenge: "correo_punto" },
-    { title: "Aplicar", profile: "demo01", target: "asistencia", code: "4261", description: "Elija un documento distinto con los controles que ya conoce." }
+    { title: "Aplicar", secondaryDownload: bulletin, profile: "demo01", target: "asistencia", code: "4261", description: "Elija un documento distinto con los controles que ya conoce." }
   ];
   const challenges = {
     correo_punto: { field: "correo", label: "Falta un punto en el correo de práctica", feedback: "Falta el punto antes de com. Agréguelo y vuelva a comprobar el correo.", corrupt: value => value.replace(".com", "com") },
@@ -67,16 +72,16 @@
   function setup(level, exercise) {
     if (exercise) return {
       steps: [{ ...steps[3], id: "refuerzo", title: "Repase el correo de práctica", fields: ["correo"], guide: exercise.challenge_id, prompt: exercise.instruction }],
-      normalize, expected: profiles[exercise.profile_id], profile: profiles[exercise.profile_id],
+      contextTitle: "Reserva en biblioteca", normalize, expected: profiles[exercise.profile_id], profile: profiles[exercise.profile_id],
       challenge: challenges[exercise.challenge_id], origin: exercise.origin
     };
     const info = levels[level - 1];
     const profile = profiles[info.profile];
     return {
-      steps, profile, normalize, guide: info.challenge, target: steps[2].options.find(([id]) => id === info.target)[1],
+      steps, profile, normalize, secondaryDownload: info.secondaryDownload, guide: info.challenge, target: steps[2].options.find(([id]) => id === info.target)[1],
       targetWord: certificateTypes[info.target], expected: { ...profile, codigo: info.code }, selections: { documento: info.target },
       challenge: challenges[info.challenge], origin: "reviewed"
     };
   }
-  Paso.mission = { fields, skills, levels, profiles, challenges, descriptions, certificateTypes, fieldMessages, instructions, fallback, setup };
+  Paso.mission = { reservation, stepIds: steps.map(step => step.id), fields, skills, levels, profiles, challenges, descriptions, certificateTypes, fieldMessages, instructions, fallback, setup };
 })();

@@ -80,7 +80,19 @@
     const step = Paso.state.current(session);
     const panel = el("section", "", "work-panel stack step-" + step.id);
     if (step.id === "resultado") {
-      panel.append(Paso.office.receiptCard(session.receipt));
+      const receipt = Paso.office.receiptCard(session.receipt);
+      const bulletin = session.scenario.secondaryDownload;
+      if (bulletin) {
+        const note = el("p", "", "bulletin-note");
+        note.id = "aviso-boletin";
+        note.setAttribute("role", "status");
+        const secondary = button(bulletin.label, () => { note.textContent = bulletin.feedback; }, "subtle");
+        secondary.setAttribute("aria-describedby", note.id);
+        const downloads = el("div", "", "receipt-downloads");
+        downloads.append(receipt.querySelector("button"), secondary);
+        receipt.append(downloads, note);
+      }
+      panel.append(receipt);
     } else {
       panel.append(el("h2", panelTitles[step.id]));
     }
@@ -125,13 +137,13 @@
     } else targets = choices(panel, session, step, finish);
 
     const exercise = session.scenario.steps.length === 1;
-    const stage = exercise ? "Refuerzo" : "Paso " + (session.index + 1) + " de 6";
+    const stage = exercise ? session.scenario.contextTitle : "Paso " + (session.index + 1) + " de 6 · Nivel " + session.level + " · " + Paso.mission.levels[session.level - 1].title;
     const isChallengeField = session.active.obstacle && step.usesChallenge && step.fields[session.fieldIndex] === session.scenario.challenge?.field;
     const guideKey = step.guide || (isChallengeField && session.scenario.guide) || step.id;
     const guide = Paso.guide.forStep(session, guideKey, targets);
     const tools = el("div", "", "actions practice-actions");
     tools.append(button("Repetir este paso", context.repeat, "subtle"), button("Empezar de nuevo", context.reset, "subtle"));
-    root.append(pageHead(step.title, stage + " · Nivel " + session.level + " · " + Paso.mission.levels[session.level - 1].title),
+    root.append(pageHead(step.title, stage),
       split(guide, panel), tools);
   }
   Paso.practice = mission;
