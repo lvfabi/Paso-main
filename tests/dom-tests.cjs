@@ -65,9 +65,8 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
       click("Siguiente dato");
       if (level === 2) {
         assert.equal(window.document.querySelector('[name="correo"]').value, "practica01@examplecom");
-        for (let step = 0; step < 3; step++) click("Dame una pista");
-        assert.equal(window.document.activeElement.textContent, "Dame una pista");
-        click("Ver otra explicación");
+        for (let step = 0; step < 3; step++) click(step ? "Otra pista" : "Dame una pista");
+        assert.equal(window.document.activeElement.textContent, "Otra pista");
       }
       fill("correo", level === 3 ? "practica03@example.com" : "practica01@example.com");
       click("Comprobar información");
@@ -112,7 +111,7 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
     const card = window.document.querySelector(".autonomy-card");
     assert.match(card.querySelector("h2").textContent, /Diagnóstico de autonomía: Menos ayudas/);
     const comparisonDetail = card.querySelector("p").textContent;
-    assert.match(comparisonDetail, /Practicar: ayudas \(4\), errores \(1\).*Aplicar: ayudas \(0\), errores \(1\)/);
+    assert.match(comparisonDetail, /Practicar: ayudas \(3\), errores \(1\).*Aplicar: ayudas \(0\), errores \(1\)/);
     assert.equal(downloadLabel, "certificado-PASO-0003.txt");
     assert.match(await download.text(), /Certificado de asistencia/);
     assert.match(await download.text(), /DOCUMENTO DE PRÁCTICA · SIN VALIDEZ/);
@@ -190,7 +189,7 @@ test("El catálogo filtra y permite retomar un paso con el dato ingresado", () =
 
     click("Practicar certificados");
     click("Iniciar solicitud");
-    assert.match(document.querySelector('[aria-current="step"]').textContent, /Verificación/);
+    assert.match(document.querySelector('[aria-current="step"]').textContent, /Paso 2 de 6/);
     fill("codigo", "4261");
     click("Trámites y servicios");
     assert.equal(document.activeElement.tagName, "H1");
@@ -204,7 +203,7 @@ test("El catálogo filtra y permite retomar un paso con el dato ingresado", () =
   }
 });
 
-test("El ejemplo enseña con otros datos, conserva el foco y permite volver al mismo borrador", () => {
+test("Clara conserva la progresión y el borrador al volver de la carpeta", () => {
   const { dom, window, click, fill } = setup();
   const { document } = window;
   try {
@@ -218,23 +217,19 @@ test("El ejemplo enseña con otros datos, conserva el foco y permite volver al m
     click("Ocultar ayuda y volver al trámite");
     assert.equal(document.activeElement, code);
     click("Dame una pista");
-    click("Dame una pista");
-    click("Ver un ejemplo");
-    const example = document.querySelector("#ejemplo-paso");
-    assert.equal(example.hidden, false);
-    assert.match(example.textContent, /8153/);
-    assert.equal(document.activeElement.textContent, "Ocultar ejemplo");
+    click("Otra pista");
     assert.equal(document.querySelector('[name="codigo"]').value, "42");
     click("Mis solicitudes");
     assert.match(document.querySelector("main").textContent, /en preparación/);
     assert.equal(document.querySelectorAll(".receipt").length, 0);
     click("Retomar mi práctica");
     assert.equal(document.querySelector('[name="codigo"]').value, "42");
-    click("Dame una pista");
-    click("Dame una pista");
-    click("Intentarlo sin indicaciones");
-    assert.equal(document.querySelectorAll(".guided").length, 0);
-    assert.equal(document.activeElement.textContent, "Dame una pista");
+    click("Otra pista");
+    assert.match(document.querySelector(".guide-feedback").textContent, /4261/);
+    assert.equal(document.querySelectorAll(".practice-guide .hint-actions button").length, 2);
+    assert.doesNotMatch(document.querySelector(".practice-guide").textContent, /Ver un ejemplo|Ver otra explicación|Intentarlo sin indicaciones/);
+    click("Ocultar ayuda");
+    click("Mostrar a Clara");
     fill("codigo", "4261");
     click("Verificar código");
     click("Certificado de participación");
@@ -255,7 +250,7 @@ test("El ejemplo enseña con otros datos, conserva el foco y permite volver al m
       click("Hay una confirmación y un número");
     click("Ver resumen de la sesión");
     const report = document.querySelector("textarea").value;
-    assert.match(report, /Otras ayudas: ejemplo, ocultar indicaciones/);
+    assert.match(report, /Pistas: 1, 2, 3. Otras ayudas: ninguna/);
     assert.match(report, /Intentos incorrectos: 0/);
     click("Empezar de nuevo");
     click("Mis solicitudes");
@@ -286,10 +281,9 @@ test("El error del correo precargado explica la corrección y queda vinculado al
     assert.match(input.getAttribute("aria-describedby"), /campo-correo-dato campo-correo-error/);
     assert.match(window.document.getElementById("campo-correo-error").textContent, /punto antes de com/);
     click("Dame una pista");
-    click("Dame una pista");
-    click("Ver un ejemplo");
-    assert.match(window.document.querySelector("#ejemplo-paso").textContent, /taller@examplecom/);
-    assert.match(window.document.querySelector("#ejemplo-paso").textContent, /taller@example\.com/);
+    click("Otra pista");
+    click("Otra pista");
+    assert.match(window.document.querySelector(".guide-feedback").textContent, /practica01@example\.com/);
     fill("correo", "practica01@example.com");
     click("Comprobar información");
     click("Corregir información");
@@ -319,13 +313,13 @@ test("El objetivo, las pistas y la opción marcada usan el título real de cada 
       assert.ok(document.querySelector(".choice-feedback:not(:empty)").textContent.includes(scenario.target));
       assert.equal(document.querySelector(".goal-note").textContent, scenario.target);
       click("Dame una pista");
-      click("Dame una pista");
+      click("Otra pista");
       const hint = document.querySelector(".guide-feedback").textContent;
       const option = document.querySelector(".choice-row.hint-match");
       assert.equal(option.getAttribute("aria-label"), scenario.target);
       assert.ok(hint.includes("«" + option.getAttribute("aria-label") + "»"));
       assert.match(document.querySelector(".hint-source").textContent, /Pista revisada/);
-      click("Dame una pista");
+      click("Otra pista");
       assert.equal(document.querySelector(".choice-row.guided"), option);
     } finally { dom.window.close(); }
   }
@@ -386,7 +380,7 @@ test("Escuchar, repetir y detener usan la pista visible y mantienen los conteos 
     assert.equal(clips[0].didPause, true);
     assert.equal(guide.classList.contains("is-speaking"), false);
     button("Escuchar a Clara").click();
-    button("Dame una pista").click();
+    button("Otra pista").click();
     assert.equal(clips[1].didPause, true);
     button("Escuchar a Clara").click();
     assert.match(guide.querySelector(".guide-feedback").textContent, /Certificado de asistencia/);
@@ -501,7 +495,7 @@ test("Copiar y pegar en la sesión, diagnosticar sin transmitir texto ajeno al c
     click("Dame una pista");
     assert.equal(calls.length, 0);
     fill("nombre", "Persona Ensayo");
-    click("Dame una pista");
+    click("Otra pista");
     await Promise.resolve();
     assert.equal(calls.length, 1);
     assert.equal(calls[0].user_input, "Persona Ensayo");
@@ -588,7 +582,7 @@ test("Inicio conserva el borrador y Clara avanza tres pistas por campo", () => {
     assert.equal(doc.querySelector("#campo-codigo").value,"42");
     const hints = [];
     for (let i = 0; i < 3; i++) {
-      click("Dame una pista");
+      click(i ? "Otra pista" : "Dame una pista");
       hints.push(doc.querySelector(".guide-feedback").textContent);
     }
     assert.equal(new Set(hints).size,3);

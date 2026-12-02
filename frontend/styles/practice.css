@@ -164,3 +164,7 @@ main.screen-mission, main.screen-file, main.screen-home { padding-block: .4rem; 
   .screen-mission .page-head .kicker { font-size: .85rem; }
   .step-documento .choice-row { padding-block: .22rem; }
 }
+@container (min-width: 50rem) {
+  .practice-workspace .practice-guide .hint-actions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6rem), 1fr)); }
+  .practice-workspace .hint-actions button { min-height: 48px; padding-inline: .3rem; }
+}

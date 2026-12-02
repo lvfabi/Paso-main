@@ -29,6 +29,7 @@
     const header = el("div", "", "page-head");
     if (context) header.append(el("p", context, "kicker"));
     if (progress) {
+      header.firstElementChild.setAttribute("aria-current", "step");
       const blocks = el("span", "", "step-blocks");
       blocks.setAttribute("aria-hidden", "true");
       for (let i = 1; i <= progress.total; i++) {
