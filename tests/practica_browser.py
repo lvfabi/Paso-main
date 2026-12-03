@@ -98,6 +98,62 @@ class PracticeBrowserTests(unittest.TestCase):
         for text in ("SIN VALIDEZ", "Número de operación: PASO-0001", "Boleta de noviembre", "$24.500", "Sin cobro real"):
             self.assertIn(text, receipt)
 
+    def test_laptop_missions_fit(self):
+        for width, height in [(1280, 720), (1366, 768)]:
+            for mission in ("hogar", "certificados"):
+                with self.subTest(width=width, mission=mission):
+                    self.page.set_viewport_size({"width": width, "height": height})
+                    self.page.reload()
+                    def fits():
+                        self.no_horizontal_scroll()
+                        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollHeight"), height)
+                    fits()
+                    self.button("Practicar pago de luz" if mission == "hogar" else "Practicar certificados").click()
+                    for level in (1, 2, 3):
+                        home = mission == "hogar"
+                        apply = level == 3
+                        if home or level > 1:
+                            self.button("Luz eléctrica" if home else "Certificados").click()
+                        else:
+                            fits()
+                        if not home:
+                            self.button("Iniciar solicitud").click()
+                        fits()
+                        code = ("8429" if apply else "5182") if home else ("7394" if apply else "4261")
+                        self.page.locator("#campo-codigo").fill(code)
+                        self.button("Verificar código").click()
+                        fits()
+                        target = ("Boleta de diciembre" if apply else "Boleta de noviembre") if home else ("Certificado de asistencia" if apply else "Certificado de participación")
+                        self.button(target).click()
+                        fields = [
+                            ("titular", "Titular Muestra" if apply else "Titular Demo"),
+                            ("cliente", "CLI-9912" if apply else "CLI-8840"),
+                            ("correo", "hogar03@example.com" if apply else "hogar01@example.com"),
+                        ] if home else [
+                            ("nombre", "Persona Muestra" if apply else "Persona Demo"),
+                            ("documento", "DEMO-2403" if apply else "DEMO-2401"),
+                            ("correo", "practica03@example.com" if apply else "practica01@example.com"),
+                        ]
+                        for index, (field, value) in enumerate(fields):
+                            fits()
+                            if index == 1:
+                                for hint in ("Dame una pista", "Otra pista", "Otra pista"):
+                                    self.button(hint).click()
+                                    fits()
+                            self.page.locator("#campo-" + field).fill(value)
+                            self.button("Comprobar información" if index == 2 else "Siguiente dato").click()
+                        fits()
+                        self.button("Confirmar pago simulado" if home else "Confirmar y enviar solicitud").click()
+                        fits()
+                        self.button("Continuar a la pregunta").click()
+                        fits()
+                        self.button("Hay un número de operación y comprobante" if home else "Hay una confirmación y un número").click()
+                        fits()
+                        if level < 3:
+                            self.button("Continuar al Nivel " + str(level + 1)).click()
+                    self.button("← Volver al inicio").click()
+                    fits()
+
     def test_document_and_form_fit(self):
         for width, height in [(320, 640), (360, 640), (1280, 800), (1527, 859)]:
             with self.subTest(width=width):

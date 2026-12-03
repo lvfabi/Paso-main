@@ -51,8 +51,7 @@
     }, "listen");
     guide.append(el("p", welcome, "guide-direction"), listen, audioStatus);
     if (context.session.screen !== "home") {
-      guide.append(el("p", "Le espero donde quedó. Podemos seguir con calma."),
-        button("Retomar mi práctica", context.resume, "primary"));
+      guide.append(button("Retomar mi práctica", context.resume, "primary"));
       return guide;
     }
     guide.append(el("p", "Use la ficha de práctica. Sus datos reales no son necesarios.", "guide-detail"));

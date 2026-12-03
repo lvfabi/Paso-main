@@ -73,7 +73,7 @@ Para alojamiento estático puede publicar únicamente `frontend/` en un servidor
 
 ## Diseño de la interfaz
 
-La rama `clara-inicio-pistas` incorpora el diseño de `version-gabo`. Usa Lexend desde un archivo local, tonos verdes, tarjetas redondeadas, navegación lateral y una barra inferior para celular. Conserva las dos misiones jugables, sus métricas, los datos ficticios y el botón de regreso junto al título. Esta distribución requiere desplazamiento vertical a 1366 × 768. Los recursos permanecen disponibles sin conexión.
+La rama `clara-inicio-pistas` incorpora el diseño de `version-gabo`. Usa Lexend desde un archivo local, tonos verdes, tarjetas redondeadas, navegación lateral y una barra inferior para celular. Conserva las dos misiones jugables, sus métricas, los datos ficticios y el botón de regreso junto al título. La distribución compacta cabe a 1280 × 720 y 1366 × 768 con texto normal, incluidas las dos misiones en sus tres niveles. Al ampliar el texto, abrir detalles o consultar el resumen se permite desplazamiento vertical. El formulario de luz conserva los componentes y el comportamiento de version-gabo. [Formulario de luz](docs/capturas/formulario-luz.png) Los recursos permanecen disponibles sin conexión.
 
 ## Arquitectura y archivos
 
@@ -141,6 +141,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/assets/fonts/Lexend.ttf | Fuente incluida para uso local | friendly.css | Cambia la tipografía |
 | frontend/assets/fonts/OFL.txt | Licencia de Lexend | Fuente local | Cambia el archivo tipográfico |
 | frontend/styles/friendly.css | Paleta, tipografía, tarjetas y navegación adaptable | Pantallas, tokens y componentes | Cambia la presentación general |
+| frontend/styles/laptop.css | Ajusta el diseño de Gabriel para laptop con texto normal | Pantallas de inicio, misión y resultados | Cambian tamaños, contenido o distribución de escritorio |
 | frontend/styles/companion.css | Distribución del retrato y gestos de Clara | Guía y retrato | Cambia el espacio de acompañamiento |
 | frontend/styles/mobile-clara.css | Burbuja y retrato de Clara en celular | mobile-clara.js | Cambia la ayuda móvil |
 | frontend/js/ui/mobile-clara.js | Apertura, foco, voz y cierre de la burbuja móvil | Guía, espacio de práctica y reproductor | Cambia la interacción móvil |
@@ -179,3 +180,7 @@ El indicador de autonomía suma las pistas, las demás ayudas y los errores de t
 En Practicar, llegue al correo precargado y pulse **Dame una pista**, o compruebe dos veces el dato sin corregirlo. Clara señala el punto que falta antes de «com» y muestra el motivo y el origen. **Copiar** toma el dato de la ficha. **Pegar** usa la última copia de esta sesión aunque el navegador deniegue el permiso del portapapeles. Una copia enviada al portapapeles del dispositivo puede seguir disponible después de cerrar Paso.
 
 El navegador mantiene el último valor del intento y la hora de actividad en memoria. Al pedir ayuda envía únicamente coincidencias literales con el catálogo ficticio, junto con el paso, los conteos y los segundos desde la última actividad. Ante errores repetidos se usa la pausa inmediatamente anterior al envío. Una entrada libre se compara en el dispositivo. El tiempo solo aporta contexto para la pista. Los MP3 de indicaciones y pistas generales se distribuyen con Paso. El diagnóstico variable se lee con una voz española local cuando el dispositivo la ofrece; el texto sigue visible si falta esa voz.
+
+Para comprobar el ajuste de laptop con Chromium y Playwright disponibles, ejecute el comando siguiente. Recorre Hogar y Certificados en sus tres niveles a ambas resoluciones, abre las tres pistas del segundo dato y vuelve al mapa con progreso.
+
+    python tests/practica_browser.py PracticeBrowserTests.test_laptop_missions_fit -v

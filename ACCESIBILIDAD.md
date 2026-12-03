@@ -53,3 +53,11 @@ En la actualización de pistas por intento se comprobó en Chromium el recorrido
 ## Integración del diseño de version-gabo
 
 Se ejecutaron de nuevo las 64 comprobaciones de contraste de tokens, las 12 pruebas del motor, las 16 de DOM y las 11 del backend. En Chromium se comprobó el regreso al mapa y la recuperación del código escrito. Los anchos 1280, 700, 360 y 320 px quedaron sin desplazamiento horizontal en la verificación. La nueva portada mide 1677 px de alto a 1366 × 768 y requiere desplazamiento vertical. Las comprobaciones anteriores de ausencia de scroll corresponden al diseño previo. Las pruebas visuales adicionales aportadas por version-gabo quedan pendientes de ejecutar en esta integración.
+
+## Ajuste compacto del diseño de Gabriel
+
+La prueba test_laptop_missions_fit pasó en Chromium. Completa los tres niveles de Hogar y Certificados a 1280 × 720 y 1366 × 768. Comprueba la altura total del documento en cada paso, con las tres pistas del segundo dato y al regresar al mapa. En esas condiciones cabe sin desplazamiento vertical. Abrir detalles, el resumen o ampliar el texto puede necesitar desplazamiento.
+
+La comprobación adicional de texto a 150 % y 200 % en el formulario de luz conservó el campo visible y sin desbordamiento horizontal. Los controles de accesibilidad y documentos del inicio se reúnen en un desplegable. El lector de pantalla y el teclado virtual en dispositivos físicos siguen pendientes.
+
+Pasaron nuevamente 12 pruebas del motor, 16 de DOM y 64 pares de contraste. Los valores de referencia, errores y lógica del formulario de luz coinciden con version-gabo. Se conservaron el dibujo de Clara, Lexend local y la paleta verde.

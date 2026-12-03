@@ -118,21 +118,14 @@
     rows.append(...entries.map(entry => entry.card));
     const finder = el("details");
     finder.append(el("summary", "Buscar en el mapa"), search(entries, status, empty));
-    directory.append(heading, rows, finder, status, empty);
+    directory.append(heading, rows, status, empty);
     const session = context.session;
     const layout = el("div", "", "home-dashboard");
     const center = el("div", "", "home-center stack");
     const welcome = Paso.ui.pageHead("Vamos paso a paso", "SU ESPACIO DE PRÁCTICA");
     welcome.append(el("p", "Practique con tranquilidad. Equivocarse también es aprender."));
-    const continuing = session.screen !== "home";
-    const resume = el("section", "", "resume-widget stack");
-    resume.append(el("p", continuing ? "Siga donde quedó" : "Comience aquí", "kicker"),
-      el("h2", continuing ? (session.missionId === "hogar" ? "Su cuenta del hogar" : "Su documento de práctica") : "Su primer trámite, con compañía"),
-      el("p", continuing && session.scenario ? `Paso ${session.index + 1} de ${session.scenario.steps.length}. Puede continuar sin apuro.` : "Elija una de las opciones de abajo. Clara le acompaña en cada paso."),
-      button(continuing ? "Continuar" : "Elegir una práctica", continuing ? context.resume : () => heading.focus(), "primary"));
-    center.append(welcome);
-    if (continuing) center.append(resume);
-    center.append(directory, scoreboard(session));
+    center.append(welcome, scoreboard(session));
+    center.append(directory);
     const widgets = el("aside", "", "home-widgets stack"); widgets.setAttribute("aria-label", "Su acompañamiento y sus documentos");
     const documents = el("section", "", "card documents-widget stack");
     documents.append(el("h2", "Mis documentos"));
@@ -141,7 +134,9 @@
       documents.append(el("p", "✓ " + receipt.title), button("Abrir documento", () => Paso.receipts.download(receipt)));
     }
     documents.append(button("Ver mis documentos", () => document.getElementById("portal-folder").click(), "subtle"));
-    widgets.append(Paso.guide.introduction(context), documents, Paso.access.controls());
+    const extras = el("details", "", "home-extras");
+    extras.append(el("summary", "Buscar, documentos y ajustes"), finder, documents, Paso.access.controls());
+    widgets.append(Paso.guide.introduction(context), extras);
     layout.append(center, widgets); root.append(layout);
   }
 
