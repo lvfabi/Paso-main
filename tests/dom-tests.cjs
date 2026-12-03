@@ -631,3 +631,31 @@ test("La ficha reserva Copiar para los campos y explica un espacio de más", () 
     assert.doesNotMatch(hint.message, /posición/);
   } finally { dom.window.close(); }
 });
+
+test("El resumen visual distingue el último intento y conserva la copia completa", async () => {
+  const { dom, window, click } = setup();
+  try {
+    const P = window.Paso;
+    const session = P.state.create();
+    P.state.start(session, 2, P.mission.setup(2));
+    P.state.submit(session, "certificados");
+    session.active.hints.push(1);
+    P.state.repeat(session);
+    const report = P.summary.report(session);
+    assert.equal(report.visual.completed, 1);
+    assert.equal(report.visual.help, 1);
+    assert.equal(report.visual.missions[0].levels[1].completed, 0);
+    assert.equal(report.visual.missions[0].levels[1].steps[0].status, "En práctica");
+    const root = window.document.querySelector("main");
+    root.replaceChildren();
+    P.showSummary(root, { session, back() {}, reset() {} });
+    assert.equal(root.querySelectorAll(".summary-indicator").length, 6);
+    assert.equal(root.querySelectorAll(".summary-level").length, 3);
+    assert.equal(root.querySelectorAll(".summary-detail[open]").length, 0);
+    assert.equal(root.querySelector("textarea").value, report.text);
+    click("Copiar resumen");
+    await Promise.resolve();
+    assert.equal(root.querySelector(".summary-manual").open, true);
+    assert.equal(root.querySelector("textarea").selectionEnd, report.text.length);
+  } finally { dom.window.close(); }
+});

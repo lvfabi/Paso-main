@@ -22,6 +22,28 @@
     return { counts, change };
   }
 
+  function visual(session, total, score) {
+    const missionIds = [...new Set(session.attempts.map(row => row.missionId ?? "certificados"))];
+    const missions = missionIds.map(id => {
+      const attempts = session.attempts.filter(row => (row.missionId ?? "certificados") === id && row.step !== "refuerzo");
+      const levels = Paso.mission.levels.map((level, index) => {
+        const rows = Paso.metrics.latest(attempts.filter(row => row.level === index + 1));
+        const steps = Paso.mission.setup(index + 1, null, id).steps.map(step => {
+          const row = rows.find(entry => entry.step === step.id);
+          return { title: step.title, status: row?.completed ? "Completado" : row ? "En práctica" : "Pendiente" };
+        });
+        return { title: level.title, steps, completed: steps.filter(step => step.status === "Completado").length,
+          started: rows.length > 0,
+          help: rows.reduce((sum, row) => sum + row.hints.length + row.aids.length, 0),
+          incorrect: rows.reduce((sum, row) => sum + row.incorrect, 0),
+          corrections: rows.reduce((sum, row) => sum + row.corrections, 0) };
+      });
+      return { id, title: id === "hogar" ? "Cuentas del Hogar" : "Pensión y Certificados", levels };
+    });
+    return { score, rank: Paso.metrics.rank(score), ...total,
+      help: session.attempts.reduce((sum, row) => sum + row.hints.length + row.aids.length, 0), missions };
+  }
+
   function report(session) {
     const { skills } = Paso.mission;
     const total = { completed: 0, obstacles: 0, incorrect: 0, corrections: 0 };
@@ -59,7 +81,7 @@
     const text = [session.demo ? "Datos de demostración · Resumen de la sesión" : "Resumen de la sesión",
       ...Object.entries(highlights).map(([key, value]) => `${key}: ${value}`),
       ...records.flatMap(row => [row.title, row.detail]), note].join("\n");
-    return { highlights, records, note, text };
+    return { highlights, records, note, text, visual: visual(session, total, score) };
   }
   Paso.summary = { report, comparison };
 })();

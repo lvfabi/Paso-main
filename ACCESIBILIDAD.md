@@ -81,3 +81,9 @@ El mensaje de ánimo se trasladó desde la barra lateral a un pie de página en 
 Se limitó el ancho del Inicio en escritorio a 1120 px y se centró su contenido. El cierre usa una tarjeta de puntuación y una acción principal centradas, con Clara en una tarjeta adyacente. El detalle de los indicadores de Aplicar puede desplegarse. Cada cierre ofrece tres indicaciones revisadas y audio local, sin contabilizarlas como ayudas de la misión.
 
 Las pruebas de DOM verifican la presencia de Clara y que consultar sus indicaciones de cierre conserva el puntaje. Las pruebas de Chromium comprueban el centrado del botón y los puntos, la presencia del retrato y los tres niveles de ambas misiones sin scroll con texto normal en las dos resoluciones de laptop. En el cierre se comprobó el reflujo sin scroll horizontal a 320 y 360 px y con texto ampliado al 200 %. No se ha evaluado esta distribución con participantes ni lector de pantalla.
+
+## Resumen visual y restauración del formulario de luz
+
+El resumen incorpora seis indicadores, tarjetas por nivel, avance con progress y ayudas con meter. Ambos incluyen rótulos y cifras, y los pasos tienen estados escritos. Los detalles técnicos y el historial están en desplegables. El reporte copiado conserva el contenido completo. Se comprobó el respaldo de selección manual cuando el portapapeles no está disponible y la visibilidad del historial al imprimir en Chromium.
+
+La prueba de DOM verifica que los totales incluyen repeticiones y el avance por nivel usa el último intento. En Chromium se comprobó el reflujo del resumen a 320 y 360 px. El formulario de luz se restauró a ficha izquierda, campo central y Clara derecha en escritorio. El resumen largo permite desplazarse. La captura del informe usa datos del modo equipo y lo indica visiblemente. Sigue pendiente una prueba con lector de pantalla.

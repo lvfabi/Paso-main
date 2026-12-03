@@ -73,7 +73,7 @@ Para alojamiento estático puede publicar únicamente `frontend/` en un servidor
 
 ## Diseño de la interfaz
 
-La rama `clara-inicio-pistas` incorpora el diseño de `version-gabo`. Usa Lexend desde un archivo local, tonos verdes, tarjetas redondeadas, navegación lateral y una barra inferior para celular. Conserva las dos misiones jugables, sus métricas, los datos ficticios y el botón de regreso junto al título. La distribución compacta cabe a 1280 × 720 y 1366 × 768 con texto normal, incluidas las dos misiones en sus tres niveles. Al ampliar el texto, abrir detalles o consultar el resumen se permite desplazamiento vertical. En la verificación y el formulario de luz, la referencia Copie este dato aparece dentro de la tarjeta central, como en version-gabo. Estos pasos muestran el campo y Clara en dos columnas de escritorio, con los controles Copiar, Pegar y Siguiente dato. La ficha izquierda se conserva en los demás pasos. [Formulario de luz](docs/capturas/formulario-luz.png) Los recursos permanecen disponibles sin conexión.
+La rama `clara-inicio-pistas` incorpora el diseño de `version-gabo`. Usa Lexend desde un archivo local, tonos verdes, tarjetas redondeadas, navegación lateral y una barra inferior para celular. Conserva las dos misiones jugables, sus métricas, los datos ficticios y el botón de regreso junto al título. La distribución compacta cabe a 1280 × 720 y 1366 × 768 con texto normal, incluidas las dos misiones en sus tres niveles. Al ampliar el texto, abrir detalles o consultar el resumen se permite desplazamiento vertical. El formulario de luz vuelve a mostrar la ficha a la izquierda, el campo en el centro y Clara a la derecha en escritorio. Se conservan Copiar, Pegar y los datos ficticios. [Formulario de luz](docs/capturas/formulario-luz.png) Los recursos permanecen disponibles sin conexión.
 
 ## Arquitectura y archivos
 
@@ -124,6 +124,8 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/js/screens/home.js | Mapa de cuatro áreas, marcador, vistas previas y buscador | Controlador | Cambia el inicio |
 | frontend/js/screens/office.js | Ficha de servicio, comprobante y carpeta de solicitudes | Motor y comprobantes | Cambia la presentación de una solicitud |
 | frontend/js/screens/mission.js | Seis pasos y refuerzo | Motor, contenido y componentes | Se agrega un control de práctica |
+| frontend/js/screens/summary.js | Indicadores, avance visual y detalles desplegables del resumen | Servicio de resumen, métricas y controlador | Cambia la lectura o exportación del reporte |
+| frontend/styles/summary.css | Tarjetas, barras, reflujo e impresión del resumen | Pantalla de resumen y paleta | Cambia el diseño del informe |
 | frontend/js/screens/results.js | Recomendación, cierre y resumen | Adaptación y proveedor | Cambian acciones posteriores al nivel |
 | frontend/js/screens/team.js | Navegación y datos de demo | Motor y controlador | Cambia el caso de muestra |
 | backend/main.py | API y servicio estático | FastAPI, contratos y escenarios | Cambia una ruta |
@@ -197,3 +199,6 @@ El mensaje Puede volver a intentar. Aquí aprendemos con calma aparece al pie de
 
 
 El Inicio limita el contenido a 1120 px y lo centra en escritorio. Al terminar un nivel, la puntuación aparece en una tarjeta compacta junto a Clara. El botón para continuar queda centrado dentro de la tarjeta. Clara explica las opciones del cierre y ofrece tres pistas de navegación con audios locales en español chileno. Estas indicaciones del cierre orientan la navegación y no se suman a las métricas de los pasos de aprendizaje. [Cierre de Conocer](docs/capturas/cierre-conocer.png) · [Inicio centrado](docs/capturas/inicio-centrado.png)
+
+
+El resumen muestra seis indicadores de sesión y tres tarjetas de nivel por misión practicada. Las barras de avance y de ayudas incluyen valores escritos y nombres accesibles. Los indicadores globales reúnen todas las repeticiones. El avance y las ayudas por nivel usan el último intento de cada paso. El detalle técnico y el historial se consultan en desplegables. Copiar e imprimir conservan el reporte completo y la copia manual sigue disponible. [Resumen visual con datos de demostración](docs/capturas/resumen-visual.png)
