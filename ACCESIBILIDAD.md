@@ -69,3 +69,9 @@ En Chromium se verificaron Inicio, tres niveles de ambas misiones, pistas y regr
 El menú superpuesto usa dialog modal nativo. La prueba comprueba que al abrirlo se conserva el ancho de las tres columnas, que Escape lo cierra y que el foco vuelve al control de apertura. Regresar al mapa y retomar conserva el código escrito. Se comprobó que al ampliar texto el campo sigue accesible y que a 320 y 360 px no aparece scroll horizontal. El buscador se trasladó al menú superior. Queda pendiente la comprobación con lector de pantalla.
 
 Las 12 pruebas de motor, 16 de DOM y 64 pares de contraste pasaron. También pasaron las dos pruebas de Chromium de barra lateral y recorrido de laptop.
+
+## Referencia dentro del formulario de luz y pie de página
+
+La verificación y el formulario de Hogar muestran el dato ficticio en un recuadro junto al campo dentro de la tarjeta central, siguiendo la distribución observada en version-gabo. La ficha izquierda se oculta en estos pasos de escritorio. Las pistas, evaluación y registro conservan el comportamiento previo.
+
+El mensaje de ánimo se trasladó desde la barra lateral a un pie de página en el flujo del documento. La prueba de laptop verifica en los tres niveles el valor de referencia, su visibilidad y la ausencia de scroll en ambas resoluciones.

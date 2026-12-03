@@ -117,3 +117,36 @@
   .header { position: sticky; top: 0; z-index: 50; }
   .notice { position: sticky; top: var(--header-height, 81px); z-index: 40; }
 }
+/* En Hogar, el dato de referencia acompaña al campo, como en version-gabo. */
+@media (min-width: 1001px) {
+  body { min-height: 100dvh; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  body > .header { grid-row: 1; }
+  body > .notice { grid-row: 2; }
+  body > .side-menu, body > main#contenido { grid-row: 3; }
+  body > .practice-footer { grid-column: 1 / -1; grid-row: 4; padding: .1rem .8rem; }
+  .practice-workspace.household-fields {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-template-areas: "task guide";
+  }
+  .household-fields > .practice-sheet { display: none; }
+  .household-fields .task-form .field-reference,
+  .household-fields .task-form .sample-message {
+    display: grid; gap: .2rem; padding: .7rem .8rem;
+  }
+  .household-fields .field-reference strong { color: var(--copy-ink); }
+  .household-fields .field-reference .copy-control,
+  .household-fields .sample-message .copy-control { justify-self: end; }
+  .practice-workspace.household-fields .practice-guide {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "art" "speech" "listen";
+  }
+  .household-fields .practice-guide .cl-art { width: 145px; justify-self: center; }
+  .household-fields .practice-guide .guide-direction,
+  .household-fields .practice-guide .guide-feedback { align-self: start; }
+  .household-fields .practice-guide .hint-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .practice-workspace.household-fields.guide-collapsed { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "task restore"; }
+}
+.practice-footer { font-size: .85rem; line-height: 1.5; background: var(--page); border: 0; text-align: center; }
+@media (max-width: 1000px) {
+  .practice-footer { padding: .5rem 1rem 6rem; }
+}

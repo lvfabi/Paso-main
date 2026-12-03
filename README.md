@@ -73,7 +73,7 @@ Para alojamiento estático puede publicar únicamente `frontend/` en un servidor
 
 ## Diseño de la interfaz
 
-La rama `clara-inicio-pistas` incorpora el diseño de `version-gabo`. Usa Lexend desde un archivo local, tonos verdes, tarjetas redondeadas, navegación lateral y una barra inferior para celular. Conserva las dos misiones jugables, sus métricas, los datos ficticios y el botón de regreso junto al título. La distribución compacta cabe a 1280 × 720 y 1366 × 768 con texto normal, incluidas las dos misiones en sus tres niveles. Al ampliar el texto, abrir detalles o consultar el resumen se permite desplazamiento vertical. El formulario de luz conserva los componentes y el comportamiento de version-gabo. [Formulario de luz](docs/capturas/formulario-luz.png) Los recursos permanecen disponibles sin conexión.
+La rama `clara-inicio-pistas` incorpora el diseño de `version-gabo`. Usa Lexend desde un archivo local, tonos verdes, tarjetas redondeadas, navegación lateral y una barra inferior para celular. Conserva las dos misiones jugables, sus métricas, los datos ficticios y el botón de regreso junto al título. La distribución compacta cabe a 1280 × 720 y 1366 × 768 con texto normal, incluidas las dos misiones en sus tres niveles. Al ampliar el texto, abrir detalles o consultar el resumen se permite desplazamiento vertical. En la verificación y el formulario de luz, la referencia Copie este dato aparece dentro de la tarjeta central, como en version-gabo. Estos pasos muestran el campo y Clara en dos columnas de escritorio, con los controles Copiar, Pegar y Siguiente dato. La ficha izquierda se conserva en los demás pasos. [Formulario de luz](docs/capturas/formulario-luz.png) Los recursos permanecen disponibles sin conexión.
 
 ## Arquitectura y archivos
 
@@ -192,3 +192,5 @@ La barra del Inicio ocupa 200 px en escritorio. Puede plegarla con **Plegar barr
 La prueba de laptop incluye ahora el menú superpuesto. Para verificar también apertura, cierre con Escape y conservación del formulario, ejecute:
 
     python tests/practica_browser.py PracticeBrowserTests.test_sidebar_drawer PracticeBrowserTests.test_laptop_missions_fit -v
+
+El mensaje Puede volver a intentar. Aquí aprendemos con calma aparece al pie de la página, fuera de la barra lateral.

@@ -38,6 +38,7 @@
   function compose(session, step, guide, work) {
     const layout = split(guide, work);
     layout.classList.add("practice-workspace");
+    layout.classList.toggle("household-fields", session.missionId === "hogar" && step.kind === "fields");
     layout.addEventListener("paso-error", () => guide.dispatchEvent(new Event("paso-error")));
     layout.prepend(practiceSheet(session, step));
     const heading = guide.querySelector("h2");

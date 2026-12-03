@@ -176,6 +176,10 @@ class PracticeBrowserTests(unittest.TestCase):
                         ]
                         for index, (field, value) in enumerate(fields):
                             fits()
+                            if home:
+                                expect(self.page.locator(".practice-sheet")).to_be_hidden()
+                                expect(self.page.locator(".field-reference")).to_be_visible()
+                                expect(self.page.locator(".field-reference strong")).to_have_text(value)
                             if index == 1:
                                 for hint in ("Dame una pista", "Otra pista", "Otra pista"):
                                     self.button(hint).click()
