@@ -61,12 +61,12 @@ class VariantTests(unittest.TestCase):
             self.assertEqual(self.request_variant(), dict(proposal, origin="ai"))
 
     def test_rejects_form_values(self):
-        response = self.client.post("/api/variant", json=dict(self.request, correo="practica01@example.com"))
+        response = self.client.post("/api/variant", json=dict(self.request, correo="rosa.gonzalez01@example.com"))
         self.assertEqual(response.status_code, 422)
 
     def test_literal_hint_and_privacy(self):
         data = dict(level=2, step_id="formulario", skill_id="completar_formulario", field="correo",
-                    expected_value="practica01@example.com", user_input="practica01@examplecom",
+                    expected_value="rosa.gonzalez01@example.com", user_input="rosa.gonzalez01@examplecom",
                     hints_used=1, incorrect_count=0, seconds_idle=20)
         with patch("backend.provider.request_json", AsyncMock(side_effect=TimeoutError)):
             hint = self.client.post("/api/hint", json=data).json()
@@ -81,7 +81,7 @@ class VariantTests(unittest.TestCase):
 
     def test_hint_without_configuration_and_invalid_response(self):
         data = dict(level=3, step_id="formulario", skill_id="completar_formulario", field="documento",
-                    expected_value="DEMO-2403", user_input="DEMO2403", hints_used=0, incorrect_count=0, seconds_idle=8)
+                    expected_value="TALLER-2403", user_input="TALLER2403", hints_used=0, incorrect_count=0, seconds_idle=8)
         with patch.dict(os.environ, {"OPENAI_API_KEY": "", "OPENAI_MODEL": ""}):
             baseline = self.client.post("/api/hint", json=data).json()
         self.assertEqual(baseline["origin"], "reviewed_fallback")
@@ -91,7 +91,7 @@ class VariantTests(unittest.TestCase):
 
     def test_progressive_hint_fallback(self):
         payload = dict(level=2, step_id="formulario", skill_id="completar_formulario", field="correo",
-                       expected_value="practica01@example.com", user_input="practica01@examplecom",
+                       expected_value="rosa.gonzalez01@example.com", user_input="rosa.gonzalez01@examplecom",
                        incorrect_count=1, seconds_idle=5)
         messages = []
         with patch("backend.provider.request_json", AsyncMock(side_effect=TimeoutError)):
@@ -105,7 +105,7 @@ class VariantTests(unittest.TestCase):
 
     def test_extra_space_in_practice_document(self):
         data = dict(level=2, step_id="formulario", skill_id="completar_formulario", field="documento",
-                    expected_value="DEMO-2401", user_input="DEMO-24 01", hints_used=2, incorrect_count=1, seconds_idle=0)
+                    expected_value="TALLER-2401", user_input="TALLER-24 01", hints_used=2, incorrect_count=1, seconds_idle=0)
         with patch("backend.provider.request_json", AsyncMock(side_effect=TimeoutError)):
             response = self.client.post("/api/hint", json=data)
         self.assertEqual(response.status_code, 200)

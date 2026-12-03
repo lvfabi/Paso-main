@@ -9,7 +9,7 @@
     }
     if (verify) {
       const message = el("div", "", "sample-message");
-      message.append(el("p", "Mensaje de verificación simulado"), el("strong", session.scenario.expected[key], "verification-code"));
+      message.append(el("p", "SMS simulado · Mensaje de texto en su teléfono"), el("strong", session.scenario.expected[key], "verification-code"));
       return message;
     }
     const card = el("div", "", "field-reference");
@@ -19,7 +19,7 @@
       const at = value.indexOf("@") + 1;
       sample.replaceChildren(value.slice(0, at), el("wbr"), value.slice(at));
     }
-    card.append(el("span", "Copie este dato"), sample);
+    card.append(el("span", Paso.fieldHelp.copyPrompt(key)), sample);
     return card;
   }
 
@@ -59,6 +59,8 @@
     if (key === "correo") input.inputMode = "email";
     const label = el("label", labelText);
     label.htmlFor = input.id;
+    const labelRow = el("div", "", "field-label-row");
+    labelRow.append(label, Paso.fieldHelp.marker(key, session.scenario, labelText));
     const error = el("p", "", "error");
     card.id = input.id + "-dato";
     error.id = input.id + "-error";
@@ -72,13 +74,14 @@
       session.active.lastActivityAt = Date.now();
     });
     edit.append(input, Paso.clipboard.paste(session, input, status));
-    field.append(label, edit, error, status);
+    field.append(labelRow, edit, error, status);
     const helpActions = el("div", "", "field-help-actions");
     helpActions.append(button("Pedir ayuda", () => document.querySelector('[data-nav="help"]').click(), "help-button"));
     field.append(helpActions);
     if (session.missionId !== "hogar") card.append(Paso.clipboard.copy(session, session.scenario.expected[key], labelText));
-    if (!verify && total === 1 && session.missionId !== "hogar") card.firstElementChild.textContent = labelText + " · Copie este dato";
+    if (!verify && total === 1 && session.missionId !== "hogar") card.firstElementChild.textContent = Paso.fieldHelp.copyPrompt(key);
     form.append(card, field);
+    if (verify) form.prepend(el("p", "En una verificación por SMS, recibiría un mensaje en su teléfono. Aquí lo mostramos en pantalla: no enviaremos ningún SMS real.", "sms-context"));
 
     let security;
     const securityError = el("p", "", "error");

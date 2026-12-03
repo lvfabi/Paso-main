@@ -19,7 +19,9 @@
     ]) {
       const row = el("div", "", "bill-row");
       row.dataset.billField = key;
-      row.append(el("dt", label), el("dd", value));
+      const term = el("dt", label);
+      term.append(Paso.fieldHelp.marker(key, session.scenario, label));
+      row.append(term, el("dd", value));
       if (key === "cliente" && active) {
         if (session.level === 1) row.classList.add("sheet-current");
         row.append(Paso.clipboard.copy(session, value, label));
@@ -29,7 +31,10 @@
     card.append(data);
     const charges = el("dl", "", "bill-charges");
     for (const [label, value] of Object.entries(session.scenario.charges)) {
-      const row = el("div", "", "bill-charge"); row.append(el("dt", label), el("dd", value)); charges.append(row);
+      const row = el("div", "", "bill-charge");
+      const key = { "Cargo fijo": "cargo_fijo", "Energía y distribución": "energia", "IVA": "iva" }[label];
+      const term = el("dt", label); term.append(Paso.fieldHelp.marker(key, session.scenario, label));
+      row.append(term, el("dd", value)); charges.append(row);
     }
     const disclaimer = el("p", "Valores de ejemplo. No corresponde a una cuenta real ni permite pagar servicios.", "bill-disclaimer");
     const download = button("Descargar boleta ficticia", () => downloadBill(session), "bill-download");
@@ -72,9 +77,10 @@
     const add = (key, label, value) => {
       const row = el("div", "", "sheet-row");
       const term = el("dt", label);
+      term.append(Paso.fieldHelp.marker(key, session.scenario, label));
       if (key === active) {
         row.classList.add("sheet-current");
-        term.append(el("span", "Copie este dato", "sheet-marker"));
+        term.append(el("span", Paso.fieldHelp.copyPrompt(key), "sheet-marker"));
       }
       row.append(term, el("dd", value));
       if (step.kind === "fields") {

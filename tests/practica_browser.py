@@ -54,7 +54,7 @@ class PracticeBrowserTests(unittest.TestCase):
     def open_documents(self):
         self.button("Practicar certificados").click()
         self.button("Iniciar solicitud").click()
-        self.page.get_by_label("Código de práctica (4 números)", exact=True).fill("4261")
+        self.page.get_by_label("Código del SMS (4 números)", exact=True).fill("4261")
         self.button("Verificar código").click()
 
     def no_horizontal_scroll(self):
@@ -94,7 +94,7 @@ class PracticeBrowserTests(unittest.TestCase):
         for text in ("SIN VALIDEZ", "Número de operación: PASO-0001", "Noviembre de 2026", "1234567", "$24.500", "Sin cobro real"):
             self.assertIn(text, receipt)
 
-    def test_sidebar_drawer(self):
+    def test_responsive_navigation(self):
         self.page.set_viewport_size({"width": 1280, "height": 720})
         self.page.reload()
         navigation = self.page.locator("#side-navigation")
@@ -106,33 +106,29 @@ class PracticeBrowserTests(unittest.TestCase):
         toggle.click()
         expect(navigation).to_be_visible()
         self.button("Practicar pago de luz").click()
-        expect(navigation).to_be_hidden()
+        expect(navigation).to_be_visible()
         work = self.page.locator(".practice-workspace")
         before = work.bounding_box()
-        self.assertAlmostEqual(self.page.locator(".title-navigation").bounding_box()["y"],
-                               self.page.locator(".page-head .kicker").bounding_box()["y"], delta=24)
         toggle.click()
-        expect(self.page.locator("#navigation-drawer")).to_be_visible()
-        expect(navigation).to_be_visible()
+        expect(navigation).to_be_hidden()
         after = work.bounding_box()
-        self.assertEqual(before["width"], after["width"])
-        self.assertEqual(before["x"], after["x"])
-        self.page.keyboard.press("Escape")
-        expect(self.page.locator("#navigation-drawer")).to_be_hidden()
+        self.assertGreater(after["width"], before["width"])
         expect(toggle).to_be_focused()
+        toggle.click()
         self.button("Pago en línea").click()
         self.page.locator("#campo-cliente").fill("123")
-        toggle.click()
         self.page.locator("#side-navigation [data-nav='home']").click()
-        expect(self.page.locator("#navigation-drawer")).to_be_hidden()
         expect(navigation).to_be_visible()
         self.button("Practicar pago de luz").click()
         expect(self.page.locator("#campo-cliente")).to_have_value("123")
-        expect(navigation).to_be_hidden()
+        expect(navigation).to_be_visible()
         self.page.locator("#larger").click()
         self.no_horizontal_scroll()
         self.page.locator("#campo-cliente").scroll_into_view_if_needed()
         expect(self.page.locator("#campo-cliente")).to_be_visible()
+        self.page.set_viewport_size({"width": 360, "height": 800})
+        expect(self.page.locator(".sidebar-shell")).to_be_hidden()
+        expect(self.page.locator(".bottom-menu [data-nav]")).to_have_count(4)
 
     def test_laptop_missions_fit(self):
         for width, height in [(1280, 720), (1366, 768)]:
@@ -178,9 +174,9 @@ class PracticeBrowserTests(unittest.TestCase):
                         target = "Certificado de asistencia" if apply else "Certificado de participación"
                         self.button(target).click()
                         fields = [
-                            ("nombre", "Persona Muestra" if apply else "Persona Demo"),
-                            ("documento", "DEMO-2403" if apply else "DEMO-2401"),
-                            ("correo", "practica03@example.com" if apply else "practica01@example.com"),
+                            ("nombre", "Luis Herrera Díaz" if apply else "Rosa González Soto"),
+                            ("documento", "TALLER-2403" if apply else "TALLER-2401"),
+                            ("correo", "luis.herrera03@example.com" if apply else "rosa.gonzalez01@example.com"),
                         ]
                         for index, (field, value) in enumerate(fields):
                             fits()
@@ -221,9 +217,9 @@ class PracticeBrowserTests(unittest.TestCase):
                 self.no_horizontal_scroll()
                 self.button("Certificado de participación").click()
                 for name, value, action in [
-                    ("Nombre", "Persona Demo", "Siguiente dato"),
-                    ("Documento", "DEMO-2401", "Siguiente dato"),
-                    ("Correo de práctica", "practica01@example.com", "Comprobar información"),
+                    ("Nombre", "Rosa González Soto", "Siguiente dato"),
+                    ("Documento", "TALLER-2401", "Siguiente dato"),
+                    ("Correo de práctica", "rosa.gonzalez01@example.com", "Comprobar información"),
                 ]:
                     self.assertLessEqual(self.page.evaluate("document.documentElement.scrollHeight"), height + 1)
                     self.in_view(self.page.locator(".sheet-current:visible, .field-reference:visible"))
@@ -255,7 +251,7 @@ class PracticeBrowserTests(unittest.TestCase):
         expect(guide).to_be_visible()
         expect(guide.locator(".guide-feedback")).to_contain_text("Copie este dato")
         self.activate("Otra pista")
-        expect(guide.locator(".guide-feedback")).to_contain_text("Persona Demo")
+        expect(guide.locator(".guide-feedback")).to_contain_text("Rosa González Soto")
         expect(self.button("Otra pista")).to_be_focused()
         expect(self.page.get_by_label("Nombre", exact=True)).to_have_value("Persona")
         self.page.get_by_label("Nombre", exact=True).focus()
@@ -274,7 +270,7 @@ class PracticeBrowserTests(unittest.TestCase):
         self.assertEqual(head.evaluate(animation), "clara-saludo")
         self.button("Iniciar solicitud").click()
         self.assertEqual(head.evaluate(animation), "clara-asiente")
-        self.page.get_by_label("Código de práctica (4 números)", exact=True).fill("4261")
+        self.page.get_by_label("Código del SMS (4 números)", exact=True).fill("4261")
         self.button("Verificar código").click()
         self.page.set_viewport_size({"width": 360, "height": 640})
         self.assertFalse(any(p.endswith(".mp3") for p in self.requests))
@@ -324,16 +320,16 @@ class PracticeBrowserTests(unittest.TestCase):
         self.assertEqual(self.page.locator("html").evaluate("el => getComputedStyle(el).fontSize"), "40px")
         self.no_horizontal_scroll()
         self.button("Certificado de participación").click()
-        self.page.get_by_label("Nombre", exact=True).fill("Persona Demo")
+        self.page.get_by_label("Nombre", exact=True).fill("Rosa González Soto")
         self.button("Siguiente dato").click()
-        self.page.get_by_label("Documento", exact=True).fill("DEMO-2401")
+        self.page.get_by_label("Documento", exact=True).fill("TALLER-2401")
         self.button("Siguiente dato").click()
         self.no_horizontal_scroll()
         self.button("Necesito ayuda con este paso").click()
         self.button("Dame una pista").click()
         self.no_horizontal_scroll()
         self.button("Ocultar ayuda y volver al trámite").click()
-        self.page.get_by_label("Correo de práctica", exact=True).fill("practica01@example.com")
+        self.page.get_by_label("Correo de práctica", exact=True).fill("rosa.gonzalez01@example.com")
         self.button("Comprobar información").click()
         expect(self.page.locator("h1")).to_have_text("Revisión de la solicitud")
 
@@ -361,15 +357,15 @@ class PracticeBrowserTests(unittest.TestCase):
             if level > 1:
                 self.activate("Certificados")
             self.activate("Iniciar solicitud")
-            self.enter_data("Código de práctica (4 números)", "7394" if level == 3 else "4261")
+            self.enter_data("Código del SMS (4 números)", "7394" if level == 3 else "4261")
             self.activate("Certificado de asistencia" if level == 3 else "Certificado de participación")
-            self.enter_data("Nombre", "Persona Muestra" if level == 3 else "Persona Demo")
-            self.enter_data("Documento", "DEMO-2403" if level == 3 else "DEMO-2401")
+            self.enter_data("Nombre", "Luis Herrera Díaz" if level == 3 else "Rosa González Soto")
+            self.enter_data("Documento", "TALLER-2403" if level == 3 else "TALLER-2401")
             if level == 2:
                 self.tab_to(self.page.get_by_label("Correo de práctica", exact=True))
                 self.page.keyboard.press("Enter")
                 expect(self.page.locator('[aria-invalid="true"]')).to_be_focused()
-            self.enter_data("Correo de práctica", "practica03@example.com" if level == 3 else "practica01@example.com")
+            self.enter_data("Correo de práctica", "luis.herrera03@example.com" if level == 3 else "rosa.gonzalez01@example.com")
             self.activate("Confirmar y enviar solicitud")
             if level == 3:
                 self.activate("Descargar boletín")

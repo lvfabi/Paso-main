@@ -4,13 +4,14 @@
     const status = Paso.ui.el("span", "", "copy-status");
     status.setAttribute("role", "status");
     let timer;
-    const control = Paso.ui.button("📋 Copiar", () => {
+    const caption = label.includes("SMS") ? "Copiar código" : label === "Número de cliente" ? "Copiar cliente" : "Copiar";
+    const control = Paso.ui.button(caption, () => {
       session.clipboard = value;
       try { navigator.clipboard?.writeText(value)?.catch(() => {}); } catch { /* El portapapeles interno sigue disponible. */ }
       control.textContent = "✓ Copiado";
       status.textContent = label + " copiado.";
       clearTimeout(timer);
-      timer = setTimeout(() => { control.textContent = "📋 Copiar"; status.textContent = ""; }, 1800);
+      timer = setTimeout(() => { control.textContent = caption; status.textContent = ""; }, 1800);
     });
     control.setAttribute("aria-label", "Copiar " + label);
     group.append(control, status);

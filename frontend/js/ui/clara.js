@@ -54,6 +54,7 @@
       onVisibilityChange?.(hidden);
       current().forEach(art => { art.toggleAttribute("hidden", value); delete art.dataset.gesture; });
     });
+    group.append(Paso.hintPlayer.controls());
     return group;
   }
   Paso.clara = { portrait, gesture, settings };

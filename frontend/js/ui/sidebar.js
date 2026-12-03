@@ -1,75 +1,43 @@
 (() => {
   const navigation = document.getElementById("side-navigation");
   const toggle = document.getElementById("sidebar-toggle");
-  const collapse = document.getElementById("sidebar-collapse");
-  const drawer = document.getElementById("navigation-drawer");
-  const desktop = window.matchMedia?.("(min-width: 1001px)");
-  let screen = "home";
-  let homeCollapsed = false;
+  let collapsed = false;
+  let connected = false;
+  try { collapsed = localStorage.getItem("paso.sidebar.collapsed") === "true"; } catch { /* Funciona sin almacenamiento. */ }
 
-  function restore() {
-    document.body.insertBefore(navigation, document.getElementById("contenido"));
-  }
-
-  function update(next = screen) {
-    screen = next;
-    if (drawer.open) drawer.close();
-    restore();
-    const pinned = screen === "home" && Boolean(desktop?.matches) && !homeCollapsed;
-    document.body.classList.toggle("sidebar-pinned", pinned);
-    navigation.hidden = !pinned;
-    collapse.hidden = !pinned;
-    toggle.textContent = pinned ? "Ocultar barra" : "Mostrar barra";
-    toggle.setAttribute("aria-expanded", String(pinned));
-    toggle.setAttribute("aria-controls", pinned ? navigation.id : drawer.id);
-  }
-
-  function open() {
-    drawer.append(navigation);
+  function update() {
+    document.body.classList.toggle("sidebar-collapsed", collapsed);
+    // La barra se conserva al navegar. El CSS decide entre lateral e inferior.
     navigation.hidden = false;
-    collapse.hidden = true;
-    drawer.showModal();
-    toggle.setAttribute("aria-expanded", "true");
-    document.getElementById("drawer-close").focus();
-  }
-
-  function close() {
-    drawer.close();
-    update();
-    toggle.focus();
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    const label = collapsed ? "Mostrar barra lateral" : "Guardar barra lateral";
+    toggle.setAttribute("aria-label", label);
+    toggle.title = label;
+    toggle.querySelector(".nav-icon").replaceChildren(Paso.icons.create(collapsed ? "expand" : "collapse"));
+    toggle.querySelector(".sidebar-toggle-label").textContent = collapsed ? "Mostrar barra" : "Guardar barra";
   }
 
   function connect() {
+    if (connected) return;
+    connected = true;
     toggle.addEventListener("click", () => {
-      if (document.body.classList.contains("sidebar-pinned")) {
-        homeCollapsed = true;
-        update();
-        toggle.focus();
-      } else if (screen === "home" && desktop?.matches) {
-        homeCollapsed = false;
-        update();
-      } else open();
-    });
-    collapse.addEventListener("click", () => {
-      homeCollapsed = true;
+      collapsed = !collapsed;
+      try { localStorage.setItem("paso.sidebar.collapsed", String(collapsed)); } catch { /* Preferencia opcional. */ }
       update();
-      toggle.focus();
     });
-    drawer.addEventListener("cancel", event => { event.preventDefault(); close(); });
-    document.getElementById("drawer-close").addEventListener("click", close);
-    drawer.addEventListener("click", event => {
-      if (event.target === drawer) close();
-    });
-    navigation.addEventListener("click", event => {
-      if (event.target.closest("[data-nav]") && drawer.open) close();
-    });
-    desktop?.addEventListener("change", () => update());
     const header = document.querySelector(".header");
     const measureHeader = () => {
       const height = header.getBoundingClientRect().height;
       if (height) document.documentElement.style.setProperty("--header-height", height + "px");
     };
     if (window.ResizeObserver) new ResizeObserver(measureHeader).observe(header);
+    const bottom = document.querySelector(".bottom-menu");
+    const measureBottom = () => {
+      const height = bottom.getBoundingClientRect().height;
+      if (height) document.documentElement.style.setProperty("--bottom-navigation-height", height + "px");
+    };
+    if (window.ResizeObserver) new ResizeObserver(measureBottom).observe(bottom);
+    measureBottom();
     measureHeader();
     update();
   }

@@ -54,7 +54,7 @@
 
   function review(panel, session, context, finish) {
     if (session.missionId === "hogar") {
-      panel.append(list(accountDetails(session)),
+      panel.append(accountSummary(session),
         el("p", "Medio elegido: " + Paso.household.paymentMethods[session.values.medio]),
         el("p", "Este pago es de práctica. No se abrirá un banco ni se realizará un cobro.", "goal-note"));
       const confirm = button("Confirmar pago simulado", () => finish("confirmar"), "primary");
@@ -81,7 +81,7 @@
   }
 
   function account(panel, session, context, finish) {
-    panel.append(el("p", "Cuenta encontrada · Pendiente de pago", "issued"), list(accountDetails(session)),
+    panel.append(el("p", "Cuenta encontrada · Pendiente de pago", "issued"), accountSummary(session),
       el("p", "Compare la dirección y el número de cliente con su boleta antes de continuar."));
     const next = button("Continuar al pago", () => finish("continuar"), "primary");
     panel.append(button("Volver a consultar", context.correct), next);
@@ -92,6 +92,13 @@
     const { profile, amount } = session.scenario;
     return { "Número de cliente": session.values.cliente, "Dirección del suministro": profile.direccion,
       "Período de la cuenta": profile.periodo, "Vencimiento": profile.vencimiento, "Total a pagar": amount };
+  }
+
+  function accountSummary(session) {
+    const summary = list(accountDetails(session));
+    const keys = ["cliente", "direccion", "periodo", "vencimiento", "monto"];
+    summary.querySelectorAll("dt").forEach((term, index) => term.append(Paso.fieldHelp.marker(keys[index], session.scenario, term.textContent)));
+    return summary;
   }
 
   function payment(panel, session, context, finish) {

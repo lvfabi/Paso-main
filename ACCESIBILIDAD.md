@@ -64,7 +64,7 @@ Pasaron nuevamente 12 pruebas del motor, 16 de DOM y 64 pares de contraste. Los 
 
 ## Barra lateral plegable
 
-En Chromium se verificaron Inicio, tres niveles de ambas misiones, pistas y regreso al mapa a 1280 × 720 y 1366 × 768, sin scroll vertical con tamaño normal. La barra ocupa 200 px en el Inicio y desaparece del espacio de trabajo durante el recorrido. El título, el regreso al Inicio y el progreso comparten una fila en escritorio.
+La navegación actual se comprobó en Chromium entre 320 y 1600 px, con texto normal y ampliado. En escritorio, la barra verde permanece en todas las pantallas y se puede guardar o restaurar con el mismo control, manteniendo el foco y el borrador. La preferencia se recuerda si el almacenamiento está disponible. En celular y tablet, la barra inferior ofrece Inicio, Practicar, Mis documentos y Ayuda con texto e iconos. La selección incluye una marca y aria-current. Los controles miden al menos 60 px de alto. Se reserva espacio según la altura real de la barra para no tapar el final del contenido.
 
 El menú superpuesto usa dialog modal nativo. La prueba comprueba que al abrirlo se conserva el ancho de las tres columnas, que Escape lo cierra y que el foco vuelve al control de apertura. Regresar al mapa y retomar conserva el código escrito. Se comprobó que al ampliar texto el campo sigue accesible y que a 320 y 360 px no aparece scroll horizontal. El buscador se trasladó al menú superior. Queda pendiente la comprobación con lector de pantalla.
 

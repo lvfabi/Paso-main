@@ -74,12 +74,12 @@ test("Los tres niveles y el refuerzo usan las mismas reglas", () => {
 
 test("Acepta diferencias de formato del perfil y todavía exige el correo correcto", () => {
   const session = formSession();
-  const formatted = { nombre: "persona  DEMO", documento: "demo-2401", correo: "practica01@EXAMPLE.COM" };
+  const formatted = { nombre: "rosa  GONZÁLEZ soto", documento: "taller-2401", correo: "rosa.gonzalez01@EXAMPLE.COM" };
   assert.ok(state.submit(session, { ...formatted, correo: "practica09@example.com" }).correo);
   assert.equal(session.active.incorrect, 1);
   assert.equal(Object.keys(state.submit(session, formatted)).length, 0);
-  assert.equal(session.values.nombre, "Persona Demo");
-  assert.equal(session.values.correo, "practica01@example.com");
+  assert.equal(session.values.nombre, "Rosa González Soto");
+  assert.equal(session.values.correo, "rosa.gonzalez01@example.com");
 });
 
 test("Los tres datos comparten un intento y solo se comprueba el campo enviado", () => {
@@ -88,12 +88,12 @@ test("Los tres datos comparten un intento y solo se comprueba el campo enviado",
   assert.ok(state.submitField(session, "Nombre distinto").nombre);
   assert.equal(attempt.incorrect, 1);
   assert.equal(session.fieldIndex, 0);
-  assert.deepEqual(Object.keys(state.submitField(session, "Persona Demo")), []);
+  assert.deepEqual(Object.keys(state.submitField(session, "Rosa González Soto")), []);
   assert.equal(session.fieldIndex, 1);
   state.previousField(session, "DEMO-");
   assert.equal(session.draft.documento, "DEMO-");
   state.submitField(session, session.draft.nombre);
-  state.submitField(session, "DEMO-2401");
+  state.submitField(session, "TALLER-2401");
   assert.equal(session.active.completed, false);
   assert.ok(state.submitField(session, session.values.correo).correo);
   assert.equal(attempt.incorrect, 1);
@@ -123,7 +123,7 @@ test("El guion precargado en Aplicar cuenta como obstáculo y admite corrección
   assert.equal(scenario.expected.codigo, "7394");
   state.start(session, 3, scenario);
   state.enter(session, 3);
-  assert.equal(session.values.documento, "DEMO2403");
+  assert.equal(session.values.documento, "TALLER2403");
   assert.ok(state.submit(session, { ...scenario.expected, documento: session.values.documento }).documento);
   assert.equal(session.active.incorrect, 0);
   state.submit(session, scenario.expected);

@@ -35,8 +35,8 @@
       hints: ["Busque qué recibirá al terminar.", "El botón para empezar está al final de la ficha.", "El botón marcado inicia la solicitud."]
     },
     verificacion: {
-      direction: "El código permite verificar el ingreso de práctica. Copie los cuatro números del aviso en el mismo orden.",
-      explanation: "El mensaje está dentro de Paso. Puede volver a mirarlo mientras escribe. Este código no caduca.",
+      direction: "En una verificación por SMS, el código llega como mensaje de texto al teléfono. Aquí tiene un SMS simulado: copie sus cuatro números para continuar.",
+      explanation: "SMS es un mensaje de texto que recibe en el teléfono. Aquí solo lo representamos en pantalla: no se envía ningún mensaje real. Nunca comparta un código con otra persona.",
       example: [["Si el mensaje mostrara", "8153"], ["En el campo Código escribiría", "8153"]],
       hints: ["Lea el mensaje de esta página.", "Compare el primer y el último número.", "Escriba el código del mensaje en el campo marcado."]
     },
@@ -76,6 +76,7 @@
       ] };
   }
   function fieldDirection(label) {
+    if (label === "Código del SMS (4 números)") return "Busque «Código del SMS (4 números)» en el SMS simulado de la ficha. Representa un mensaje de texto recibido en el teléfono. Copie los cuatro números; no se enviará ningún SMS real.";
     return "Busque «" + label + "» en el recuadro destacado. Pulse «Copiar» y luego «Pegar» en el campo del mismo nombre.";
   }
   const resultGuides = {

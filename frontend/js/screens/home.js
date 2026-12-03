@@ -39,6 +39,7 @@
     launch.id = "abrir-" + service.id;
     const icon = el("span", "", "service-icon " + service.icon);
     icon.setAttribute("aria-hidden", "true");
+    icon.append(Paso.icons.create(service.icon));
     const header = el("div", "", "mission-card-heading");
     header.append(icon, el("h3", service.title));
     if (service.preview) card.classList.add("coming-soon");

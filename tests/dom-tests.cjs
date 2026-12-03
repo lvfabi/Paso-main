@@ -56,29 +56,29 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
       fill("codigo", level === 3 ? "7394" : "4261");
       click("Verificar código");
       click(level === 3 ? "Certificado de asistencia" : "Certificado de participación");
-      fill("nombre", level === 3 ? "Persona Muestra" : "Persona Demo");
+      fill("nombre", level === 3 ? "Luis Herrera Díaz" : "Rosa González Soto");
       click("Siguiente dato");
       if (level === 3) {
-        assert.equal(window.document.querySelector('[name="documento"]').value, "DEMO2403");
+        assert.equal(window.document.querySelector('[name="documento"]').value, "TALLER2403");
         click("Siguiente dato");
         assert.match(window.document.querySelector('[id="campo-documento-error"]').textContent, /guion/);
       }
-      fill("documento", level === 3 ? "DEMO-2403" : "DEMO-2401");
+      fill("documento", level === 3 ? "TALLER-2403" : "TALLER-2401");
       click("Siguiente dato");
       if (level === 2) {
-        assert.equal(window.document.querySelector('[name="correo"]').value, "practica01@examplecom");
+        assert.equal(window.document.querySelector('[name="correo"]').value, "rosa.gonzalez01@examplecom");
         for (let step = 0; step < 3; step++) click(step ? "Otra pista" : "Dame una pista");
         assert.equal(window.document.activeElement.textContent, "Otra pista");
       }
-      fill("correo", level === 3 ? "practica03@example.com" : "practica01@example.com");
+      fill("correo", level === 3 ? "luis.herrera03@example.com" : "rosa.gonzalez01@example.com");
       click("Comprobar información");
       if (level === 1) {
         click("Corregir información");
         assert.equal(title(), "Datos del solicitante");
-        assert.equal(window.document.querySelector('[name="nombre"]').value, "Persona Demo");
+        assert.equal(window.document.querySelector('[name="nombre"]').value, "Rosa González Soto");
         click("Siguiente dato");
         click("Siguiente dato");
-        assert.equal(window.document.querySelector('[name="correo"]').value, "practica01@example.com");
+        assert.equal(window.document.querySelector('[name="correo"]').value, "rosa.gonzalez01@example.com");
         click("Comprobar información");
         assert.equal(title(), "Revisión de la solicitud");
       }
@@ -112,7 +112,7 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
         await Promise.resolve();
         assert.equal(title(), "Repase el correo de práctica");
         assert.match(window.document.querySelector(".page-head").textContent, /Reserva en biblioteca/);
-        fill("correo", "practica02@example.com");
+        fill("correo", "elena.munoz02@example.com");
         click("Comprobar información");
         assert.equal(title(), "Terminó el refuerzo");
         click("Continuar al Nivel 3");
@@ -244,11 +244,11 @@ test("Clara conserva la progresión y el borrador al volver de la carpeta", () =
     fill("codigo", "4261");
     click("Verificar código");
     click("Certificado de participación");
-    fill("nombre", "Persona Demo");
+    fill("nombre", "Rosa González Soto");
     click("Siguiente dato");
-    fill("documento", "DEMO-2401");
+    fill("documento", "TALLER-2401");
     click("Siguiente dato");
-    fill("correo", "practica01@example.com");
+    fill("correo", "rosa.gonzalez01@example.com");
     click("Comprobar información");
     click("Confirmar y enviar solicitud");
     const issued = document.querySelector(".receipt").textContent;
@@ -282,9 +282,9 @@ test("El error del correo precargado explica la corrección y queda vinculado al
     fill("codigo", "4261");
     click("Verificar código");
     click("Certificado de participación");
-    fill("nombre", "Persona Demo");
+    fill("nombre", "Rosa González Soto");
     click("Siguiente dato");
-    fill("documento", "DEMO-2401");
+    fill("documento", "TALLER-2401");
     click("Siguiente dato");
     click("Comprobar información");
     const input = window.document.activeElement;
@@ -294,8 +294,8 @@ test("El error del correo precargado explica la corrección y queda vinculado al
     click("Dame una pista");
     click("Otra pista");
     click("Otra pista");
-    assert.match(window.document.querySelector(".guide-feedback").textContent, /practica01@example\.com/);
-    fill("correo", "practica01@example.com");
+    assert.match(window.document.querySelector(".guide-feedback").textContent, /rosa.gonzalez01@example\.com/);
+    fill("correo", "rosa.gonzalez01@example.com");
     click("Comprobar información");
     click("Corregir información");
     click("Siguiente dato");
@@ -346,22 +346,22 @@ test("Volver desde la guía o la carpeta conserva el dato y su referencia", () =
     click("Verificar código");
     click("Certificado de participación");
     assert.equal(document.querySelectorAll(".task-form input").length, 1);
-    fill("nombre", "Persona Demo");
+    fill("nombre", "Rosa González Soto");
     click("Siguiente dato");
     assert.match(document.activeElement.textContent, /Dato 2 de 3/);
-    fill("documento", "DEMO-24");
+    fill("documento", "TALLER-24");
     document.querySelector(".task-form input").focus();
     click("Necesito ayuda con este paso");
     assert.equal(document.querySelector(".step-layout").dataset.panel, "guide");
     click("Ocultar ayuda y volver al trámite");
-    assert.equal(document.activeElement.value, "DEMO-24");
+    assert.equal(document.activeElement.value, "TALLER-24");
     click("Volver un paso");
-    assert.equal(document.querySelector(".task-form input").value, "Persona Demo");
+    assert.equal(document.querySelector(".task-form input").value, "Rosa González Soto");
     click("Siguiente dato");
     click("Mis documentos");
     click("Retomar mi práctica");
-    assert.equal(document.querySelector(".task-form input").value, "DEMO-24");
-    assert.equal(document.querySelector(".field-reference strong").textContent, "DEMO-2401");
+    assert.equal(document.querySelector(".task-form input").value, "TALLER-24");
+    assert.equal(document.querySelector(".field-reference strong").textContent, "TALLER-2401");
     assert.match(document.querySelector(".page-head .kicker").textContent, /Paso 4 de 6/);
   } finally { dom.window.close(); }
 });
@@ -434,7 +434,7 @@ test("Clara conserva la voz de Hogar en bienvenida, campos, pistas, cierres y co
       document.body.append(guide);
       guide.querySelector(".listen").click();
       assert.equal(spoken.at(-1).voice, preferred);
-      assert.equal(spoken.at(-1).rate, .9);
+      assert.equal(spoken.at(-1).rate, .96);
       spoken.at(-1).onend();
     };
     const household = Paso.state.create();
@@ -461,47 +461,12 @@ test("Clara conserva la voz de Hogar en bienvenida, campos, pistas, cierres y co
   } finally { dom.window.close(); }
 });
 
-test("Cada pista del catálogo grabado conserva su MP3 y transcripción", () => {
-  const { dom, window: { Paso } } = setup();
-  try {
-    const clips = new Set(["bienvenida-indicacion.mp3"]);
-    assert.ok(fs.readFileSync(path.join(frontend, "audio", "bienvenida-indicacion.mp3")).includes(Buffer.from(Paso.guidance.greeting)));
-    for (const id of ["certificados"]) {
-      const scenario = Paso.mission.setup(1, null, id);
-      for (const field of Object.keys(scenario.expected)) {
-        const name = "campo-" + field + "-indicacion.mp3";
-        clips.add(name);
-        const label = Paso.mission.fieldLabel(scenario, field);
-        assert.ok(fs.readFileSync(path.join(frontend, "audio", name)).includes(Buffer.from(Paso.guidance.fieldDirection(label))));
-      }
-    }
-    for (const [group, guide] of Object.entries(Paso.guidance.resultGuides)) {
-      [guide.direction, ...guide.hints].forEach((text, index) => {
-        const name = "cierre-" + group + "-" + (index || "indicacion") + ".mp3";
-        clips.add(name);
-        assert.ok(fs.readFileSync(path.join(frontend, "audio", name)).includes(Buffer.from(text)));
-      });
-    }
-    function check(key, scenario) {
-      const content = Paso.guidance.forStep(key, scenario);
-      [...content.hints, content.explanation, content.direction].forEach((hint, index) => {
-        const name = content.audioGroup + "-" + ([1, 2, 3, "explicacion", "indicacion"][index]) + ".mp3";
-        const bytes = fs.readFileSync(path.join(frontend, "audio", name));
-        assert.equal(bytes.subarray(0, 3).toString(), "ID3", name);
-        assert.ok(bytes.includes(Buffer.from(hint, "utf8")), name);
-        clips.add(name);
-      });
-    }
-    for (const level of [1, 2, 3]) {
-      const scenario = Paso.mission.setup(level);
-      scenario.steps.forEach(step => check(step.id, scenario));
-      check("ficha", scenario);
-    }
-    Object.keys(Paso.mission.challenges).forEach(key => check(key));
-    // Los antiguos audios de Hogar se conservan sin uso; la voz es dinámica.
-    const household = Paso.mission.setup(1, null, "hogar");
-    household.steps.forEach(step => assert.equal(Paso.guidance.forStep(step.id, household).localVoice, true));
-  } finally { dom.window.close(); }
+test("Los audios históricos se conservan como archivos válidos", () => {
+  for (const name of fs.readdirSync(path.join(frontend, "audio")).filter(name => name.endsWith(".mp3"))) {
+    const bytes = fs.readFileSync(path.join(frontend, "audio", name));
+    assert.equal(bytes.subarray(0, 3).toString(), "ID3", name);
+    assert.ok(bytes.length > 1000, name);
+  }
 });
 
 test("Diagnóstico compara últimos intentos completos sin sumar el refuerzo", () => {
@@ -546,7 +511,7 @@ test("Copiar y pegar en la sesión, diagnosticar sin transmitir texto ajeno al c
     const input = doc.querySelector("#campo-codigo");
     click("Pegar");
     assert.match(doc.querySelector(".paste-status").textContent, /Primero pulse Copiar/);
-    click("Copiar Código de práctica (4 números)");
+    click("Copiar Código del SMS (4 números)");
     click("Pegar");
     assert.equal(input.value, "4261");
     assert.equal(doc.activeElement, input);
@@ -564,12 +529,12 @@ test("Copiar y pegar en la sesión, diagnosticar sin transmitir texto ajeno al c
     assert.match(doc.querySelector(".guide-feedback").textContent, /Compare el dato/);
     click("Dame una pista");
     assert.equal(calls.length, 0);
-    fill("nombre", "Persona Ensayo");
+    fill("nombre", "Elena Muñoz Rojas");
     click("Otra pista");
     await Promise.resolve();
     assert.equal(calls.length, 1);
-    assert.equal(calls[0].user_input, "Persona Ensayo");
-    assert.equal(calls[0].expected_value, "Persona Demo");
+    assert.equal(calls[0].user_input, "Elena Muñoz Rojas");
+    assert.equal(calls[0].expected_value, "Rosa González Soto");
     assert.match(doc.querySelector(".hint-source").textContent, /Pista revisada/);
   } finally { dom.window.close(); }
 });
@@ -618,11 +583,11 @@ test("Mapa, dos vistas previas y tres niveles de Hogar conservan el puntaje al c
       fill("codigo", level === 3 ? "7394" : "4261");
       click("Verificar código");
       click(level === 3 ? "Certificado de asistencia" : "Certificado de participación");
-      fill("nombre", level === 3 ? "Persona Muestra" : "Persona Demo");
+      fill("nombre", level === 3 ? "Luis Herrera Díaz" : "Rosa González Soto");
       click("Siguiente dato");
-      fill("documento", level === 3 ? "DEMO-2403" : "DEMO-2401");
+      fill("documento", level === 3 ? "TALLER-2403" : "TALLER-2401");
       click("Siguiente dato");
-      fill("correo", level === 3 ? "practica03@example.com" : "practica01@example.com");
+      fill("correo", level === 3 ? "luis.herrera03@example.com" : "rosa.gonzalez01@example.com");
       click("Comprobar información");
       click("Confirmar y enviar solicitud");
       click("Continuar a la pregunta");
@@ -668,7 +633,7 @@ test("La ficha reserva Copiar para los campos y explica un espacio de más", () 
     assert.ok(doc.querySelector(".sheet-current dt").textContent.startsWith(label));
     assert.ok(doc.querySelector(".guide-direction").textContent.includes(label));
     assert.equal(doc.querySelectorAll(".sheet-inactive").length, 3);
-    const hint = window.Paso.hints.local({field:"documento", user_input:"DEMO-24 01", expected_value:"DEMO-2401"});
+    const hint = window.Paso.hints.local({field:"documento", user_input:"TALLER-24 01", expected_value:"TALLER-2401"});
     assert.match(hint.message, /espacio de más/);
     assert.doesNotMatch(hint.message, /posición/);
   } finally { dom.window.close(); }

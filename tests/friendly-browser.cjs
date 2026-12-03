@@ -54,7 +54,7 @@ const { pathToFileURL } = require('node:url');
     await page.locator('[name=codigo]').fill('4261');
     await page.getByRole('button', { name: 'Verificar código', exact: true }).click();
     await page.getByRole('button', { name: 'Certificado de participación', exact: true }).click();
-    for (const [key, value] of [['nombre','Persona Demo'],['documento','DEMO-2401'],['correo','practica01@example.com']]) {
+    for (const [key, value] of [['nombre','Rosa González Soto'],['documento','TALLER-2401'],['correo','rosa.gonzalez01@example.com']]) {
       await page.locator(`[name=${key}]`).fill(value);
       await page.getByRole('button', { name: key === 'correo' ? 'Comprobar información' : 'Siguiente dato', exact: true }).click();
     }

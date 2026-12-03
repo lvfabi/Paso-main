@@ -36,7 +36,7 @@ const { pathToFileURL } = require('node:url');
     const [billDownload] = await Promise.all([page.waitForEvent('download'), page.locator('.bill-reference .bill-download').click()]);
     await page.locator('.bill-reference .bill-details > summary').click();
     const billHtml = fs.readFileSync(await billDownload.path(), 'utf8');
-    for (const text of ['Boleta de luz', 'DEMO-100001', '1234567', '7654321', '$24.500', 'SIN VALIDEZ', 'IVA']) assert.ok(billHtml.includes(text), text);
+    for (const text of ['Boleta de luz', 'PR-100001', '1234567', '7654321', '$24.500', 'SIN VALIDEZ', 'IVA']) assert.ok(billHtml.includes(text), text);
     assert.equal(billHtml.includes('<button'), false, 'La boleta descargada es un documento independiente');
     if (process.env.PASO_SCREENSHOTS) {
       fs.mkdirSync(process.env.PASO_SCREENSHOTS, { recursive: true });

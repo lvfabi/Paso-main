@@ -16,13 +16,15 @@
 <link rel="stylesheet" href="styles/mobile-clara.css">
 <link rel="stylesheet" href="styles/laptop.css">
 <link rel="stylesheet" href="styles/summary.css">
+<link rel="stylesheet" href="styles/navigation.css">
+<link rel="stylesheet" href="styles/icons.css">
+<link rel="stylesheet" href="styles/field-help.css">
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
 <header class="header"><div class="header-inner">
 <a class="brand" id="brand-home" href="#contenido" aria-label="Paso, ir al inicio"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><div>Paso<span class="brand-caption">Con usted, paso a paso</span></div></a>
 
-<button id="sidebar-toggle" type="button" aria-controls="side-navigation" aria-expanded="true">Ocultar barra</button>
 <div class="settings quick-settings" role="group" aria-label="Acceso rápido"><div class="text-size-pair"><button id="smaller" aria-label="Reducir tamaño del texto">A−</button><button id="larger" aria-label="Aumentar tamaño del texto">A+</button></div>
 <button id="contrast" aria-pressed="false">Contraste</button>
 </div>
@@ -32,18 +34,23 @@
 <button id="portal-folder" type="button">Mis documentos</button>
 </div></nav><div id="step-options"></div><div id="catalog-tools"></div><a href="#equipo">Modo equipo</a></div></details></div></header>
 <div class="notice">Simulación con datos ficticios. No se realiza ningún trámite real.</div>
+<aside class="sidebar-shell">
+<button id="sidebar-toggle" type="button" aria-controls="side-navigation" aria-expanded="true" aria-label="Guardar barra lateral"><span class="nav-icon" data-icon="collapse" aria-hidden="true"></span><span class="sidebar-toggle-label">Guardar barra</span></button>
 <nav id="side-navigation" class="side-menu" aria-label="Menú principal">
-<button id="sidebar-collapse" type="button">Plegar barra</button>
 <p class="side-caption">A su ritmo</p>
-<button data-nav="home"><span aria-hidden="true">⌂</span> Inicio</button>
-<button data-nav="practice"><span aria-hidden="true">▤</span> Practicar</button>
-<button data-nav="documents"><span aria-hidden="true">▱</span> Mis documentos</button>
-<button data-nav="help" class="help-button"><span aria-hidden="true">?</span> Pedir ayuda</button>
+<button data-nav="home"><span class="nav-icon" data-icon="home" aria-hidden="true"></span> Inicio</button>
+<button data-nav="practice"><span class="nav-icon" data-icon="practice" aria-hidden="true"></span> Practicar</button>
+<button data-nav="documents"><span class="nav-icon" data-icon="documents" aria-hidden="true"></span> Mis documentos</button>
+<button data-nav="help" class="help-button"><span class="nav-icon" data-icon="help" aria-hidden="true"></span> Pedir ayuda</button>
 </nav>
-<dialog id="navigation-drawer" aria-labelledby="drawer-title"><div class="drawer-heading"><h2 id="drawer-title">Menú principal</h2><button id="drawer-close" type="button">Cerrar menú</button></div></dialog>
+<p class="sidebar-note">Con usted,<br>paso a paso.</p>
+</aside>
 <main id="contenido" tabindex="-1"></main>
 <nav class="bottom-menu" aria-label="Menú para celular">
-<button data-nav="home">⌂ Inicio</button><button data-nav="documents">▱ Mis documentos</button><button data-nav="help">? Ayuda</button>
+<button data-nav="home" aria-label="Inicio"><span class="nav-icon" data-icon="home" aria-hidden="true"></span><span>Inicio</span></button>
+<button data-nav="practice" aria-label="Practicar"><span class="nav-icon" data-icon="practice" aria-hidden="true"></span><span>Practicar</span></button>
+<button data-nav="documents" aria-label="Mis documentos"><span class="nav-icon" data-icon="documents" aria-hidden="true"></span><span>Mis documentos</span></button>
+<button data-nav="help" class="help-button" aria-label="Ayuda"><span class="nav-icon" data-icon="help" aria-hidden="true"></span><span>Ayuda</span></button>
 </nav>
 
 <footer class="practice-footer">Puede volver a intentar. Aquí aprendemos con calma.</footer>
@@ -92,6 +99,8 @@
 <script src="js/services/receipts.js"></script>
 <script src="js/services/hint-player.js"></script>
 <script src="js/ui/components.js"></script>
+<script src="js/ui/icons.js"></script>
+<script src="js/ui/field-help.js"></script>
 <script src="js/ui/clipboard.js"></script>
 <script src="js/ui/workspace.js"></script>
 <script src="js/ui/practice-form.js"></script>

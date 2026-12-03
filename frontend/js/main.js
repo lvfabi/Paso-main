@@ -11,6 +11,7 @@
 
   function render(focus = true) {
     session.avatarHidden = avatarHidden;
+    Paso.fieldHelp.close();
     Paso.mobileClara.cleanup();
     Paso.hintPlayer.stop();
     const screen = session.portalView ?? session.screen;
@@ -130,8 +131,7 @@
     return { session, start, advance, reset, resume, openFile, openFromCatalog,
       fieldChanged: () => {
         encouragement = "✓ Muy bien. Sigamos con el siguiente dato.";
-        Paso.sidebar.connect();
-  render(false);
+        render(false);
         Paso.clara.gesture("nod");
         const current = root.querySelector("#dato-actual");
         current.focus();

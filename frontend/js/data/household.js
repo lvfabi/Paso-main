@@ -3,8 +3,8 @@
   // práctica simplificada: no reproduce una pasarela ni solicita credenciales.
   const fields = { cliente: "Número de cliente" };
   const profiles = {
-    hogar01: { titular: "Persona Demo", cliente: "1234567", medidor: "7654321", direccion: "Calle de Práctica 123, Casa 1", periodo: "Noviembre de 2026", vencimiento: "15 de diciembre de 2026" },
-    hogar03: { titular: "Persona Muestra", cliente: "2345678", medidor: "8765432", direccion: "Pasaje de Práctica 456, Casa 2", periodo: "Diciembre de 2026", vencimiento: "15 de enero de 2027" }
+    hogar01: { titular: "Rosa González Soto", cliente: "1234567", medidor: "7654321", direccion: "Calle de Práctica 123, Casa 1", periodo: "Noviembre de 2026", vencimiento: "15 de diciembre de 2026" },
+    hogar03: { titular: "Luis Herrera Díaz", cliente: "2345678", medidor: "8765432", direccion: "Pasaje de Práctica 456, Casa 2", periodo: "Diciembre de 2026", vencimiento: "15 de enero de 2027" }
   };
   const paymentMethods = { tarjeta: "Pago con tarjeta (simulado)", banco: "Pago desde banco (simulado)" };
   function setup(level) {
@@ -14,7 +14,7 @@
     return {
       missionId: "hogar", profileId, profile, fields,
       target: "Cuenta de luz · " + profile.periodo, amount, origin: "reviewed",
-      billNumber: level === 3 ? "DEMO-100002" : "DEMO-100001",
+      billNumber: level === 3 ? "PR-100002" : "PR-100001",
       charges: level === 3 ? { "Cargo fijo": "$1.200", "Energía y distribución": "$25.523", "IVA": "$5.077" }
         : { "Cargo fijo": "$1.200", "Energía y distribución": "$19.388", "IVA": "$3.912" },
       expected: { cliente: profile.cliente }, normalize: { cliente: value => value.trim() },

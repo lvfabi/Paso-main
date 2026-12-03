@@ -1,8 +1,8 @@
 (() => {
   const profiles = {
-    demo01: { nombre: "Persona Demo", documento: "DEMO-2401", correo: "practica01@example.com" },
-    demo02: { nombre: "Persona Ensayo", documento: "DEMO-2402", correo: "practica02@example.com" },
-    demo03: { nombre: "Persona Muestra", documento: "DEMO-2403", correo: "practica03@example.com" }
+    demo01: { nombre: "Rosa González Soto", documento: "TALLER-2401", correo: "rosa.gonzalez01@example.com" },
+    demo02: { nombre: "Elena Muñoz Rojas", documento: "TALLER-2402", correo: "elena.munoz02@example.com" },
+    demo03: { nombre: "Luis Herrera Díaz", documento: "TALLER-2403", correo: "luis.herrera03@example.com" }
   };
   const fields = { nombre: "Nombre", documento: "Documento", correo: "Correo de práctica" };
   const certificateTypes = { participacion: "participación", asistencia: "asistencia", inscripcion: "inscripción" };
@@ -19,7 +19,7 @@
       prompt: "Elija el servicio que permite obtener el comprobante de un taller.",
       options: [["horarios","Horarios de atención"],["certificados","Certificados"],["consultas","Consultas"]], expected: "certificados" },
     { id: "verificacion", skill: "verificacion", kind: "fields", title: "Verificación de ingreso",
-      prompt: "Ingrese el código que aparece en el mensaje de esta página.", fields: ["codigo"] },
+      prompt: "Copie los cuatro números del SMS simulado que se muestra en esta página. No se enviará un mensaje a su teléfono.", fields: ["codigo"] },
     { id: "documento", skill: "encontrar_y_elegir", kind: "choice", title: "Seleccione un certificado",
       prompt: "Elija el certificado que necesita para su taller.",
       options: Object.entries(certificateTypes).map(([id, word]) => [id, "Certificado de " + word]) },
@@ -87,7 +87,7 @@
     };
   }
   function fieldLabel(scenario, key) {
-    return key === "codigo" ? "Código de práctica (4 números)" : (scenario.fields ?? fields)[key];
+    return key === "codigo" ? "Código del SMS (4 números)" : (scenario.fields ?? fields)[key];
   }
   Paso.mission = { fieldLabel, reservation, stepIds: steps.map(step => step.id), fields, skills, levels, profiles, challenges, descriptions, certificateTypes, fieldMessages, instructions, fallback, setup };
 })();

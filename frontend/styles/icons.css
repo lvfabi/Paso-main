@@ -1,0 +1,10 @@
+.paso-icon { display: block; width: 28px; height: 28px; flex: none; }
+.sidebar-shell .side-menu .nav-icon, .bottom-menu .nav-icon, #sidebar-toggle .nav-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; }
+.sidebar-shell .nav-icon .paso-icon { width: 28px; height: 28px; }
+.bottom-menu .nav-icon .paso-icon { width: 26px; height: 26px; }
+.mission-card-heading .service-icon { display: grid; place-items: center; width: 52px; height: 52px; flex: 0 0 52px; border-radius: 16px; background: var(--soft); color: var(--accent); }
+.mission-card-heading .service-icon::before { content: none; }
+.service-icon .paso-icon { width: 30px; height: 30px; }
+@media (max-width: 700px) {
+  .mission-card-heading .service-icon { width: 46px; height: 46px; flex-basis: 46px; border-radius: 14px; }
+}

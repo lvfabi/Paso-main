@@ -10,6 +10,23 @@ Para probar Hogar, elija **Practicar pago de luz → Pago en línea**. Consulte 
 
 ## Abrir sin conexión
 
+**Menú → Voz de Clara** permite escuchar una muestra, detenerla y elegir una voz.
+La selección automática prioriza nombres de voces femeninas en español y variantes
+marcadas como naturales o neuronales; no cambia artificialmente el tono para
+simular una voz femenina. Una selección manual se recuerda en este navegador.
+La API no informa el género y la disponibilidad/calidad depende del dispositivo:
+esto no instala voces ni conecta un servicio de síntesis externo. Las voces de
+Azure solo se eligen si el navegador ya las ofrece. [Catálogo de referencia](https://learn.microsoft.com/azure/ai-services/speech-service/language-support).
+
+Las fichas usan nombres verosímiles, como Rosa González Soto, y correos ficticios
+en example.com. **?** explica el papel de cada dato con un ejemplo: aparece al
+pasar el mouse o enfocar con teclado y se cierra al salir o pulsar Escape.
+En teléfono se abre con un toque y se cierra al tocar fuera; solo hay una ayuda
+abierta a la vez. El código de ingreso representa un **SMS simulado** de cuatro
+números: no se envían mensajes reales. La boleta también explica cliente, medidor,
+titular, dirección, fechas, cargos y total. El documento TALLER es una inscripción
+ficticia, no un RUT. Frontend y backend comparten el catálogo de estos datos.
+
 Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegador. Mantenga las carpetas `styles`, `js`, `assets` y `audio` junto al archivo. Para actualizar desde la terminal de VS Code en esa carpeta, ejecute `git pull --ff-only` y recargue la página.
 
 1. En el directorio, elija **Practicar certificados** y luego **Iniciar solicitud**.
@@ -189,7 +206,7 @@ Para comprobar el ajuste de laptop con Chromium y Playwright disponibles, ejecut
     python tests/practica_browser.py PracticeBrowserTests.test_laptop_missions_fit -v
 
 
-La barra del Inicio ocupa 200 px en escritorio. Puede plegarla con **Plegar barra** o **Ocultar barra**. Al entrar en una práctica se retrae automáticamente. **Mostrar barra** abre un panel superpuesto durante el recorrido. Puede cerrarlo con **Cerrar menú** o Escape. El cierre devuelve el foco al botón que lo abrió. El buscador del mapa está dentro del menú superior, junto a documentos y ajustes. La práctica conserva el borrador al volver al Inicio.
+La navegación de escritorio usa una barra verde de 250 px con Inicio, Practicar, Mis documentos y Pedir ayuda. **Guardar barra** está integrado arriba de sus opciones y deja un control lateral de 76 px para volver a abrirla. La elección se recuerda en este navegador y la barra se conserva al navegar entre pantallas. En celular y tablet aparecen las mismas cuatro acciones en una barra inferior verde, con iconos, texto y una marca para la opción actual. El contenido reserva espacio para esa barra y Clara se coloca encima. El buscador del mapa y los ajustes siguen en Menú. La práctica conserva el borrador al volver al Inicio.
 
 La prueba de laptop incluye ahora el menú superpuesto. Para verificar también apertura, cierre con Escape y conservación del formulario, ejecute:
 

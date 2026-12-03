@@ -1,4 +1,5 @@
 from typing import Literal
+import re
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -74,10 +75,10 @@ class HintRequest(Contract):
             fields = {"verificacion": {"codigo"}, "refuerzo": {"correo"}, "formulario": {"nombre", "documento", "correo"}}
             valid = self.field in fields[self.step_id] and self.skill_id == skill
             fixtures = {
-                "nombre": {"Persona Demo", "Persona Ensayo", "Persona Muestra"},
+                "nombre": {"Rosa González Soto", "Elena Muñoz Rojas", "Luis Herrera Díaz"},
                 "codigo": {"4261", "7394"},
-                "correo": {f"practica0{i}@example.com" for i in range(1, 4)},
-                "documento": {f"DEMO-240{i}" for i in range(1, 4)},
+                "correo": {"rosa.gonzalez01@example.com", "elena.munoz02@example.com", "luis.herrera03@example.com"},
+                "documento": {f"TALLER-240{i}" for i in range(1, 4)},
             }
             expected = fixtures.get(self.field, set())
             extras = {value.replace(".com", "com").replace("-", "") for value in expected}
@@ -85,7 +86,7 @@ class HintRequest(Contract):
                 extras.update(fixture[:i] + " " + fixture[i:] for i in range(len(fixture) + 1))
                 extras.add(fixture.replace("@", ""))
             if self.field == "correo":
-                extras.add("practica09@example.com")
+                extras.update(re.sub(r"\d@", "9@", value) for value in expected)
         if not valid or self.expected_value not in expected or self.user_input not in expected | extras | {"", None}:
             raise ValueError("Se requieren datos del escenario ficticio")
         return self
