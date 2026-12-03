@@ -150,3 +150,35 @@
 @media (max-width: 1000px) {
   .practice-footer { padding: .5rem 1rem 6rem; }
 }
+@media (min-width: 1001px) {
+  body.sidebar-pinned > main#contenido.screen-home { width: min(100%, 1120px); justify-self: center; }
+  .home-dashboard { gap: 1rem; }
+  .screen-end .title-navigation { justify-content: center; }
+  body > main#contenido.screen-end { width: min(100%, 1120px); justify-self: center; max-width: none; gap: .65rem; }
+  .result-layout { gap: 1rem; grid-template-columns: minmax(0, 1fr) 300px; max-width: 960px; }
+  .result-card { padding: .8rem; gap: .5rem; }
+  .result-card .points-award { min-height: 8rem; width: 11rem; }
+  .result-card .points-award strong { font-size: 2.4rem; }
+  .result-card .result-links { gap: .4rem; }
+  .result-card .autonomy-card { padding: .5rem; }
+  .result-card .autonomy-card h2 { font-size: 1rem; }
+  .result-card .autonomy-card p { font-size: .85rem; }
+  .result-guide { padding: .65rem; gap: .35rem; }
+  .result-guide h2 { font-size: 1.1rem; }
+  .result-guide .cl-art { width: 120px; }
+  .result-guide .guide-heading { gap: .2rem; }
+  .result-guide .guide-direction { font-size: .9rem; line-height: 1.5; }
+  .result-guide button { min-height: 48px; padding: .3rem .6rem; font-size: .9rem; }
+}
+@media (min-width: 1001px) {
+  .result-card .points-award span { font-size: .8rem; line-height: 1.5; }
+  .result-card .points-award { padding: .5rem; }
+  .result-card > .card:not(.autonomy-card) { padding: .45rem; font-size: .9rem; }
+  .result-card > button:not(.primary), .result-links button { min-height: 48px; padding-block: .35rem; font-size: .85rem; }
+  .result-card > [role="status"]:empty { display: none; }
+  .result-card .result-links { padding-top: .35rem; }
+}
+@media (min-width: 1001px) {
+  body.sidebar-pinned > main#contenido.screen-home { align-self: stretch; align-content: center; }
+  .result-guide.practice-guide .hint-actions { grid-template-columns: minmax(0, 1fr); }
+}

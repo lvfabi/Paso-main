@@ -229,3 +229,23 @@ html { scroll-padding-top: calc(var(--header-height, 81px) + 3rem); }
 @media (min-width: 1001px) {
   body:not(.sidebar-pinned) > main#contenido { grid-column: 1 / -1; }
 }
+
+.result-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 18rem); gap: 1.25rem; align-items: start; width: 100%; max-width: 52rem; margin-inline: auto; }
+.result-card { display: grid; justify-items: center; align-content: start; gap: .7rem; padding: 1rem; min-width: 0; border: 1px solid var(--edge); border-radius: 24px; background: var(--surface); text-align: center; }
+.result-card .points-award { display: grid; justify-items: center; align-content: center; gap: .2rem; width: min(100%, 13rem); min-height: 9rem; padding: .7rem; border-radius: 22px; }
+.points-award strong { font-size: 2.6rem; line-height: 1.1; }
+.points-award span { font-size: .9rem; }
+.result-card > button { width: auto; max-width: 100%; justify-self: center; }
+.result-card > button.primary { width: min(100%, 21rem); min-height: 58px; font-size: 1.1rem; font-weight: 700; padding: .6rem 1rem; text-align: center; }
+.result-card .result-links { justify-content: center; }
+.result-card .result-links button { font-size: .85rem; padding-inline: .6rem; }
+.result-card .autonomy-card { width: 100%; text-align: left; }
+.result-guide .guide-heading { flex-direction: column; }
+.result-guide .cl-art { width: 150px; }
+.result-guide .hint-actions { display: grid; gap: .4rem; }
+.result-guide .guide-direction { background: var(--soft); padding: .6rem; border-radius: 18px; }
+@media (max-width: 850px) {
+  .result-layout { grid-template-columns: minmax(0,1fr); }
+}
+.result-card .result-links { width: 100%; }
+.result-guide .hint-actions { grid-template-columns: minmax(0, 1fr); }

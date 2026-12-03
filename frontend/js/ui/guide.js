@@ -197,5 +197,38 @@
     return guide;
   }
 
-  Paso.guide = { introduction, forStep };
+  function results(session) {
+    const content = Paso.guidance.resultGuide(session);
+    const guide = frame(true);
+    guide.classList.add("result-guide");
+    const text = el("p", content.direction, "guide-direction");
+    const status = el("p", "", "audio-status");
+    status.setAttribute("role", "status");
+    const source = el("small", "Orientación revisada", "hint-source");
+    let tier = 0;
+    let speaking = false;
+    const next = button("Dame una pista", () => {
+      if (tier >= content.hints.length) return;
+      Paso.hintPlayer.stop();
+      text.textContent = content.hints[tier++];
+      text.setAttribute("role", "status");
+      next.textContent = "Otra pista";
+      if (tier === content.hints.length) next.setAttribute("aria-disabled", "true");
+    }, "primary request-hint");
+    const listen = button("Escuchar a Clara", () => {
+      if (speaking) return Paso.hintPlayer.stop();
+      Paso.hintPlayer.play(content.audioGroup, tier || "indicacion", state => {
+        speaking = state === "loading" || state === "playing";
+        listen.textContent = speaking ? "Detener voz" : "Escuchar a Clara";
+        guide.classList.toggle("is-speaking", state === "playing");
+        status.textContent = state === "error" ? "Puede leer la indicación en esta tarjeta." : "";
+      }, text.textContent);
+    }, "listen");
+    const actions = el("div", "", "guide-actions hint-actions");
+    actions.append(next, listen);
+    guide.append(text, actions, source, status);
+    return guide;
+  }
+
+  Paso.guide = { introduction, forStep, results };
 })();

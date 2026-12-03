@@ -95,7 +95,16 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
       click("Descargar documento de práctica");
       click("Continuar a la pregunta");
       click("Hay una confirmación y un número");
-      if (level === 1) click("Continuar al Nivel 2");
+      if (level === 1) {
+        const guide = window.document.querySelector(".result-guide");
+        assert.ok(guide.querySelector(".cl-art"));
+        assert.match(guide.querySelector(".guide-direction").textContent, /Continuar al Nivel 2/);
+        const points = window.document.querySelector(".points-award").textContent;
+        click("Dame una pista"); click("Otra pista"); click("Otra pista");
+        assert.equal(window.document.querySelector(".points-award").textContent, points);
+        assert.match(guide.querySelector(".guide-direction").textContent, /Volver al inicio/);
+        click("Continuar al Nivel 2");
+      }
       if (level === 2) {
         assert.doesNotMatch(window.document.querySelector(".screen-end").textContent, /umbral de 3/);
         assert.equal(title(), "Su siguiente actividad");
@@ -420,6 +429,13 @@ test("Cada pista reproducible tiene un MP3 local con la transcripción de la int
         const label = Paso.mission.fieldLabel(scenario, field);
         assert.ok(fs.readFileSync(path.join(frontend, "audio", name)).includes(Buffer.from(Paso.guidance.fieldDirection(label))));
       }
+    }
+    for (const [group, guide] of Object.entries(Paso.guidance.resultGuides)) {
+      [guide.direction, ...guide.hints].forEach((text, index) => {
+        const name = "cierre-" + group + "-" + (index || "indicacion") + ".mp3";
+        clips.add(name);
+        assert.ok(fs.readFileSync(path.join(frontend, "audio", name)).includes(Buffer.from(text)));
+      });
     }
     function check(key, scenario) {
       const content = Paso.guidance.forStep(key, scenario);

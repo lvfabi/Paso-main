@@ -75,3 +75,9 @@ Las 12 pruebas de motor, 16 de DOM y 64 pares de contraste pasaron. También pas
 La verificación y el formulario de Hogar muestran el dato ficticio en un recuadro junto al campo dentro de la tarjeta central, siguiendo la distribución observada en version-gabo. La ficha izquierda se oculta en estos pasos de escritorio. Las pistas, evaluación y registro conservan el comportamiento previo.
 
 El mensaje de ánimo se trasladó desde la barra lateral a un pie de página en el flujo del documento. La prueba de laptop verifica en los tres niveles el valor de referencia, su visibilidad y la ausencia de scroll en ambas resoluciones.
+
+## Inicio centrado y acompañamiento al cerrar niveles
+
+Se limitó el ancho del Inicio en escritorio a 1120 px y se centró su contenido. El cierre usa una tarjeta de puntuación y una acción principal centradas, con Clara en una tarjeta adyacente. El detalle de los indicadores de Aplicar puede desplegarse. Cada cierre ofrece tres indicaciones revisadas y audio local, sin contabilizarlas como ayudas de la misión.
+
+Las pruebas de DOM verifican la presencia de Clara y que consultar sus indicaciones de cierre conserva el puntaje. Las pruebas de Chromium comprueban el centrado del botón y los puntos, la presencia del retrato y los tres niveles de ambas misiones sin scroll con texto normal en las dos resoluciones de laptop. En el cierre se comprobó el reflujo sin scroll horizontal a 320 y 360 px y con texto ampliado al 200 %. No se ha evaluado esta distribución con participantes ni lector de pantalla.

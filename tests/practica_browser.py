@@ -193,6 +193,14 @@ class PracticeBrowserTests(unittest.TestCase):
                         fits()
                         self.button("Hay un número de operación y comprobante" if home else "Hay una confirmación y un número").click()
                         fits()
+                        expect(self.page.locator(".result-guide .cl-art")).to_be_visible()
+                        if level == 1:
+                            panel = self.page.locator(".result-card").bounding_box()
+                            for selector in (".points-award", ".result-card > button.primary"):
+                                control = self.page.locator(selector).bounding_box()
+                                self.assertLess(control["width"], panel["width"])
+                                self.assertAlmostEqual(control["x"] + control["width"] / 2,
+                                                       panel["x"] + panel["width"] / 2, delta=2)
                         if level < 3:
                             self.button("Continuar al Nivel " + str(level + 1)).click()
                     self.button("← Volver al inicio").click()

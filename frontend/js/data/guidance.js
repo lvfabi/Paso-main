@@ -78,5 +78,28 @@
   function fieldDirection(label) {
     return "Busque «" + label + "» en el recuadro destacado. Pulse «Copiar» y luego «Pegar» en el campo del mismo nombre.";
   }
-  Paso.guidance = { forStep, fieldDirection, greeting: "¡Hola! Soy Clara. Para comenzar, elija Practicar certificados o Practicar pago de luz." };
+  const resultGuides = {
+    conocer: {
+      direction: "Terminó Conocer. Pulse «Continuar al Nivel 2» para practicar con menos indicaciones.",
+      hints: ["Mire el botón verde debajo de sus puntos.", "«Continuar al Nivel 2» abre la siguiente práctica. También puede repetir este nivel.", "Para seguir, pulse «Continuar al Nivel 2». Use «Volver al inicio» si quiere elegir otra misión."]
+    },
+    practicar: {
+      direction: "Terminó Practicar. Puede seguir al Nivel 3, donde usará datos nuevos.",
+      hints: ["Lea su siguiente actividad junto a sus puntos.", "Puede elegir «Continuar al Nivel 3» o repetir este nivel con los mismos datos.", "Pulse «Continuar al Nivel 3» para probar la variante con otra ficha."]
+    },
+    repaso: {
+      direction: "Puede elegir «Practicar la actividad sugerida» para repasar el paso donde pidió ayuda. También puede continuar al Nivel 3.",
+      hints: ["Mire el botón verde de la actividad sugerida.", "El repaso le permite intentarlo otra vez. Continuar al Nivel 3 abre una ficha diferente.", "Elija «Practicar la actividad sugerida» para repasar, o «Continuar al Nivel 3» para avanzar."]
+    },
+    aplicar: {
+      direction: "Terminó los tres niveles. Puede volver al inicio para elegir otra misión o consultar el resumen de esta práctica.",
+      hints: ["Arriba encontrará «Volver al inicio».", "«Repetir este nivel» permite practicar de nuevo. «Ver resumen de la sesión» muestra lo que hizo.", "Pulse «Volver al inicio» para elegir otra misión y conservar sus puntos en esta pestaña."]
+    }
+  };
+  function resultGuide(session) {
+    const key = session.level === 1 ? "conocer" : session.level === 3 ? "aplicar"
+      : session.active?.step !== "refuerzo" && session.recommendation?.step ? "repaso" : "practicar";
+    return { ...resultGuides[key], audioGroup: "cierre-" + key };
+  }
+  Paso.guidance = { resultGuide, resultGuides, forStep, fieldDirection, greeting: "¡Hola! Soy Clara. Para comenzar, elija Practicar certificados o Practicar pago de luz." };
 })();

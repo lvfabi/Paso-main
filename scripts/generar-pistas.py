@@ -27,6 +27,10 @@ for (const id of ["certificados", "hogar"]) {
     catalog["campo-" + field + "-indicacion"] = guidance.fieldDirection(mission.fieldLabel(scenario, field));
   }
 }
+for (const [key, guide] of Object.entries(guidance.resultGuides)) {
+  catalog["cierre-" + key + "-indicacion"] = guide.direction;
+  guide.hints.forEach((hint, index) => { catalog["cierre-" + key + "-" + (index + 1)] = hint; });
+}
 function add(key, scenario) {
   const guide = guidance.forStep(key, scenario);
   catalog[guide.audioGroup + '-indicacion'] = guide.direction;
