@@ -1,48 +1,57 @@
 (() => {
-  const fields = { titular: "Titular", cliente: "Número de cliente", correo: "Correo de práctica" };
+  // Ingreso basado en la página pública de CGE. El pago posterior es una
+  // práctica simplificada: no reproduce una pasarela ni solicita credenciales.
+  const fields = { cliente: "Número de cliente" };
   const profiles = {
-    hogar01: { titular: "Titular Demo", cliente: "CLI-8840", correo: "hogar01@example.com" },
-    hogar03: { titular: "Titular Muestra", cliente: "CLI-9912", correo: "hogar03@example.com" }
+    hogar01: { titular: "Persona Demo", cliente: "1234567", medidor: "7654321", direccion: "Calle de Práctica 123, Casa 1", periodo: "Noviembre de 2026", vencimiento: "15 de diciembre de 2026" },
+    hogar03: { titular: "Persona Muestra", cliente: "2345678", medidor: "8765432", direccion: "Pasaje de Práctica 456, Casa 2", periodo: "Diciembre de 2026", vencimiento: "15 de enero de 2027" }
   };
-  const bills = [["noviembre", "Boleta de noviembre"], ["diciembre", "Boleta de diciembre"], ["pagada", "Boleta ya pagada"]];
-  function setup(level, base) {
-    const apply = level === 3;
-    const profileId = apply ? "hogar03" : "hogar01";
+  const paymentMethods = { tarjeta: "Pago con tarjeta (simulado)", banco: "Pago desde banco (simulado)" };
+  function setup(level) {
+    const profileId = level === 3 ? "hogar03" : "hogar01";
     const profile = profiles[profileId];
-    const month = apply ? "diciembre" : "noviembre";
-    const changes = [
-      { title: "Elija la cuenta del hogar", prompt: "Esta vez pagará una cuenta de luz ficticia.", expected: "luz",
-        options: [["luz", "Luz eléctrica"], ["agua", "Agua potable"], ["gas", "Gas de red"]] },
-      { title: "Verifique el código de la boleta" },
-      { title: "Seleccione la boleta", options: bills },
-      { title: "Datos de la boleta", fields: Object.keys(fields) },
-      { title: "Revise el pago simulado", prompt: "Compare los datos antes de confirmar el pago de práctica." },
-      { title: "Comprobante de pago", prompt: "¿Qué señala que terminó el pago simulado?",
-        options: [["formulario","Sigue abierto el formulario"],["confirmacion","Hay un número de operación y comprobante"],["inicio","Aparece el menú principal"]] }
-    ];
-    return { missionId: "hogar", profileId, profile, fields, targetWord: month, target: "Boleta de " + month,
-      steps: base.map((step, i) => ({ ...step, ...changes[i] })), selections: { documento: month },
-      expected: { ...profile, codigo: apply ? "8429" : "5182" }, origin: "reviewed",
-      normalize: { titular: v => v.trim().toLocaleLowerCase("es-CL"), cliente: v => v.trim().toUpperCase(), correo: v => v.trim() },
-      challenge: level === 1 ? null : apply ? Paso.mission.challenges.correo_punto : {
-        field: "cliente", label: "Falta el guion del número de cliente", feedback: "Separe CLI y los números con un guion.", corrupt: value => value.replace("-", "")
+    const amount = level === 3 ? "$31.800" : "$24.500";
+    return {
+      missionId: "hogar", profileId, profile, fields,
+      target: "Cuenta de luz · " + profile.periodo, amount, origin: "reviewed",
+      billNumber: level === 3 ? "DEMO-100002" : "DEMO-100001",
+      charges: level === 3 ? { "Cargo fijo": "$1.200", "Energía y distribución": "$25.523", "IVA": "$5.077" }
+        : { "Cargo fijo": "$1.200", "Energía y distribución": "$19.388", "IVA": "$3.912" },
+      expected: { cliente: profile.cliente }, normalize: { cliente: value => value.trim() },
+      challenge: level === 1 ? null : {
+        field: "cliente", label: "Se escribió el número de medidor en lugar del número de cliente",
+        feedback: "Ese es el número de medidor. Busque «Número de cliente» en la boleta y escriba " + profile.cliente + ".",
+        corrupt: () => profile.medidor
       },
-      descriptions: { luz:"Consumo eléctrico.", agua:"Consumo de agua.", gas:"Suministro de gas.", noviembre:"Consumo de noviembre.", diciembre:"Consumo de diciembre.", pagada:"Esta boleta ya tiene un comprobante." },
-      words: { noviembre:"noviembre", diciembre:"diciembre", pagada:"pagada" },
-      amount: "$24.500", confirmLabel: "Confirmar pago simulado", documentLabel: "Boleta"
+      steps: [
+        { id: "servicio", kind: "choice", skill: "encontrar_y_elegir", title: "Pague su cuenta de luz",
+          panelTitle: "Servicios de electricidad", prompt: "Práctica basada en el ingreso de CGE. Elija Pago en línea para consultar su cuenta ficticia.",
+          options: [["pago", "Pago en línea"], ["copia", "Copia de boleta"], ["consumo", "Historial de consumo"]], expected: "pago" },
+        { id: "verificacion", kind: "fields", skill: "completar_formulario", title: "Ingrese el número de cliente",
+          panelTitle: "Consulte su cuenta", fields: ["cliente"], usesChallenge: true, security: true, submitLabel: "Consultar cuenta" },
+        { id: "documento", kind: "account", skill: "revisar_informacion", title: "Revise su cuenta de luz",
+          panelTitle: "Cuenta pendiente de pago", expected: "continuar" },
+        { id: "formulario", kind: "payment", skill: "encontrar_y_elegir", title: "Elija cómo pagar",
+          panelTitle: "Medio de pago de práctica", expected: "continuar" },
+        { id: "revision", kind: "review", skill: "revisar_informacion", title: "Revise antes de pagar",
+          panelTitle: "Resumen del pago simulado", expected: "confirmar" },
+        { id: "resultado", kind: "receipt", skill: "confirmar_y_descargar", title: "Su comprobante de práctica", expected: "terminar" }
+      ],
+      descriptions: { pago: "Consulte una cuenta y practique su pago.", copia: "Obtenga una copia de una boleta.", consumo: "Revise el consumo de meses anteriores." },
+      confirmLabel: "Confirmar pago simulado", documentLabel: "Cuenta de luz"
     };
   }
   function guide(key, scenario) {
     const lines = {
-      servicio: ["Busque la cuenta que corresponde al consumo eléctrico.", "Compare el tipo de suministro.", "La cuenta de este ejercicio es de luz.", "Seleccione «Luz eléctrica»."],
-      verificacion: ["Copie los cuatro números de la boleta de práctica.", "Busque el código en la ficha.", "Compare los dígitos de izquierda a derecha.", "Escriba " + scenario.expected.codigo + " y verifique."],
-      documento: ["Revise el mes antes de elegir una boleta.", "Una boleta pagada ya tiene comprobante.", "Busque el mes de " + scenario.targetWord + ".", "Seleccione «" + scenario.target + "»."],
-      formulario: ["Compare cada dato con su boleta. Puede copiarlo y pegarlo.", "Busque el dato marcado en la ficha.", "Revise letras, números y signos.", "Use Copiar junto al dato y Pegar junto al campo."],
-      revision: ["Revise la boleta, el titular y el monto antes de confirmar.", "Compruebe el mes de consumo.", "El monto de práctica es $24.500.", "Si coincide, pulse «Confirmar pago simulado»."],
-      resultado: ["Un comprobante con número de operación indica que terminó.", "Busque el número en el comprobante.", "Puede guardar el comprobante de práctica.", "Elija «Hay un número de operación y comprobante»."]
+      servicio: ["Para pagar su cuenta, entre a «Pago en línea». Aquí todos los datos son ficticios.", "Busque el servicio que permite pagar.", "Copia de boleta sirve para obtener el documento, no para pagarlo.", "Elija «Pago en línea»."],
+      verificacion: ["Busque «Número de cliente» en la boleta. No lo confunda con el número de medidor. Complete la validación de práctica y consulte la cuenta.", "El número de cliente identifica la cuenta. El número de medidor identifica el aparato.", "Use el dato rotulado «Número de cliente», no el de medidor.", "Escriba " + scenario.profile.cliente + ", marque la validación de práctica y pulse «Consultar cuenta»."],
+      documento: ["Compare el número de cliente y la dirección con la boleta. Revise también el período, el vencimiento y el total.", "Compruebe que la dirección y el número de cliente sean los de su boleta.", "El total de esta cuenta ficticia es " + scenario.amount + ".", "Si los datos corresponden, pulse «Continuar al pago». Si no, vuelva a consultar el número."],
+      formulario: ["Elija uno de los dos medios de pago de práctica. No necesita ingresar datos de tarjeta ni claves de banco.", "Puede elegir cualquiera de los dos medios de pago simulados.", "Marque Pago con tarjeta o Pago desde banco. Ninguno realiza un cobro.", "Después de elegir, pulse «Revisar pago»."],
+      revision: ["Revise el número de cliente, la dirección, el total y el medio de pago. Todavía puede volver y corregir.", "Compare el resumen con su boleta ficticia.", "El monto a confirmar es " + scenario.amount + ".", "Si todo corresponde, pulse «Confirmar pago simulado». No se realizará ningún cobro."],
+      resultado: ["Terminó el pago de práctica. Puede guardar el comprobante con su número de operación.", "Busque el número de operación en el comprobante.", "Pulse «Descargar comprobante» para guardarlo.", "Después puede pulsar «Terminar práctica». Su documento queda en Mis documentos durante esta sesión."]
     };
     const [direction, ...hints] = lines[key];
-    return { direction, hints, explanation: hints[1], example: [["Ejemplo de boleta", "Cliente CLI-1000"], ["Después de confirmar", "Comprobante con número de operación"]], audioGroup: "hogar-" + key, localVoice: true };
+    return { direction, hints, localVoice: true };
   }
-  Paso.household = { setup, guide };
+  Paso.household = { setup, guide, paymentMethods };
 })();

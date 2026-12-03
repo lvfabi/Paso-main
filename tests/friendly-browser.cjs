@@ -64,10 +64,7 @@ const { pathToFileURL } = require('node:url');
     await page.locator('.side-menu [data-nav=home]').click();
     assert.match(await page.locator('.documents-widget').textContent(), /Certificado/);
     await page.getByRole('button', { name: 'Practicar pago de luz', exact: true }).click();
-    await page.getByRole('button', { name: 'Luz eléctrica', exact: true }).click();
-    await page.locator('[name=codigo]').fill('5182');
-    await page.getByRole('button', { name: 'Verificar código', exact: true }).click();
-    await page.getByRole('button', { name: 'Boleta de noviembre', exact: true }).click();
+    await page.getByRole('button', { name: 'Pago en línea', exact: true }).click();
     await fit(); await shot('friendly-household-desktop');
     await page.setViewportSize({ width: 390, height: 844 });
     await fit(); await shot('friendly-practice-mobile');
@@ -83,10 +80,12 @@ const { pathToFileURL } = require('node:url');
     await page.locator('.home-widgets [data-font-index="0"]').click();
     await page.locator('.home-widgets .comfort-contrast').click();
     await page.getByRole('button', { name: 'Continuar', exact: true }).click();
-    for (const [key, value] of [['titular','Titular Demo'],['cliente','CLI-8840'],['correo','hogar01@example.com']]) {
-      await page.locator(`[name=${key}]`).fill(value);
-      await page.getByRole('button', { name: key === 'correo' ? 'Comprobar información' : 'Siguiente dato', exact: true }).click();
-    }
+    await page.locator('[name=cliente]').fill('1234567');
+    await page.locator('[name=seguridad]').check();
+    await page.getByRole('button', { name: 'Consultar cuenta', exact: true }).click();
+    await page.getByRole('button', { name: 'Continuar al pago', exact: true }).click();
+    await page.getByRole('radio', { name: 'Pago con tarjeta (simulado)', exact: true }).check();
+    await page.getByRole('button', { name: 'Revisar pago', exact: true }).click();
     await page.getByRole('button', { name: 'Confirmar pago simulado', exact: true }).click();
     await page.locator('.bottom-menu [data-nav=documents]').click();
     assert.equal(await page.locator('.receipt').count(), 2, 'Both original journeys still issue their documents');

@@ -71,7 +71,7 @@
       message = "Pulse «Copiar» junto a «" + target + "» y luego «Pegar» en el campo.";
       reason = "El campo está vacío.";
     } else {
-      const area = ["documento", "cliente"].includes(field) ? "las letras y los números del final" : field === "codigo" ? "los cuatro números" : "el dato";
+      const area = field === "cliente" ? "el número de cliente de la boleta" : field === "documento" ? "las letras y los números del final" : field === "codigo" ? "los cuatro números" : "el dato";
       message = "Compare " + area + " con su ficha. Debe quedar «" + target + "».";
       reason = "El dato difiere de la ficha.";
 

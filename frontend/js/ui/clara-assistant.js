@@ -47,8 +47,7 @@
         feedbackTimer = setTimeout(() => show(false), 1000);
       }
     };
-    if (audioGroup) Paso.hintPlayer.play(audioGroup, "indicacion", update, { reportEnd: true });
-    else Paso.hintPlayer.read(text, update, { reportEnd: true });
+    Paso.hintPlayer.read(text, update, { reportEnd: true });
   }
 
   function close() {

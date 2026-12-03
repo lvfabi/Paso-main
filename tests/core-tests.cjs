@@ -134,12 +134,13 @@ test("El guion precargado en Aplicar cuenta como obstáculo y admite corrección
 test("Hogar reutiliza seis pasos, varía la boleta y conserva certificados por defecto", () => {
   const scenario = mission.setup(1, null, "hogar");
   assert.equal(scenario.steps.length, 6);
-  assert.equal(scenario.steps[0].expected, "luz");
-  assert.equal(scenario.expected.cliente, "CLI-8840");
-  assert.equal(scenario.expected.codigo, "5182");
-  assert.equal(scenario.target, "Boleta de noviembre");
-  assert.equal(mission.setup(2, null, "hogar").challenge.corrupt("CLI-8840"), "CLI8840");
-  assert.equal(mission.setup(3, null, "hogar").expected.codigo, "8429");
+  assert.equal(scenario.steps[0].expected, "pago");
+  assert.equal(scenario.expected.cliente, "1234567");
+  assert.equal(scenario.expected.codigo, undefined);
+  assert.equal(Object.keys(scenario.fields).join(), "cliente");
+  assert.equal(scenario.target, "Cuenta de luz · Noviembre de 2026");
+  assert.equal(mission.setup(2, null, "hogar").challenge.corrupt("1234567"), "7654321");
+  assert.equal(mission.setup(3, null, "hogar").expected.cliente, "2345678");
   assert.equal(mission.setup(1).expected.codigo, "4261");
 });
 

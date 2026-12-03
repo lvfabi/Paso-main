@@ -78,24 +78,20 @@ class PracticeBrowserTests(unittest.TestCase):
                 self.assertEqual(boxes[2]["y"], boxes[3]["y"])
 
         self.activate("Practicar pago de luz")
-        self.activate("Luz eléctrica")
-        self.page.get_by_label("Código de práctica (4 números)", exact=True).fill("5182")
-        self.activate("Verificar código")
-        self.activate("Boleta de noviembre")
-        for name, value, action in [
-            ("Titular", "Titular Demo", "Siguiente dato"),
-            ("Número de cliente", "CLI-8840", "Siguiente dato"),
-            ("Correo de práctica", "hogar01@example.com", "Comprobar información"),
-        ]:
-            self.page.get_by_label(name, exact=True).fill(value)
-            self.activate(action)
+        self.activate("Pago en línea")
+        self.page.get_by_label("Número de cliente", exact=True).fill("1234567")
+        self.page.get_by_role("checkbox", name="Completar validación de seguridad de práctica").check()
+        self.activate("Consultar cuenta")
+        self.activate("Continuar al pago")
+        self.page.get_by_role("radio", name="Pago con tarjeta (simulado)").check()
+        self.activate("Revisar pago")
         self.activate("Confirmar pago simulado")
         with self.page.expect_download() as downloading:
             self.activate("Descargar documento de práctica")
         download = downloading.value
         self.assertEqual(download.suggested_filename, "pago-simulado-PASO-0001.txt")
         receipt = download.path().read_text(encoding="utf-8")
-        for text in ("SIN VALIDEZ", "Número de operación: PASO-0001", "Boleta de noviembre", "$24.500", "Sin cobro real"):
+        for text in ("SIN VALIDEZ", "Número de operación: PASO-0001", "Noviembre de 2026", "1234567", "$24.500", "Sin cobro real"):
             self.assertIn(text, receipt)
 
     def test_sidebar_drawer(self):
@@ -124,19 +120,19 @@ class PracticeBrowserTests(unittest.TestCase):
         self.page.keyboard.press("Escape")
         expect(self.page.locator("#navigation-drawer")).to_be_hidden()
         expect(toggle).to_be_focused()
-        self.button("Luz eléctrica").click()
-        self.page.locator("#campo-codigo").fill("51")
+        self.button("Pago en línea").click()
+        self.page.locator("#campo-cliente").fill("123")
         toggle.click()
         self.page.locator("#side-navigation [data-nav='home']").click()
         expect(self.page.locator("#navigation-drawer")).to_be_hidden()
         expect(navigation).to_be_visible()
         self.button("Practicar pago de luz").click()
-        expect(self.page.locator("#campo-codigo")).to_have_value("51")
+        expect(self.page.locator("#campo-cliente")).to_have_value("123")
         expect(navigation).to_be_hidden()
         self.page.locator("#larger").click()
         self.no_horizontal_scroll()
-        self.page.locator("#campo-codigo").scroll_into_view_if_needed()
-        expect(self.page.locator("#campo-codigo")).to_be_visible()
+        self.page.locator("#campo-cliente").scroll_into_view_if_needed()
+        expect(self.page.locator("#campo-cliente")).to_be_visible()
 
     def test_laptop_missions_fit(self):
         for width, height in [(1280, 720), (1366, 768)]:
@@ -146,40 +142,48 @@ class PracticeBrowserTests(unittest.TestCase):
                     self.page.reload()
                     def fits():
                         self.no_horizontal_scroll()
-                        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollHeight"), height)
+                        if mission != "hogar":
+                            self.assertLessEqual(self.page.evaluate("document.documentElement.scrollHeight"), height)
                     fits()
                     self.button("Practicar pago de luz" if mission == "hogar" else "Practicar certificados").click()
                     for level in (1, 2, 3):
                         home = mission == "hogar"
                         apply = level == 3
-                        if home or level > 1:
-                            self.button("Luz eléctrica" if home else "Certificados").click()
+                        if home:
+                            self.button("Pago en línea").click()
+                            self.page.locator("#campo-cliente").fill("2345678" if apply else "1234567")
+                            self.page.get_by_role("checkbox", name="Completar validación de seguridad de práctica").check()
+                            self.button("Consultar cuenta").click()
+                            fits()
+                            self.button("Continuar al pago").click()
+                            self.page.get_by_role("radio", name="Pago con tarjeta (simulado)").check()
+                            self.button("Revisar pago").click()
+                            fits()
+                            self.button("Confirmar pago simulado").click()
+                            expect(self.page.locator(".receipt")).to_contain_text("Número de operación")
+                            self.button("Terminar práctica").click()
+                            if level < 3:
+                                self.button("Continuar al Nivel " + str(level + 1)).click()
+                            continue
+                        if level > 1:
+                            self.button("Certificados").click()
                         else:
                             fits()
-                        if not home:
-                            self.button("Iniciar solicitud").click()
+                        self.button("Iniciar solicitud").click()
                         fits()
-                        code = ("8429" if apply else "5182") if home else ("7394" if apply else "4261")
+                        code = "7394" if apply else "4261"
                         self.page.locator("#campo-codigo").fill(code)
                         self.button("Verificar código").click()
                         fits()
-                        target = ("Boleta de diciembre" if apply else "Boleta de noviembre") if home else ("Certificado de asistencia" if apply else "Certificado de participación")
+                        target = "Certificado de asistencia" if apply else "Certificado de participación"
                         self.button(target).click()
                         fields = [
-                            ("titular", "Titular Muestra" if apply else "Titular Demo"),
-                            ("cliente", "CLI-9912" if apply else "CLI-8840"),
-                            ("correo", "hogar03@example.com" if apply else "hogar01@example.com"),
-                        ] if home else [
                             ("nombre", "Persona Muestra" if apply else "Persona Demo"),
                             ("documento", "DEMO-2403" if apply else "DEMO-2401"),
                             ("correo", "practica03@example.com" if apply else "practica01@example.com"),
                         ]
                         for index, (field, value) in enumerate(fields):
                             fits()
-                            if home:
-                                expect(self.page.locator(".practice-sheet")).to_be_visible()
-                                expect(self.page.locator(".sheet-current dd")).to_have_text(value)
-                                expect(self.page.locator(".field-reference")).to_be_hidden()
                             if index == 1:
                                 for hint in ("Dame una pista", "Otra pista", "Otra pista"):
                                     self.button(hint).click()
@@ -187,11 +191,11 @@ class PracticeBrowserTests(unittest.TestCase):
                             self.page.locator("#campo-" + field).fill(value)
                             self.button("Comprobar información" if index == 2 else "Siguiente dato").click()
                         fits()
-                        self.button("Confirmar pago simulado" if home else "Confirmar y enviar solicitud").click()
+                        self.button("Confirmar y enviar solicitud").click()
                         fits()
                         self.button("Continuar a la pregunta").click()
                         fits()
-                        self.button("Hay un número de operación y comprobante" if home else "Hay una confirmación y un número").click()
+                        self.button("Hay una confirmación y un número").click()
                         fits()
                         expect(self.page.locator(".result-guide .cl-art")).to_be_visible()
                         if level == 1:

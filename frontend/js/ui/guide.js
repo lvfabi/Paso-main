@@ -44,10 +44,10 @@
     const audioStatus = el("p", "", "audio-status"); audioStatus.setAttribute("role", "status");
     const listen = button("Escuchar", () => {
       Paso.clara.gesture("explain");
-      Paso.hintPlayer.play("bienvenida", "indicacion", state => {
+      Paso.hintPlayer.read(welcome, state => {
         guide.classList.toggle("is-speaking", state === "playing");
         audioStatus.textContent = state === "error" ? "Puede leer mi mensaje. La voz no está disponible en este equipo en este momento." : "";
-      }, welcome);
+      });
     }, "listen");
     guide.append(el("p", welcome, "guide-direction"), listen, audioStatus);
     if (context.session.screen !== "home") {
@@ -68,7 +68,7 @@
     const content = Paso.guidance.forStep(guideKey, session.scenario);
     const guide = frame(true);
     const field = Paso.state.current(session).fields?.[session.fieldIndex];
-    const initial = field ? Paso.guidance.fieldDirection(Paso.mission.fieldLabel(session.scenario, field)) : content.direction;
+    const initial = field && session.missionId !== "hogar" ? Paso.guidance.fieldDirection(Paso.mission.fieldLabel(session.scenario, field)) : content.direction;
     const direction = el("p", initial);
     direction.hidden = session.hiddenHelp;
     direction.className = "guide-direction";
@@ -112,9 +112,9 @@
       let literal;
       if (afterSubmit || tier === 2) {
         if (observed) literal = Paso.hints.local(data).message;
-        else if (field) literal = "Pulse «Copiar» junto al dato de la ficha y después «Pegar» junto al campo.";
+        else if (field && session.missionId !== "hogar") literal = "Pulse «Copiar» junto al dato de la ficha y después «Pegar» junto al campo.";
       } else if (tier === 3) {
-        if (data.field) literal = "El campo debe quedar así: «" + data.expected_value + "».";
+        if (data.field && session.missionId !== "hogar") literal = "El campo debe quedar así: «" + data.expected_value + "».";
         else if (target && !content.hints[2].includes(target)) literal = "Seleccione «" + target + "».";
       }
       const fallback = { message: literal ?? content.hints[Math.max(0, tier - 1)], origin: "reviewed_fallback", reason: "Indicación para este paso." };
@@ -180,10 +180,7 @@
         }
         audioStatus.textContent = state === "error" ? "El audio no pudo reproducirse. Puede leer la pista y volver a escucharla." : "";
       };
-      if (spoken) Paso.hintPlayer.read(spoken.message, update);
-      else if (field && !tier) Paso.hintPlayer.play("campo-" + field, "indicacion", update, initial);
-      else if (content.localVoice) Paso.hintPlayer.read(tier ? content.hints[tier - 1] : initial, update);
-      else Paso.hintPlayer.play(content.audioGroup, (tier || "indicacion"), update, tier ? content.hints[tier - 1] : initial);
+      Paso.hintPlayer.read(spoken?.message ?? (tier ? content.hints[tier - 1] : initial), update);
     }, "listen");
     const hintActions = el("div", "", "guide-actions hint-actions");
     hintActions.append(nextHint, listen);
@@ -216,12 +213,12 @@
     }, "primary request-hint");
     const listen = button("Escuchar a Clara", () => {
       if (speaking) return Paso.hintPlayer.stop();
-      Paso.hintPlayer.play(content.audioGroup, tier || "indicacion", state => {
+      Paso.hintPlayer.read(text.textContent, state => {
         speaking = state === "loading" || state === "playing";
         listen.textContent = speaking ? "Detener voz" : "Escuchar a Clara";
         guide.classList.toggle("is-speaking", state === "playing");
         status.textContent = state === "error" ? "Puede leer la indicación en esta tarjeta." : "";
-      }, text.textContent);
+      });
     }, "listen");
     const actions = el("div", "", "guide-actions hint-actions");
     actions.append(next, listen);

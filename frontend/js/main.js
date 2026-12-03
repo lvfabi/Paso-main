@@ -143,12 +143,17 @@
       },
       catalog: () => view("home"), repeat: () => { Paso.state.repeat(session); render(); },
       correct: () => {
-        const index = session.scenario.steps.findIndex(step => step.id === "formulario");
+        const household = session.missionId === "hogar";
+        const index = session.scenario.steps.findIndex(step => step.id === (household ? "verificacion" : "formulario"));
         if (index >= 0) {
-          session.reviewing = true;
+          session.reviewing = !household;
           Paso.state.enter(session, index, true);
           render();
         }
+      },
+      goToStep: id => {
+        const index = session.scenario.steps.findIndex(step => step.id === id);
+        if (index >= 0) { Paso.state.enter(session, index, true); render(); }
       },
       revisit: id => {
         session.scenario = Paso.mission.setup(session.level, null, session.missionId);

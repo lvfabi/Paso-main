@@ -2,9 +2,14 @@
   const { el, button } = Paso.ui;
 
   function reference(key, session, verify) {
+    if (session.missionId === "hogar") {
+      const card = Paso.workspace.bill(session, true, true);
+      card.classList.add("field-reference", "bill-reference");
+      return card;
+    }
     if (verify) {
       const message = el("div", "", "sample-message");
-      message.append(el("p", session.missionId === "hogar" ? "Código de su boleta de práctica" : "Mensaje de verificación simulado"), el("strong", session.scenario.expected[key], "verification-code"));
+      message.append(el("p", "Mensaje de verificación simulado"), el("strong", session.scenario.expected[key], "verification-code"));
       return message;
     }
     const card = el("div", "", "field-reference");
@@ -38,7 +43,7 @@
     const card = reference(key, session, verify);
     const input = el("input");
     const placeholders = {
-      titular: "Copie el titular de la boleta", cliente: "Escriba el número con guion",
+      titular: "Copie el titular de la boleta", cliente: "Escriba el número de cliente",
       nombre: "Escriba el nombre de la ficha",
       documento: "Copie el documento con guion",
       correo: "Escriba el correo de la ficha",
@@ -50,7 +55,7 @@
     input.value = session.draft[key] ?? session.values[key] ?? "";
     input.autocomplete = "off";
     input.spellcheck = false;
-    if (verify) input.inputMode = "numeric";
+    if (verify || key === "cliente") input.inputMode = "numeric";
     if (key === "correo") input.inputMode = "email";
     const label = el("label", labelText);
     label.htmlFor = input.id;
@@ -71,25 +76,46 @@
     const helpActions = el("div", "", "field-help-actions");
     helpActions.append(button("Pedir ayuda", () => document.querySelector('[data-nav="help"]').click(), "help-button"));
     field.append(helpActions);
-    card.append(Paso.clipboard.copy(session, session.scenario.expected[key], labelText));
-    if (!verify && total === 1) card.firstElementChild.textContent = labelText + " · Copie este dato";
+    if (session.missionId !== "hogar") card.append(Paso.clipboard.copy(session, session.scenario.expected[key], labelText));
+    if (!verify && total === 1 && session.missionId !== "hogar") card.firstElementChild.textContent = labelText + " · Copie este dato";
     form.append(card, field);
 
+    let security;
+    const securityError = el("p", "", "error");
+    if (step.security) {
+      const check = el("label", "", "security-check");
+      security = el("input"); security.type = "checkbox"; security.name = "seguridad";
+      security.checked = session.draft.seguridad === "on";
+      securityError.id = "seguridad-error";
+      security.setAttribute("aria-describedby", securityError.id);
+      check.append(security, el("span", "Completar validación de seguridad de práctica"));
+      security.addEventListener("change", () => { session.draft.seguridad = security.checked ? "on" : ""; securityError.textContent = ""; security.removeAttribute("aria-invalid"); });
+      form.append(check, el("p", "Casilla de práctica. No es una verificación real de CGE.", "muted"), securityError);
+    }
+
     const last = index + 1 === total;
-    const submit = el("button", verify ? "Verificar código" : last ? "Comprobar información" : "Siguiente dato", "primary");
+    const submit = el("button", step.submitLabel ?? (verify ? "Verificar código" : last ? "Comprobar información" : "Siguiente dato"), "primary");
     submit.type = "submit";
     const actions = el("div", "", "actions field-actions");
     actions.append(submit);
     if (index > 0) {
       const previous = button("Volver un paso", () => {
         Paso.state.previousField(session, input.value);
-        context.fieldChanged();
+        context.fieldChanged(false);
       });
       actions.append(previous);
     }
     form.append(actions);
     form.addEventListener("submit", event => {
       event.preventDefault();
+      if (security && !security.checked) {
+        session.draft[key] = input.value;
+        securityError.textContent = "Revisemos juntos. Falta marcar la validación de seguridad de práctica. Su número de cliente sigue escrito.";
+        securityError.setAttribute("role", "alert");
+        security.setAttribute("aria-invalid", "true"); security.focus();
+        panel.dispatchEvent(new Event("paso-error", { bubbles: true }));
+        return;
+      }
       const errors = Paso.state.submitField(session, input.value);
       if (errors[key]) {
         const obstacle = session.scenario.challenge;
@@ -99,7 +125,9 @@
         else error.removeAttribute("role");
         const missingDigits = verify && /^\d{0,3}$/.test(input.value.trim()) ? 4 - input.value.trim().length : 0;
         const detailed = Paso.hints.local(Paso.hints.payload(session, step.guide || step.id, input.value, true));
-        const explanation = missingDigits ? `Faltan ${missingDigits} ${missingDigits === 1 ? "número" : "números"} en el código. Revise la ficha y complete los cuatro.` : baseline ? obstacle.feedback : detailed.message;
+        const meter = key === "cliente" && input.value.trim() === session.scenario.profile.medidor;
+        const explanation = meter ? "Escribió el número de medidor. Busque «Número de cliente» en la boleta y escriba " + session.scenario.expected.cliente + "."
+          : missingDigits ? `Faltan ${missingDigits} ${missingDigits === 1 ? "número" : "números"} en el código. Revise la ficha y complete los cuatro.` : baseline ? obstacle.feedback : detailed.message;
         const message = "Revisemos juntos. " + explanation;
         if (error.textContent !== message) error.textContent = message;
         input.setAttribute("aria-invalid", "true");

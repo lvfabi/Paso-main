@@ -160,3 +160,38 @@ main, main.screen-home, main.screen-mission, main.screen-file, main.screen-folde
 .title-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .return-home { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); min-height: 48px; }
 .screen-end > button.primary { width: 100%; min-height: 58px; font-size: 1.2rem; font-weight: 700; padding: 14px 28px; }
+
+/* Boleta y pago de práctica: los mismos datos se leen en celular y escritorio. */
+.household-bill { min-width: 0; padding: 20px; border: 1px solid var(--edge); border-radius: 24px; background: var(--surface); color: var(--ink); }
+.household-bill h3 { font-size: 1.15rem; }
+.household-bill dl { margin: 0; }
+.household-bill .bill-row { padding: 12px 0; border-bottom: 1px solid var(--edge); overflow-wrap: anywhere; }
+.household-bill .bill-row:last-child { border-bottom: 0; }
+.household-bill .bill-row dt { color: var(--muted); font-size: 1rem; font-weight: 500; }
+.household-bill .bill-row dd { margin: 4px 0 0; font-weight: 650; font-size: 1rem; }
+.household-bill .bill-row.sheet-current { padding: 14px; border-radius: 16px; }
+.household-bill .bill-row.sheet-current { background: var(--soft); border-inline-start-color: var(--accent); }
+.household-bill .bill-row.sheet-current :is(dt, dd) { color: var(--ink); }
+.bill-details summary { padding-block: 12px; color: var(--accent); cursor: pointer; }
+.household-bill [data-bill-field="cliente"] dd { font-size: 1.4rem; letter-spacing: .04em; }
+.household-bill [data-bill-field="monto"] dd { color: var(--accent); font-size: 1.4rem; }
+.practice-sheet .household-bill { border: 0; border-radius: 0; }
+.task-form .bill-reference { display: block; padding: 20px; background: var(--surface); }
+.task-form .bill-reference .copy-control { position: static; }
+.security-check, .payment-option { display: flex; align-items: center; gap: 14px; padding: 16px; min-height: 60px; border: 1px solid var(--line); border-radius: 22px; cursor: pointer; }
+.security-check input[type="checkbox"], .payment-option input[type="radio"] { flex: 0 0 26px; width: 26px; height: 26px; min-height: 26px; padding: 0; accent-color: var(--accent); }
+.security-check:has(:checked), .payment-option:has(:checked) { background: var(--soft); border: 2px solid var(--accent); }
+.payment-methods { min-width: 0; padding: 0; border: 0; }
+.payment-methods legend { margin-bottom: 16px; font-weight: 650; }
+.household-bill .bill-masthead { border-top: 6px solid var(--accent); border-bottom: 1px solid var(--edge); padding: 16px 0; }
+.bill-masthead h3 { font-size: 1.35rem; }
+.bill-number, .bill-stamp, .bill-disclaimer { font-size: .8rem; }
+.bill-stamp { color: var(--accent); font-weight: 650; }
+.bill-disclaimer { color: var(--muted); }
+.bill-charges { border-top: 1px solid var(--edge); padding-top: 14px; }
+.bill-charge { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding-block: 6px; }
+.bill-charge dd { margin: 0; font-weight: 650; }
+.bill-download { width: 100%; }
+@container (min-width: 50rem) {
+  .practice-workspace .task-form .bill-reference { display: none; }
+}

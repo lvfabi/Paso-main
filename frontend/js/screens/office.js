@@ -14,6 +14,7 @@
     download.setAttribute("aria-describedby", title.id + " " + data.lastElementChild.id);
     card.append(el("p", receipt.amount ? "✓ Pago simulado completado" : "✓  Certificado emitido", "issued"), title,
       el("p", receipt.amount ? receipt.amount + " · Simulación sin cobro real" : "Documento de práctica · Sin validez", "receipt-caption"), data, download);
+    if (receipt.cliente) data.before(list({ "Número de cliente ficticio": receipt.cliente, "Dirección": receipt.direccion, "Medio de pago": receipt.medio }));
     return card;
   }
 

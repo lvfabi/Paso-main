@@ -377,15 +377,15 @@ test("Escuchar, repetir y detener usan la pista visible y mantienen los conteos 
     document.body.append(guide);
     const button = text => [...guide.querySelectorAll("button")].find(node => node.textContent === text);
     const clips = [];
-    window.HTMLMediaElement.prototype.play = function () {
-      clips.push(this);
-      this.dispatchEvent(new window.Event("playing"));
-      return Promise.resolve();
+    window.SpeechSynthesisUtterance = function(text) { this.text = text; };
+    window.speechSynthesis = {
+      getVoices: () => [{ name: "Clara de prueba", lang: "es-CL", localService: true }],
+      speak(speech) { clips.push(speech); speech.onstart(); },
+      cancel() { if (clips.length) clips.at(-1).didPause = true; }, resume() {}
     };
-    window.HTMLMediaElement.prototype.pause = function () { this.didPause = true; };
     button("Dame una pista").click();
     assert.equal(guide.classList.contains("is-speaking"), true);
-    assert.equal(clips[0].getAttribute("src"), "audio/documento-asistencia-1.mp3");
+    assert.equal(clips[0].text, Paso.guidance.forStep("documento", session.scenario).hints[0]);
     button("Detener voz").click();
     assert.equal(clips[0].didPause, true);
     assert.equal(guide.classList.contains("is-speaking"), false);
@@ -393,12 +393,13 @@ test("Escuchar, repetir y detener usan la pista visible y mantienen los conteos 
     button("Otra pista").click();
     assert.equal(clips[1].didPause, true);
     assert.match(guide.querySelector(".guide-feedback").textContent, /Certificado de asistencia/);
-    assert.equal(clips[2].getAttribute("src"), "audio/documento-asistencia-2.mp3");
-    clips[2].dispatchEvent(new window.Event("ended"));
+    assert.match(clips[2].text, /Certificado de asistencia/);
+    assert.equal(clips[2].voice.name, "Clara de prueba");
+    clips[2].onend();
     assert.ok(button("Escuchar a Clara"));
     assert.deepEqual([...session.active.hints], [1, 2]);
     assert.deepEqual([...session.active.aids], Array(3).fill("escucha de pista"));
-    window.HTMLMediaElement.prototype.play = () => Promise.reject(new Error("Audio bloqueado"));
+    window.speechSynthesis.speak = () => { throw new Error("Audio bloqueado"); };
     button("Escuchar a Clara").click();
     await Promise.resolve();
     assert.match(guide.querySelector(".audio-status").textContent, /leer la pista/);
@@ -416,12 +417,56 @@ test("Escuchar, repetir y detener usan la pista visible y mantienen los conteos 
   } finally { dom.window.close(); }
 });
 
-test("Cada pista reproducible tiene un MP3 local con la transcripción de la interfaz", () => {
+test("Clara conserva la voz de Hogar en bienvenida, campos, pistas, cierres y correcciones", async () => {
+  const { dom, window } = setup();
+  dom.reconfigure({ url: "https://paso.test/" });
+  const { Paso, document } = window;
+  try {
+    const preferred = { voiceURI: "voz-hogar", name: "Voz Hogar", lang: "es-CL", localService: true };
+    const other = { voiceURI: "otra-voz", name: "Otra voz", lang: "es-CL", localService: true };
+    let voices = [preferred, other];
+    const spoken = [];
+    window.SpeechSynthesisUtterance = function(text) { this.text = text; };
+    window.speechSynthesis = { getVoices: () => voices, resume() {}, cancel() {},
+      speak(speech) { spoken.push(speech); speech.onstart(); } };
+    window.HTMLMediaElement.prototype.play = () => { throw new Error("No debe alternar con audios grabados"); };
+    const hear = guide => {
+      document.body.append(guide);
+      guide.querySelector(".listen").click();
+      assert.equal(spoken.at(-1).voice, preferred);
+      assert.equal(spoken.at(-1).rate, .9);
+      spoken.at(-1).onend();
+    };
+    const household = Paso.state.create();
+    Paso.state.start(household, 1, Paso.mission.setup(1, null, "hogar"));
+    hear(Paso.guide.forStep(household, "servicio", []));
+    voices = [other, preferred]; // La enumeración del sistema puede cambiar.
+    hear(Paso.guide.introduction({ session: Paso.state.create(), recordIntroExample() {} }));
+    const certificates = Paso.state.create();
+    Paso.state.start(certificates, 1, Paso.mission.setup(1));
+    Paso.state.enter(certificates, 1);
+    const guide = Paso.guide.forStep(certificates, "verificacion", []);
+    hear(guide);
+    guide.querySelector(".request-hint").click();
+    assert.equal(spoken.at(-1).voice, preferred);
+    spoken.at(-1).onend();
+    hear(Paso.guide.results(certificates));
+    const states = [];
+    Paso.hintPlayer.read("Revisemos juntos. Complete los cuatro números.", state => states.push(state), { reportEnd: true });
+    assert.equal(spoken.at(-1).voice, preferred);
+    assert.match(spoken.at(-1).text, /cuatro números/);
+    spoken.at(-1).onend();
+    assert.deepEqual(states, ["loading", "playing", "ended"], "El asistente distingue fin de voz de una detención manual");
+    assert.equal(window.localStorage.getItem("paso.clara.voice"), "voz-hogar");
+  } finally { dom.window.close(); }
+});
+
+test("Cada pista del catálogo grabado conserva su MP3 y transcripción", () => {
   const { dom, window: { Paso } } = setup();
   try {
     const clips = new Set(["bienvenida-indicacion.mp3"]);
     assert.ok(fs.readFileSync(path.join(frontend, "audio", "bienvenida-indicacion.mp3")).includes(Buffer.from(Paso.guidance.greeting)));
-    for (const id of ["certificados", "hogar"]) {
+    for (const id of ["certificados"]) {
       const scenario = Paso.mission.setup(1, null, id);
       for (const field of Object.keys(scenario.expected)) {
         const name = "campo-" + field + "-indicacion.mp3";
@@ -453,7 +498,9 @@ test("Cada pista reproducible tiene un MP3 local con la transcripción de la int
       check("ficha", scenario);
     }
     Object.keys(Paso.mission.challenges).forEach(key => check(key));
-    assert.deepEqual([...clips].sort(), fs.readdirSync(path.join(frontend, "audio")).filter(n => n.endsWith(".mp3")).sort());
+    // Los antiguos audios de Hogar se conservan sin uso; la voz es dinámica.
+    const household = Paso.mission.setup(1, null, "hogar");
+    household.steps.forEach(step => assert.equal(Paso.guidance.forStep(step.id, household).localVoice, true));
   } finally { dom.window.close(); }
 });
 
@@ -540,23 +587,18 @@ test("Mapa, dos vistas previas y tres niveles de Hogar conservan el puntaje al c
     }
     click("Practicar pago de luz");
     for (const level of [1,2,3]) {
-      click("Luz eléctrica");
-      fill("codigo", level === 3 ? "8429" : "5182");
-      click("Verificar código");
-      click(level === 3 ? "Boleta de diciembre" : "Boleta de noviembre");
-      fill("titular", level === 3 ? "Titular Muestra" : "Titular Demo");
-      click("Siguiente dato");
-      if (level === 2) assert.equal(doc.querySelector('[name="cliente"]').value, "CLI8840");
-      fill("cliente", level === 3 ? "CLI-9912" : "CLI-8840");
-      click("Siguiente dato");
-      if (level === 3) assert.equal(doc.querySelector('[name="correo"]').value, "hogar03@examplecom");
-      fill("correo", level === 3 ? "hogar03@example.com" : "hogar01@example.com");
-      click("Comprobar información");
-      assert.match(doc.querySelector("main").textContent, /\$24\.500/);
+      click("Pago en línea");
+      if (level === 2) assert.equal(doc.querySelector('[name="cliente"]').value, "7654321");
+      fill("cliente", level === 3 ? "2345678" : "1234567");
+      doc.querySelector('[name="seguridad"]').click();
+      click("Consultar cuenta");
+      assert.match(doc.querySelector("main").textContent, level === 3 ? /\$31\.800/ : /\$24\.500/);
+      click("Continuar al pago");
+      doc.querySelector('[name="medio"][value="tarjeta"]').click();
+      click("Revisar pago");
       click("Confirmar pago simulado");
       assert.match(doc.querySelector(".receipt").textContent, /Número de operación/);
-      click("Continuar a la pregunta");
-      click("Hay un número de operación y comprobante");
+      click("Terminar práctica");
       if (level < 3) click("Continuar al Nivel " + (level + 1));
     }
     click("← Volver al inicio");

@@ -21,7 +21,8 @@ require('./frontend/js/data/mission.js');
 require('./frontend/js/data/guidance.js');
 const { mission, guidance } = Paso;
 const catalog = { "bienvenida-indicacion": guidance.greeting };
-for (const id of ["certificados", "hogar"]) {
+// Hogar utiliza indicaciones dinámicas del pago, sin los antiguos campos.
+for (const id of ["certificados"]) {
   const scenario = mission.setup(1, null, id);
   for (const field of Object.keys(scenario.expected)) {
     catalog["campo-" + field + "-indicacion"] = guidance.fieldDirection(mission.fieldLabel(scenario, field));

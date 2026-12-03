@@ -28,7 +28,7 @@
             ? `Su objetivo es «${session.scenario.target}». Puede volver a elegir.`
             : step.id === "resultado"
               ? "Mire el estado y el número que aparecen en el comprobante."
-              : session.missionId === "hogar" ? "Busque la cuenta de luz eléctrica." : "Ese servicio tiene otra función. Busque el que entrega documentos de talleres.";
+              : session.missionId === "hogar" ? "Esa opción permite consultar información. Para pagar la cuenta, elija «Pago en línea»." : "Ese servicio tiene otra función. Busque el que entrega documentos de talleres.";
         }
       }, "choice-row");
       control.setAttribute("aria-describedby", feedback.id);
@@ -53,6 +53,15 @@
   }
 
   function review(panel, session, context, finish) {
+    if (session.missionId === "hogar") {
+      panel.append(list(accountDetails(session)),
+        el("p", "Medio elegido: " + Paso.household.paymentMethods[session.values.medio]),
+        el("p", "Este pago es de práctica. No se abrirá un banco ni se realizará un cobro.", "goal-note"));
+      const confirm = button("Confirmar pago simulado", () => finish("confirmar"), "primary");
+      panel.append(button("Cambiar medio de pago", () => context.goToStep("formulario")),
+        button("Corregir número de cliente", context.correct), confirm);
+      return [confirm];
+    }
     const entries = Object.entries(session.scenario.fields ?? Paso.mission.fields);
     const data = el("dl", "", "review-data");
     for (const [label, value] of [[session.scenario.documentLabel ?? "Certificado", session.scenario.target], ...entries.map(([key, name]) => [name, session.values[key]])]) {
@@ -69,6 +78,49 @@
     confirm.setAttribute("aria-label", session.scenario.confirmLabel ?? "Confirmar y enviar solicitud");
     panel.append(reference, button("Corregir información", context.correct), confirm);
     return [confirm];
+  }
+
+  function account(panel, session, context, finish) {
+    panel.append(el("p", "Cuenta encontrada · Pendiente de pago", "issued"), list(accountDetails(session)),
+      el("p", "Compare la dirección y el número de cliente con su boleta antes de continuar."));
+    const next = button("Continuar al pago", () => finish("continuar"), "primary");
+    panel.append(button("Volver a consultar", context.correct), next);
+    return [next];
+  }
+
+  function accountDetails(session) {
+    const { profile, amount } = session.scenario;
+    return { "Número de cliente": session.values.cliente, "Dirección del suministro": profile.direccion,
+      "Período de la cuenta": profile.periodo, "Vencimiento": profile.vencimiento, "Total a pagar": amount };
+  }
+
+  function payment(panel, session, context, finish) {
+    panel.append(el("p", "Total de práctica: " + session.scenario.amount, "goal-note"),
+      el("p", "En un pago real, el portal lo lleva al proveedor de pago. Aquí practicará la elección y la revisión, sin ingresar datos bancarios."));
+    const form = el("form", "", "stack payment-form");
+    const group = el("fieldset", "", "stack payment-methods");
+    group.append(el("legend", "Seleccione un medio de pago"));
+    const error = el("p", "", "error"); error.id = "medio-error"; error.setAttribute("role", "alert");
+    const targets = [];
+    for (const [id, label] of Object.entries(Paso.household.paymentMethods)) {
+      const row = el("label", "", "payment-option");
+      const input = el("input"); input.type = "radio"; input.name = "medio"; input.value = id;
+      input.checked = session.values.medio === id; input.setAttribute("aria-describedby", error.id);
+      input.addEventListener("change", () => { session.values.medio = id; error.textContent = ""; });
+      row.append(input, el("span", label)); group.append(row); targets.push(input);
+    }
+    const next = el("button", "Revisar pago", "primary"); next.type = "submit";
+    form.append(group, error, next);
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!Paso.household.paymentMethods[session.values.medio]) {
+        error.textContent = "Revisemos juntos. Elija un medio de pago para continuar. Cualquiera de las dos opciones sirve en esta práctica.";
+        targets[0].focus(); panel.dispatchEvent(new Event("paso-error", { bubbles: true })); return;
+      }
+      finish("continuar");
+    });
+    panel.append(form, button("Volver a la cuenta", () => context.goToStep("documento")));
+    return targets;
   }
 
   const panelTitles = {
@@ -96,13 +148,13 @@
       }
       panel.append(receipt);
     } else {
-      panel.append(el("h2", panelTitles[step.id]));
+      panel.append(el("h2", step.panelTitle ?? panelTitles[step.id]));
     }
-    if (step.id === "documento") {
+    if (step.id === "documento" && step.kind === "choice") {
       const goal = documentTitle(session.scenario.target, session.scenario.targetWord, "p");
       goal.className = "goal-note";
       panel.append(goal);
-    } else if (!["formulario", "verificacion", "revision", "resultado"].includes(step.id)) panel.append(el("p", step.prompt));
+    } else if (step.prompt && !["formulario", "verificacion", "revision", "resultado"].includes(step.id)) panel.append(el("p", step.prompt));
     const finish = value => {
       const errors = Paso.state.submit(session, value);
       if (Object.keys(errors).length) return errors;
@@ -115,7 +167,13 @@
     };
     let targets;
     if (step.kind === "fields") targets = Paso.practiceForm.render(panel, session, step, context);
+    else if (step.kind === "account") targets = account(panel, session, context, finish);
+    else if (step.kind === "payment") targets = payment(panel, session, context, finish);
     else if (step.kind === "review") targets = review(panel, session, context, finish);
+    else if (step.kind === "receipt") {
+      const done = button("Terminar práctica", () => finish("terminar"), "primary");
+      panel.append(done); targets = [done];
+    }
     else if (step.id === "resultado") {
       const card = panel.firstElementChild;
       const question = el("section", "", "stack compact");
@@ -139,7 +197,7 @@
     } else targets = choices(panel, session, step, finish);
 
     const exercise = session.scenario.steps.length === 1;
-    const stage = exercise ? session.scenario.contextTitle : "Paso " + (session.index + 1) + " de 6 · Nivel " + session.level + " · " + Paso.mission.levels[session.level - 1].title;
+    const stage = exercise ? session.scenario.contextTitle : "Paso " + (session.index + 1) + " de " + session.scenario.steps.length + " · Nivel " + session.level + " · " + Paso.mission.levels[session.level - 1].title;
     const isChallengeField = session.active.obstacle && step.usesChallenge && step.fields[session.fieldIndex] === session.scenario.challenge?.field;
     const guideKey = step.guide || (isChallengeField && session.scenario.guide) || step.id;
     const guide = Paso.guide.forStep(session, guideKey, targets);

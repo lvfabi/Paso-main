@@ -1,5 +1,7 @@
 (() => {
   let cancel = null;
+  let voiceId;
+  try { voiceId = localStorage.getItem("paso.clara.voice"); } catch { /* Preferencia opcional. */ }
 
   function stop() {
     cancel?.();
@@ -32,7 +34,7 @@
     }
   }
 
-  function read(text, update) {
+  function read(text, update, options = {}) {
     stop();
     const synth = window.speechSynthesis;
     if (!synth || !window.SpeechSynthesisUtterance) { update("error"); return; }
@@ -51,14 +53,19 @@
       if (!active || speech) return;
       clearTimeout(timer);
       synth.removeEventListener?.("voiceschanged", ready);
-      const voices = synth.getVoices().filter(voice => /^es[-_]/i.test(voice.lang));
-      const voice = voices.find(v => /^es[-_]CL$/i.test(v.lang)) ?? voices.find(v => v.localService) ?? voices[0];
+      const voices = synth.getVoices().filter(voice => /^es(?:[-_]|$)/i.test(voice.lang));
+      const identity = voice => voice.voiceURI || voice.name || voice.lang;
+      const voice = voices.find(v => identity(v) === voiceId) ?? voices.find(v => /^es[-_]CL$/i.test(v.lang)) ?? voices.find(v => v.localService) ?? voices[0];
+      if (voice) {
+        voiceId = identity(voice);
+        try { localStorage.setItem("paso.clara.voice", voiceId); } catch { /* Se conserva durante esta sesión. */ }
+      }
       speech = new SpeechSynthesisUtterance(text);
       if (voice) speech.voice = voice;
       speech.lang = voice?.lang || "es-CL";
       speech.rate = .9;
       speech.onstart = () => { if (active) update("playing"); };
-      speech.onend = () => finish("idle");
+      speech.onend = () => finish(options.reportEnd ? "ended" : "idle");
       speech.onerror = () => finish("error");
       try { synth.resume?.(); synth.speak(speech); } catch { finish("error"); }
     }

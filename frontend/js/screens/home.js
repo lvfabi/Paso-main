@@ -4,7 +4,7 @@
     { id: "certificados", title: "Pensión y Certificados", action: "Practicar certificados", icon: "document",
       description: "Busque un servicio y obtenga su certificado." },
     { id: "hogar", title: "Cuentas del Hogar", action: "Practicar pago de luz", icon: "energy",
-      description: "Pague una boleta de luz de práctica y guarde el comprobante." },
+      description: "Busque el número de cliente en una boleta de luz, revise la cuenta y practique su pago." },
     { id: "salud", title: "Salud", icon: "calendar", description: "Conozca los pasos para pedir hora en un CESFAM.",
       preview: ["Identificar el centro de atención y el canal de reserva disponible.", "Elegir la prestación y revisar los horarios disponibles.", "Revisar la fecha y confirmar la solicitud de hora.", "Guardar el comprobante de la reserva para la atención."] },
     { id: "banco", title: "Banco Seguro", icon: "bank", description: "Revise movimientos y reconozca mensajes sospechosos.",
