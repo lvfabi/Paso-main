@@ -209,3 +209,23 @@ html { scroll-padding-top: 6rem; }
 .return-home:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 .screen-end > button.primary { width: 100%; min-height: 58px; font-size: 1.2rem; font-weight: 700; padding: 14px 28px; text-align: center; }
 .screen-end > button.primary::after { content: " →" / ""; }
+
+/* La barra ocupa espacio solo en el mapa de escritorio. */
+body:not(.sidebar-pinned) { grid-template-columns: minmax(0, 1fr); }
+body:not(.sidebar-pinned) > main { grid-column: 1; }
+#sidebar-toggle { color: var(--accent); background: var(--surface); border: 1px solid var(--line); min-height: 48px; padding: .3rem .65rem; font-size: .85rem; }
+#navigation-drawer { width: min(23rem, calc(100% - 1rem)); max-height: calc(100dvh - 1rem); margin: .5rem auto .5rem .5rem; padding: .8rem; border: 2px solid var(--line); border-radius: 20px; color: var(--ink); background: var(--surface); overflow-y: auto; }
+#navigation-drawer::backdrop { background: #0008; }
+.drawer-heading { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+.drawer-heading h2 { font-size: 1.1rem; }
+#navigation-drawer .side-menu { display: grid; position: static; width: 100%; margin: .5rem 0 0; }
+#navigation-drawer .side-menu button { min-height: 48px; }
+#sidebar-collapse { color: var(--accent); border: 1px solid var(--line); font-size: .8rem; }
+@media (min-width: 1001px) {
+  body.sidebar-pinned { grid-template-columns: 200px minmax(0, 1fr); }
+  body.sidebar-pinned > main { grid-column: 2; }
+}
+html { scroll-padding-top: calc(var(--header-height, 81px) + 3rem); }
+@media (min-width: 1001px) {
+  body:not(.sidebar-pinned) > main#contenido { grid-column: 1 / -1; }
+}

@@ -21,6 +21,7 @@
 <header class="header"><div class="header-inner">
 <a class="brand" id="brand-home" href="#contenido" aria-label="Paso, ir al inicio"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><div>Paso<span class="brand-caption">Con usted, paso a paso</span></div></a>
 
+<button id="sidebar-toggle" type="button" aria-controls="side-navigation" aria-expanded="true">Ocultar barra</button>
 <div class="settings quick-settings" role="group" aria-label="Acceso rápido"><div class="text-size-pair"><button id="smaller" aria-label="Reducir tamaño del texto">A−</button><button id="larger" aria-label="Aumentar tamaño del texto">A+</button></div>
 <button id="contrast" aria-pressed="false">Contraste</button>
 </div>
@@ -28,9 +29,10 @@
 <nav class="portal-nav" aria-label="Navegación del portal"><div class="portal-nav-inner">
 <button id="portal-catalog" type="button" aria-current="page">Trámites y servicios</button>
 <button id="portal-folder" type="button">Mis documentos</button>
-</div></nav><div id="step-options"></div><a href="#equipo">Modo equipo</a></div></details></div></header>
+</div></nav><div id="step-options"></div><div id="catalog-tools"></div><a href="#equipo">Modo equipo</a></div></details></div></header>
 <div class="notice">Simulación con datos ficticios. No se realiza ningún trámite real.</div>
-<nav class="side-menu" aria-label="Menú principal">
+<nav id="side-navigation" class="side-menu" aria-label="Menú principal">
+<button id="sidebar-collapse" type="button">Plegar barra</button>
 <p class="side-caption">A su ritmo</p>
 <button data-nav="home"><span aria-hidden="true">⌂</span> Inicio</button>
 <button data-nav="practice"><span aria-hidden="true">▤</span> Practicar</button>
@@ -38,6 +40,7 @@
 <button data-nav="help" class="help-button"><span aria-hidden="true">?</span> Pedir ayuda</button>
 <p class="side-note">Puede volver a intentar.<br>Aquí aprendemos con calma.</p>
 </nav>
+<dialog id="navigation-drawer" aria-labelledby="drawer-title"><div class="drawer-heading"><h2 id="drawer-title">Menú principal</h2><button id="drawer-close" type="button">Cerrar menú</button></div></dialog>
 <main id="contenido" tabindex="-1"></main>
 <nav class="bottom-menu" aria-label="Menú para celular">
 <button data-nav="home">⌂ Inicio</button><button data-nav="documents">▱ Mis documentos</button><button data-nav="help">? Ayuda</button>
@@ -99,5 +102,6 @@
 <script src="js/screens/mission.js"></script>
 <script src="js/screens/results.js"></script>
 <script src="js/screens/team.js"></script>
+<script src="js/ui/sidebar.js"></script>
 <script src="js/main.js"></script>
 </body></html>

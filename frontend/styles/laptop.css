@@ -107,3 +107,13 @@
 @media (min-width: 1001px) {
   .home-guide:has(.primary) .cl-art { width: 145px; }
 }
+@media (min-width: 1001px) {
+  .screen-mission .page-head, .screen-file .page-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .35rem .8rem; }
+  .page-head .title-navigation { flex: 1 1 auto; }
+  .page-head .kicker { flex: 0 1 auto; margin-inline-start: auto; }
+  .home-center, .home-widgets { gap: .4rem; }
+  .mission-map .service-card, .mission-map .service-card + .service-card { padding-block: .5rem; }
+  .scoreboard { padding-block: .3rem; }
+  .header { position: sticky; top: 0; z-index: 50; }
+  .notice { position: sticky; top: var(--header-height, 81px); z-index: 40; }
+}

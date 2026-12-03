@@ -15,6 +15,8 @@
     Paso.hintPlayer.stop();
     const screen = session.portalView ?? session.screen;
     document.querySelector("#office-menu").open = false;
+    document.getElementById("catalog-tools").replaceChildren();
+    Paso.sidebar.update(screen);
     const options = document.querySelector("#step-options");
     options.replaceChildren();
     root.replaceChildren();
@@ -128,7 +130,8 @@
     return { session, start, advance, reset, resume, openFile, openFromCatalog,
       fieldChanged: () => {
         encouragement = "✓ Muy bien. Sigamos con el siguiente dato.";
-        render(false);
+        Paso.sidebar.connect();
+  render(false);
         Paso.clara.gesture("nod");
         const current = root.querySelector("#dato-actual");
         current.focus();
@@ -216,6 +219,7 @@
   }));
   Paso.ui.accessibility.connect();
   document.querySelector(".office-menu-body").append(Paso.access.controls());
+  Paso.sidebar.connect();
   render(false);
   if (location.hash === "#equipo") route();
 })();

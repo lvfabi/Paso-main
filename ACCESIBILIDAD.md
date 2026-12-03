@@ -61,3 +61,11 @@ La prueba test_laptop_missions_fit pasó en Chromium. Completa los tres niveles 
 La comprobación adicional de texto a 150 % y 200 % en el formulario de luz conservó el campo visible y sin desbordamiento horizontal. Los controles de accesibilidad y documentos del inicio se reúnen en un desplegable. El lector de pantalla y el teclado virtual en dispositivos físicos siguen pendientes.
 
 Pasaron nuevamente 12 pruebas del motor, 16 de DOM y 64 pares de contraste. Los valores de referencia, errores y lógica del formulario de luz coinciden con version-gabo. Se conservaron el dibujo de Clara, Lexend local y la paleta verde.
+
+## Barra lateral plegable
+
+En Chromium se verificaron Inicio, tres niveles de ambas misiones, pistas y regreso al mapa a 1280 × 720 y 1366 × 768, sin scroll vertical con tamaño normal. La barra ocupa 200 px en el Inicio y desaparece del espacio de trabajo durante el recorrido. El título, el regreso al Inicio y el progreso comparten una fila en escritorio.
+
+El menú superpuesto usa dialog modal nativo. La prueba comprueba que al abrirlo se conserva el ancho de las tres columnas, que Escape lo cierra y que el foco vuelve al control de apertura. Regresar al mapa y retomar conserva el código escrito. Se comprobó que al ampliar texto el campo sigue accesible y que a 320 y 360 px no aparece scroll horizontal. El buscador se trasladó al menú superior. Queda pendiente la comprobación con lector de pantalla.
+
+Las 12 pruebas de motor, 16 de DOM y 64 pares de contraste pasaron. También pasaron las dos pruebas de Chromium de barra lateral y recorrido de laptop.

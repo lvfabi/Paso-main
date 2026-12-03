@@ -98,6 +98,46 @@ class PracticeBrowserTests(unittest.TestCase):
         for text in ("SIN VALIDEZ", "Número de operación: PASO-0001", "Boleta de noviembre", "$24.500", "Sin cobro real"):
             self.assertIn(text, receipt)
 
+    def test_sidebar_drawer(self):
+        self.page.set_viewport_size({"width": 1280, "height": 720})
+        self.page.reload()
+        navigation = self.page.locator("#side-navigation")
+        toggle = self.page.locator("#sidebar-toggle")
+        expect(navigation).to_be_visible()
+        toggle.click()
+        expect(navigation).to_be_hidden()
+        expect(toggle).to_have_attribute("aria-expanded", "false")
+        toggle.click()
+        expect(navigation).to_be_visible()
+        self.button("Practicar pago de luz").click()
+        expect(navigation).to_be_hidden()
+        work = self.page.locator(".practice-workspace")
+        before = work.bounding_box()
+        self.assertAlmostEqual(self.page.locator(".title-navigation").bounding_box()["y"],
+                               self.page.locator(".page-head .kicker").bounding_box()["y"], delta=24)
+        toggle.click()
+        expect(self.page.locator("#navigation-drawer")).to_be_visible()
+        expect(navigation).to_be_visible()
+        after = work.bounding_box()
+        self.assertEqual(before["width"], after["width"])
+        self.assertEqual(before["x"], after["x"])
+        self.page.keyboard.press("Escape")
+        expect(self.page.locator("#navigation-drawer")).to_be_hidden()
+        expect(toggle).to_be_focused()
+        self.button("Luz eléctrica").click()
+        self.page.locator("#campo-codigo").fill("51")
+        toggle.click()
+        self.page.locator("#side-navigation [data-nav='home']").click()
+        expect(self.page.locator("#navigation-drawer")).to_be_hidden()
+        expect(navigation).to_be_visible()
+        self.button("Practicar pago de luz").click()
+        expect(self.page.locator("#campo-codigo")).to_have_value("51")
+        expect(navigation).to_be_hidden()
+        self.page.locator("#larger").click()
+        self.no_horizontal_scroll()
+        self.page.locator("#campo-codigo").scroll_into_view_if_needed()
+        expect(self.page.locator("#campo-codigo")).to_be_visible()
+
     def test_laptop_missions_fit(self):
         for width, height in [(1280, 720), (1366, 768)]:
             for mission in ("hogar", "certificados"):

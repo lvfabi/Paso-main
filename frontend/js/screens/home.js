@@ -13,6 +13,7 @@
 
   function preview(root, service, context) {
     Paso.hintPlayer.stop();
+    Paso.sidebar.update("preview");
     root.replaceChildren();
     if (context.session.demo) root.append(el("p", "Solo demostración · Datos de demostración"));
     root.append(Paso.ui.pageHead(service.title, "Próxima misión"));
@@ -127,16 +128,8 @@
     center.append(welcome, scoreboard(session));
     center.append(directory);
     const widgets = el("aside", "", "home-widgets stack"); widgets.setAttribute("aria-label", "Su acompañamiento y sus documentos");
-    const documents = el("section", "", "card documents-widget stack");
-    documents.append(el("h2", "Mis documentos"));
-    if (!session.receipts.length) documents.append(el("p", "Aún no tiene documentos. Cuando termine una práctica, su comprobante aparecerá aquí."));
-    else for (const receipt of session.receipts.slice(-2).reverse()) {
-      documents.append(el("p", "✓ " + receipt.title), button("Abrir documento", () => Paso.receipts.download(receipt)));
-    }
-    documents.append(button("Ver mis documentos", () => document.getElementById("portal-folder").click(), "subtle"));
-    const extras = el("details", "", "home-extras");
-    extras.append(el("summary", "Buscar, documentos y ajustes"), finder, documents, Paso.access.controls());
-    widgets.append(Paso.guide.introduction(context), extras);
+    document.getElementById("catalog-tools").append(finder);
+    widgets.append(Paso.guide.introduction(context));
     layout.append(center, widgets); root.append(layout);
   }
 

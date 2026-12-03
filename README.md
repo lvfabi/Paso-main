@@ -144,6 +144,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/styles/laptop.css | Ajusta el diseño de Gabriel para laptop con texto normal | Pantallas de inicio, misión y resultados | Cambian tamaños, contenido o distribución de escritorio |
 | frontend/styles/companion.css | Distribución del retrato y gestos de Clara | Guía y retrato | Cambia el espacio de acompañamiento |
 | frontend/styles/mobile-clara.css | Burbuja y retrato de Clara en celular | mobile-clara.js | Cambia la ayuda móvil |
+| frontend/js/ui/sidebar.js | Barra plegable en el Inicio y menú superpuesto durante la práctica | Controlador, navegación y diálogo nativo | Cambian el foco o el comportamiento del menú |
 | frontend/js/ui/mobile-clara.js | Apertura, foco, voz y cierre de la burbuja móvil | Guía, espacio de práctica y reproductor | Cambia la interacción móvil |
 | tests/friendly-browser.cjs | Comprobación opcional del nuevo diseño | Interfaz y Playwright | Cambian navegación o contraste |
 | tests/companion-browser.cjs | Comprobación opcional del retrato y la distribución | Clara y Playwright | Cambia la composición |
@@ -184,3 +185,10 @@ El navegador mantiene el último valor del intento y la hora de actividad en mem
 Para comprobar el ajuste de laptop con Chromium y Playwright disponibles, ejecute el comando siguiente. Recorre Hogar y Certificados en sus tres niveles a ambas resoluciones, abre las tres pistas del segundo dato y vuelve al mapa con progreso.
 
     python tests/practica_browser.py PracticeBrowserTests.test_laptop_missions_fit -v
+
+
+La barra del Inicio ocupa 200 px en escritorio. Puede plegarla con **Plegar barra** o **Ocultar barra**. Al entrar en una práctica se retrae automáticamente. **Mostrar barra** abre un panel superpuesto durante el recorrido. Puede cerrarlo con **Cerrar menú** o Escape. El cierre devuelve el foco al botón que lo abrió. El buscador del mapa está dentro del menú superior, junto a documentos y ajustes. La práctica conserva el borrador al volver al Inicio.
+
+La prueba de laptop incluye ahora el menú superpuesto. Para verificar también apertura, cierre con Escape y conservación del formulario, ejecute:
+
+    python tests/practica_browser.py PracticeBrowserTests.test_sidebar_drawer PracticeBrowserTests.test_laptop_missions_fit -v
