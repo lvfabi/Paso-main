@@ -10,6 +10,16 @@ Para probar Hogar, elija **Practicar pago de luz → Pago en línea**. Consulte 
 
 ## Abrir sin conexión
 
+### Despliegue en Vercel
+
+Importe el repositorio con **Root Directory vacío (raíz del repositorio)** y
+**Framework Preset: FastAPI**. No seleccione `backend`: la aplicación también
+necesita la carpeta `frontend`. `app.py` exporta el backend con una importación
+absoluta de paquete; `requirements.txt` instala las dependencias compartidas de
+`backend/requirements.txt`. No se necesitan comandos personalizados de compilación
+ni una carpeta de salida. Las rutas `/api/hint` y `/api/variant` funcionan con
+respuestas revisadas aun sin configurar un proveedor de IA.
+
 **Menú → Voz de Clara** permite escuchar una muestra, detenerla y elegir una voz.
 La selección automática prioriza nombres de voces femeninas en español y variantes
 marcadas como naturales o neuronales; no cambia artificialmente el tono para
