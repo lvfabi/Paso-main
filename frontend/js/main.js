@@ -23,6 +23,12 @@
     if (screen === "folder") folderControl.setAttribute("aria-current", "page");
     if (session.demo) root.append(Paso.ui.el("p", "Solo demostración · Datos de demostración", "kicker"));
     screens[screen](root, context());
+    if (["file", "mission", "summary", "end"].includes(screen)) {
+      const title = root.querySelector("h1");
+      const row = Paso.ui.el("div", "", "title-navigation");
+      title.replaceWith(row);
+      row.append(Paso.ui.button("← Volver al inicio", () => view("home"), "return-home"), title);
+    }
     const actions = root.querySelector(".practice-actions");
     if (actions) options.append(actions);
     document.title = root.querySelector("h1").textContent + " · Paso";
@@ -161,7 +167,6 @@
     }
   }
 
-  document.getElementById("home-shortcut").onclick = () => view("home");
   document.getElementById("brand-home").onclick = event => { event.preventDefault(); view("home"); };
   catalogControl.onclick = () => view("home");
   folderControl.onclick = () => view("folder");

@@ -545,7 +545,7 @@ test("Mapa, dos vistas previas y tres niveles de Hogar conservan el puntaje al c
       click("Hay un número de operación y comprobante");
       if (level < 3) click("Continuar al Nivel " + (level + 1));
     }
-    click("Volver al mapa de misiones");
+    click("← Volver al inicio");
     assert.match(doc.querySelector(".scoreboard").textContent, /250 pts · Autónomo/);
     assert.match(doc.querySelector(".scoreboard").textContent, /1 de 2/);
     click("Practicar certificados");
@@ -573,7 +573,7 @@ test("Mapa, dos vistas previas y tres niveles de Hogar conservan el puntaje al c
       click("Hay una confirmación y un número");
       if (level < 3) click("Continuar al Nivel " + (level + 1));
     }
-    click("Volver al mapa de misiones");
+    click("← Volver al inicio");
     assert.match(doc.querySelector(".scoreboard").textContent, /500 pts · Autónomo/);
     assert.match(doc.querySelector(".scoreboard").textContent, /2 de 2/);
   } finally { dom.window.close(); }
@@ -585,7 +585,7 @@ test("Inicio conserva el borrador y Clara avanza tres pistas por campo", () => {
     const doc = window.document;
     assert.ok(doc.querySelector(".welcome-clara .cl-art"));
     click("Practicar certificados"); click("Iniciar solicitud");
-    fill("codigo","42"); click("Inicio");
+    fill("codigo","42"); click("← Volver al inicio");
     assert.equal(doc.querySelectorAll(".service-card").length,4);
     click("Practicar certificados");
     assert.equal(doc.querySelector("#campo-codigo").value,"42");

@@ -42,7 +42,7 @@
     const earned = Paso.metrics.points(Paso.metrics.forMission(session).filter(row => row.run === session.run));
     root.querySelector("h1").after(el("p", "+" + earned + " Puntos de Autonomía · Total: " + Paso.metrics.points(session.attempts) + " pts", "points-award"));
     const actions = el("div", "", "actions result-links");
-    actions.append(button("Volver al mapa de misiones", context.catalog), button("Repetir este nivel", () => context.start(session.level)));
+    actions.append(button("Repetir este nivel", () => context.start(session.level)));
     if (Paso.summary) actions.append(button("Ver resumen de la sesión", context.summary));
     root.append(actions);
     document.querySelector("#step-options").append(button("Empezar de nuevo", context.reset));

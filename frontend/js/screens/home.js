@@ -13,7 +13,6 @@
 
   function preview(root, service, context) {
     Paso.hintPlayer.stop();
-    document.getElementById("home-shortcut").hidden = false;
     root.replaceChildren();
     if (context.session.demo) root.append(el("p", "Solo demostración · Datos de demostración"));
     root.append(Paso.ui.pageHead(service.title, "Próxima misión"));
