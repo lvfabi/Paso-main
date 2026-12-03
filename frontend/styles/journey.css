@@ -37,3 +37,76 @@
 :root[data-contrast="true"] .journey-area:disabled .journey-area-action { color: var(--muted); }
 @media (max-width: 700px) { .journey-welcome, .journey-grid { grid-template-columns: minmax(0, 1fr); } .journey-welcome { padding-top: .5rem; } .journey-companion { max-width: 24rem; } .journey-companion img { height: 4rem; width: 3.5rem; } .journey-area { padding: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .journey-area { transition: none; } .journey-area:not(:disabled):hover { transform: none; } }
+
+.health-task .stack { min-width: 0; }
+.health-practice { width: min(100%, 44rem); padding: clamp(.85rem, 3vw, 1.5rem); border: 1px solid var(--edge); border-radius: .9rem; background: var(--surface); }
+.health-practice-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.health-practice-card { margin: 0; padding: 1rem; background: var(--soft); border-radius: .5rem; }
+.health-practice-card dt { font-weight: 700; }
+.health-practice-card dd { margin: 0 0 .75rem; font-size: 1.25rem; }
+.health-practice-card dd:last-child { margin-bottom: 0; }
+.health-practice [role="status"]:not(:empty) { padding: .85rem; background: var(--guide-bg); border: 1px solid var(--guide-line); border-radius: .5rem; }
+
+body { padding-bottom: 6.5rem; }
+.clara-assistant {
+  position: fixed;
+  right: max(.75rem, env(safe-area-inset-right));
+  bottom: max(.75rem, env(safe-area-inset-bottom));
+  z-index: 30;
+  display: grid;
+  justify-items: end;
+  gap: .5rem;
+  width: min(24rem, calc(100% - 1.5rem));
+  pointer-events: none;
+}
+.clara-panel, #clara-launcher { pointer-events: auto; }
+.clara-panel {
+  width: 100%;
+  max-height: min(24rem, 55dvh);
+  overflow-y: auto;
+  padding: 1rem;
+  border: 2px solid var(--accent);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 4px 18px #0003;
+}
+.clara-panel > * + * { margin-top: .5rem; }
+.clara-panel-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+#clara-audio-status:empty { margin: 0; }
+#clara-launcher {
+  display: grid;
+  justify-items: center;
+  gap: .1rem;
+  padding: .25rem .55rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 2px solid var(--surface);
+  border-radius: 2rem;
+  box-shadow: 0 3px 12px #0003;
+}
+#clara-launcher img { width: 3rem; height: 3rem; object-fit: cover; object-position: top; border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .clara-assistant.is-speaking #clara-launcher img { animation: clara-speaking .6s alternate infinite ease-in-out; }
+}
+@keyframes clara-speaking { to { transform: rotate(-5deg); } }
+
+.practice-portal-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem 1rem;
+  padding: .8rem 1rem;
+  border-radius: .65rem;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.practice-portal-card {
+  padding: 1rem;
+  border: 1px solid var(--edge);
+  border-radius: .65rem;
+  background: var(--soft);
+}
+.practice-portal-card button { justify-self: start; }
+.health-practice-card dd:last-child { font-size: 1.75rem; font-weight: 700; }

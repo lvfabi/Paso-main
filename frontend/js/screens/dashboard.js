@@ -11,33 +11,50 @@
   }
   function dashboard(root, context) {
     const game = context.session.journey ??= Paso.journey.create();
-    // Only the health preparation screen is open in this release.
+    // Salud es la única área habilitada.
     if (game.area !== "salud") game.area = null;
+    if (game.area === "salud" && game.tramoPractice != null) {
+      Paso.healthPractice(root, game.tramoPractice, index => {
+        game.tramoPractice = index;
+        context.render();
+      }, () => {
+        game.tramoPractice = null;
+        context.render();
+      });
+      return;
+    }
     if (game.area === "salud") {
       root.append(button("← Volver a las cuatro áreas", () => { game.area = null; context.render(); }, "subtle"));
       const intro = el("section", "", "health-intro stack");
-      intro.append(el("p", "SALUD · MI FONASA", "kicker"), el("h1", "Primero, aprendamos a ingresar."),
-        el("p", "Comenzaremos por el acceso con ClaveÚnica y después practicaremos cuatro gestiones, de menor a mayor dificultad."));
+      intro.append(el("p", "SALUD · MI FONASA", "kicker"), el("h1", "Practique su consulta en Mi Fonasa"),
+        el("p", "Aprenda a encontrar su tramo con un perfil de práctica."));
       const access = el("div", "", "health-access stack");
-      access.append(el("strong", "Acceso con ClaveÚnica"), el("p", "Aprenda a reconocer la entrada a Mi Fonasa y a ingresar con un perfil de práctica."),
+      access.append(el("strong", "Acceso con ClaveÚnica"), el("p", "En Paso puede ensayar el ingreso con un botón y un perfil ficticio."),
         el("p", "En este espacio solo se usarán datos ficticios. Clara le acompañará cuando necesite ayuda."));
+      intro.dataset.claraInstruction = "Para empezar, pulse «Practicar consulta de tramo». Usaremos un perfil ficticio.";
       intro.append(access); root.append(intro);
-      const notice = el("p", "Esta práctica está en preparación. Pronto podrá ingresar con un perfil ficticio y completar sus gestiones paso a paso.", "health-pending");
+      const notice = el("p", "Ya puede practicar la consulta de tramo. Las otras gestiones están en preparación.", "health-pending");
       notice.setAttribute("role", "status"); root.append(notice, el("h2", "Su recorrido de práctica"));
       const tasks = el("ol", "", "health-tasks");
       Paso.healthTasks.forEach((task, index) => {
         const row = el("li", "", "health-task");
         const number = el("span", String(index + 1).padStart(2, "0"), "health-task-number"); number.setAttribute("aria-hidden", "true");
         const copy = el("div", "", "stack compact");
-        const label = el("p", `${task.level} · En preparación`, "kicker");
+        const label = el("p", `${task.level} · ${index === 0 ? "Disponible" : "En preparación"}`, "kicker");
         const reference = el("a", "Ver referencia oficial (otra pestaña)");
         reference.href = task.source; reference.target = "_blank"; reference.rel = "noopener noreferrer";
-        copy.append(label, el("h3", task.title), el("p", task.description), reference);
+        copy.append(label, el("h3", task.title), el("p", task.description));
+        if (index === 0) copy.append(button("Practicar consulta de tramo", () => {
+          game.tramoPractice = 0;
+          context.render();
+        }, "primary"));
+        copy.append(reference);
         row.append(number, copy); tasks.append(row);
       }); root.append(tasks);
       return;
     }
     const welcome = el("section", "", "journey-welcome");
+    welcome.dataset.claraInstruction = "¿Qué trámite le gustaría practicar? Pulse «Entrar a Salud» para aprender a consultar su tramo.";
     const copy = el("div", "", "stack");
     copy.append(el("p", "SU CAMINO DIGITAL", "kicker"), el("h1", "Un paso hoy. Más confianza mañana."),
       el("p", "Un lugar para practicar trámites, equivocarse con tranquilidad y aprender a hacerlos. Comenzamos con Salud."));
@@ -58,7 +75,7 @@
       grid.append(card);
     }
     const note = el("div", "", "journey-note");
-    note.append(el("strong", "Aprender haciendo, a su ritmo."), el("p", "El simulador de Salud se está preparando. Practicaremos con datos ficticios y ayudas de Clara. Las otras áreas estarán disponibles más adelante."));
+    note.append(el("strong", "Aprender haciendo, a su ritmo."), el("p", "En Salud ya puede practicar la consulta de tramo con datos ficticios y ayuda de Clara."));
     root.append(welcome, heading, grid, note);
   }
   Paso.dashboard = dashboard;

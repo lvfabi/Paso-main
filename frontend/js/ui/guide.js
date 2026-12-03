@@ -97,6 +97,9 @@
   function forStep(session, guideKey, targets) {
     const content = Paso.guidance.forStep(guideKey, session.scenario);
     const guide = frame(true);
+    guide.dataset.claraInstruction = content.direction;
+    guide.dataset.claraHint = content.hints[0];
+    if (!content.localVoice) guide.dataset.claraAudio = content.audioGroup;
     const direction = el("p", content.direction);
     direction.hidden = session.hiddenHelp;
     direction.className = "guide-direction";

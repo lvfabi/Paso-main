@@ -23,6 +23,7 @@
     if (screen === "folder") folderControl.setAttribute("aria-current", "page");
     if (session.demo) root.append(Paso.ui.el("p", "Solo demostración · Datos de demostración", "kicker"));
     screens[screen](root, context());
+    Paso.assistant.refresh();
     const actions = root.querySelector(".practice-actions");
     if (actions) options.append(actions);
     document.title = root.querySelector("h1").textContent + " · Paso";

@@ -1,5 +1,11 @@
 # Paso
 
+## Probar la consulta de tramo
+
+**Ayuda de Clara.** Pulse su retrato en la esquina inferior derecha para leer la indicación de la pantalla, escucharla o pedir una pista. En la consulta de tramo, Clara lee la corrección si el dispositivo dispone de voz en español. La corrección también queda escrita junto a las opciones.
+
+Abra `frontend/index.html` o inicie FastAPI con los comandos de este documento. Seleccione **Salud → Practicar consulta de tramo**. Entre por **Ir a Mi Fonasa**, continúe con la **ClaveÚnica de práctica** y abra **Mi información de afiliación** para leer el tramo de Rosa. El acceso está inspirado en la ruta pública de Mi Fonasa y el menú autenticado es una representación didáctica. Para ver cómo interviene Clara, elija **Mis bonos** dentro del área personal. El acceso de práctica usa el perfil preparado de Rosa y funciona con archivos locales.
+
 Paso es un videojuego educativo para personas mayores en Chile. Ofrece un espacio para practicar cómo encontrar un servicio, usar un código, completar y revisar datos y reconocer el resultado. La falta de espacios de práctica es la hipótesis de trabajo del proyecto.
 
 El mapa ofrece dos misiones de seis pasos y tres niveles. **Pensión y Certificados** permite obtener un certificado ficticio de taller. **Cuentas del Hogar** permite pagar una boleta de luz simulada y guardar un comprobante de texto. **Salud** y **Banco Seguro** ofrecen una vista previa de cuatro acciones. Todo el recorrido funciona con datos ficticios.
@@ -10,7 +16,7 @@ Para probar Hogar, elija **Practicar pago de luz**, seleccione **Luz eléctrica*
 
 ## Abrir sin conexión
 
-La portada presenta cuatro áreas: Salud, Pensión, Banco y Hogar. Solo Salud está habilitada y abre la preparación del simulador de Mi Fonasa. Pensión, Banco y Hogar están deshabilitadas y los certificados quedaron en pausa, sin acceso desde la portada. Se proponen cuatro gestiones: consultar tramo y cargas, revisar y obtener copia de bonos, comprar un bono y solicitar devolución de uno no utilizado. Los campos, las rutas autenticadas y el canal de devolución se contrastarán con capturas antes de construir los formularios. El acceso público documentado de Mi Fonasa utiliza ClaveÚnica. Esta versión no muestra cuestionarios, no permite realizar los trámites y no otorga puntos. El objetivo es practicar acciones en un portal simulado con información ficticia.
+La portada presenta cuatro áreas: Salud, Pensión, Banco y Hogar. Solo Salud está habilitada y ofrece la práctica de consulta de tramo. Pensión, Banco y Hogar están deshabilitadas y los certificados quedaron en pausa, sin acceso desde la portada. Quedan en preparación la revisión y copia de bonos, la compra simulada de un bono y la devolución. Los campos, las rutas autenticadas y el canal de devolución se contrastarán con capturas antes de construir los formularios. El acceso público documentado de Mi Fonasa utiliza ClaveÚnica. La práctica de Salud usa un perfil de ejemplo y no otorga puntos. El objetivo es practicar acciones en un portal simulado con información ficticia.
 
 El catálogo y los recorridos propuestos están en `frontend/js/data/areas.js`; la portada y preparación de Salud, en `frontend/js/screens/dashboard.js`. La prueba opcional `node tests/journey-browser.cjs` utiliza Playwright y un Chrome local (o `CHROMIUM_PATH`); `PASO_SCREENSHOTS` permite guardar capturas de revisión. El recorrido de certificados descrito a continuación se conserva como código anterior y no está disponible desde la portada actual.
 

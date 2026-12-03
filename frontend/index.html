@@ -55,6 +55,22 @@
           </g>
         </g>
       </svg></template>
+<aside id="clara-assistant" class="clara-assistant" aria-label="Asistente Clara">
+  <section id="clara-panel" class="clara-panel" aria-labelledby="clara-title" hidden>
+    <div class="clara-panel-header">
+      <h2 id="clara-title">Clara</h2>
+      <button type="button" id="clara-close" class="subtle">Cerrar ayuda</button>
+    </div>
+    <p id="clara-message" role="status" aria-atomic="true"></p>
+    <button type="button" id="clara-listen" class="primary">Escuchar instrucciones</button>
+    <button type="button" id="clara-hint" class="subtle" hidden>Dame una pista</button>
+    <p id="clara-audio-status" role="status"></p>
+  </section>
+  <button type="button" id="clara-launcher" aria-controls="clara-panel" aria-expanded="false" aria-label="Ayuda de Clara">
+    <img src="assets/clara/clara.png" alt="" width="56" height="56">
+    <span>Clara</span>
+  </button>
+</aside>
 <noscript>Active JavaScript en su navegador para iniciar la práctica.</noscript>
 <script src="js/config.js"></script>
 <script src="js/data/household.js"></script>
@@ -78,10 +94,12 @@
 <script src="js/ui/guide.js"></script>
 <script src="js/ui/accessibility.js"></script>
 <script src="js/screens/home.js"></script>
+<script src="js/screens/health-practice.js"></script>
 <script src="js/screens/dashboard.js"></script>
 <script src="js/screens/office.js"></script>
 <script src="js/screens/mission.js"></script>
 <script src="js/screens/results.js"></script>
 <script src="js/screens/team.js"></script>
+<script src="js/ui/clara-assistant.js"></script>
 <script src="js/main.js"></script>
 </body></html>
