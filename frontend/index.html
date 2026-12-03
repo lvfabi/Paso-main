@@ -11,21 +11,36 @@
 <link rel="stylesheet" href="styles/portal.css">
 <link rel="stylesheet" href="styles/practice.css">
 <link rel="stylesheet" href="styles/workspace.css">
+<link rel="stylesheet" href="styles/friendly.css">
+<link rel="stylesheet" href="styles/companion.css">
+<link rel="stylesheet" href="styles/mobile-clara.css">
 </head>
 <body>
 <a class="skip" href="#contenido">Ir al contenido</a>
 <header class="header"><div class="header-inner">
-<a class="brand" id="brand-home" href="#contenido" aria-label="Paso, ir al inicio"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><div>Paso<span class="brand-caption">Portal Ciudadano de Práctica</span></div></a>
+<a class="brand" id="brand-home" href="#contenido" aria-label="Paso, ir al inicio"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><div>Paso<span class="brand-caption">Con usted, paso a paso</span></div></a>
+
 <div class="settings quick-settings" role="group" aria-label="Acceso rápido"><div class="text-size-pair"><button id="smaller" aria-label="Reducir tamaño del texto">A−</button><button id="larger" aria-label="Aumentar tamaño del texto">A+</button></div>
 <button id="contrast" aria-pressed="false">Contraste</button>
 </div>
 <details id="office-menu"><summary aria-label="Menú y ajustes">Menú</summary><div class="office-menu-body"><div id="clara-settings"></div>
 <nav class="portal-nav" aria-label="Navegación del portal"><div class="portal-nav-inner">
 <button id="portal-catalog" type="button" aria-current="page">Trámites y servicios</button>
-<button id="portal-folder" type="button">Mis solicitudes</button>
+<button id="portal-folder" type="button">Mis documentos</button>
 </div></nav><div id="step-options"></div><a href="#equipo">Modo equipo</a></div></details></div></header>
-<div class="notice">SIMULACIÓN · Datos ficticios · No se realiza ningún trámite real</div>
+<div class="notice">Simulación con datos ficticios. No se realiza ningún trámite real.</div>
+<nav class="side-menu" aria-label="Menú principal">
+<p class="side-caption">A su ritmo</p>
+<button data-nav="home"><span aria-hidden="true">⌂</span> Inicio</button>
+<button data-nav="practice"><span aria-hidden="true">▤</span> Practicar</button>
+<button data-nav="documents"><span aria-hidden="true">▱</span> Mis documentos</button>
+<button data-nav="help" class="help-button"><span aria-hidden="true">?</span> Pedir ayuda</button>
+<p class="side-note">Puede volver a intentar.<br>Aquí aprendemos con calma.</p>
+</nav>
 <main id="contenido" tabindex="-1"></main>
+<nav class="bottom-menu" aria-label="Menú para celular">
+<button data-nav="home">⌂ Inicio</button><button data-nav="documents">▱ Mis documentos</button><button data-nav="help">? Ayuda</button>
+</nav>
 
 <template id="retrato-clara"><svg class="cl-art" viewBox="0 0 1295 1215" aria-hidden="true" focusable="false">
         <defs>
@@ -36,7 +51,7 @@
           <mask id="clara-body-mask"><rect width="1295" height="1215" fill="url(#clara-body-fade)"/></mask>
           <linearGradient id="clara-skin" x1="0" y1="490" x2="0" y2="590" gradientUnits="userSpaceOnUse"><stop stop-color="#eaa06d"/><stop offset="1" stop-color="#eaa16e"/></linearGradient>
         </defs>
-        <use href="#clara-original" mask="url(#clara-body-mask)"/>
+        <use class="cl-avatar-body" href="#clara-original" mask="url(#clara-body-mask)"/>
         <g class="cl-avatar-head">
           <use href="#clara-original" mask="url(#clara-head-mask)"/>
           <g class="cl-blink" opacity="0">
@@ -53,6 +68,9 @@
             <path d="M639 565 Q674 554 704 560 Q683 574 661 571 Z" fill="#d27d79"/>
           </g>
         </g>
+        <g class="cl-pose-badge cl-pose-explain" transform="translate(1040 165)"><circle r="105" fill="#D5EDE5"/><path d="M-26 20V-38Q0-64 26-38V20M-28 24H28M-15 44H15" fill="none" stroke="#0F5C55" stroke-width="12" stroke-linecap="round"/></g>
+        <g class="cl-pose-badge cl-pose-review" transform="translate(1040 165)"><circle r="105" fill="#FFE3D6"/><path d="M-25-25Q-25-65 15-58Q60-48 25-13L0 10V25M0 52V56" fill="none" stroke="#9A3B16" stroke-width="13" stroke-linecap="round"/></g>
+        <g class="cl-pose-badge cl-pose-celebrate" transform="translate(1040 165)"><circle r="105" fill="#D5EDE5"/><path d="M-48 0L-12 36L52-38" fill="none" stroke="#0F5C55" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/></g>
       </svg></template>
 <noscript>Active JavaScript en su navegador para iniciar la práctica.</noscript>
 <script src="js/config.js"></script>
@@ -72,6 +90,7 @@
 <script src="js/ui/workspace.js"></script>
 <script src="js/ui/practice-form.js"></script>
 <script src="js/ui/clara.js"></script>
+<script src="js/ui/mobile-clara.js"></script>
 <script src="js/ui/guide.js"></script>
 <script src="js/ui/accessibility.js"></script>
 <script src="js/screens/home.js"></script>

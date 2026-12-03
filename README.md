@@ -14,12 +14,12 @@ Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegado
 
 1. En el directorio, elija **Practicar certificados** y luego **Iniciar solicitud**.
 2. En **Seleccione un certificado**, compare la palabra destacada en el objetivo con las opciones. La segunda pista nombra el título exacto del nivel.
-3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. **A−**, **A+** y **Contraste** están en la cabecera. Para repetir el paso, abra **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
-4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar a Clara**. Puede detenerla, volver a escucharla o usar **Dame una pista** para avanzar a la siguiente. **Ocultar ayuda** recupera el campo o la opción donde estaba. Después de la primera indicación, **Otra pista** avanza hasta mostrar el ejemplo exacto. Puede leer el texto y pulsar **Escuchar a Clara**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 62 audios locales usan Copihue, una voz sintética femenina de español chileno.
+3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Volver un paso** permiten recorrer la ficha. **Ver más cómodo** ofrece tres tamaños y **Contraste** activa la paleta oscura en verdes. Estos controles también están en **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
+4. Clara utiliza la bienvenida y las indicaciones de cada campo de los 62 audios locales de Copihue. **Dame una pista** y **Otra pista** avanzan por tres grados de ayuda por campo y reproducen la indicación. **Escuchar a Clara** permite repetirla o detenerla. En celular, Clara aparece en un círculo sobre la barra inferior: los errores abren la corrección y activan la lectura, y el mensaje se cierra un segundo después del audio. Lo escrito y la corrección junto al campo se conservan. Puede volver a abrir el mensaje y elegir **Ver más ayuda**. La lectura de mensajes variables depende de la voz disponible en el dispositivo. **Sin movimiento** y **Ocultar a Clara** siguen disponibles en **Menú**.
 
 **← Volver al inicio** o el logo **Paso** permiten volver al mapa y retomar el borrador. La tarjeta de bienvenida reproduce un saludo local en español de Chile. Cada campo tiene tres grados de ayuda: orientación, corrección guiada y ejemplo literal.
 
-**Mis solicitudes** permite consultar el borrador o descargar los comprobantes emitidos. [Ver el mapa de misiones](docs/capturas/mapa-de-misiones.png) **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Distribución del nivel Practicar](docs/capturas/distribucion-practicar.png) · [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
+**Mis documentos** permite consultar el borrador o descargar los comprobantes emitidos. [Ver el mapa de misiones](docs/capturas/mapa-de-misiones.png) **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Distribución del nivel Practicar](docs/capturas/distribucion-practicar.png) · [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
 
 ## Iniciar con el backend
 
@@ -70,6 +70,10 @@ También puede indicar la ruta de un Chromium instalado con `CHROMIUM_PATH`. El 
 Use el enlace **Menú → Modo equipo** o agregue `#equipo` a la dirección. Puede saltar a un nivel o cargar un desempeño ficticio para mostrar la recomendación. La sesión de demostración tiene intentos propios y una etiqueta en pantalla y en el resumen. Puede volver a la sesión previa o iniciar una limpia con confirmación. En la sesión normal, **Empezar de nuevo** borra el progreso con confirmación y mantiene los ajustes. Recargar borra progreso y ajustes de la pestaña.
 
 Para alojamiento estático puede publicar únicamente `frontend/` en un servidor HTTP de archivos o un host de páginas estáticas. El catálogo revisado funciona igual en ese alojamiento. La variante conectada requiere un proceso FastAPI y credenciales del lado servidor. La entrega es para ejecución local.
+
+## Diseño de la interfaz
+
+La rama `clara-inicio-pistas` incorpora el diseño de `version-gabo`. Usa Lexend desde un archivo local, tonos verdes, tarjetas redondeadas, navegación lateral y una barra inferior para celular. Conserva las dos misiones jugables, sus métricas, los datos ficticios y el botón de regreso junto al título. Esta distribución requiere desplazamiento vertical a 1366 × 768. Los recursos permanecen disponibles sin conexión.
 
 ## Arquitectura y archivos
 
@@ -134,6 +138,16 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | tests/dom-tests.cjs | Recorrido y respaldo en DOM simulado | Interfaz y servicios | Cambia el flujo principal |
 | tests/practica_browser.py | Teclado, descarga, reflujo y reproducción en Chromium | Archivos distribuidos en frontend | Cambian los controles o la navegación |
 | tests/test_backend.py | Contrato, servicio y respaldo | FastAPI y escenarios | Cambia el contrato |
+| frontend/assets/fonts/Lexend.ttf | Fuente incluida para uso local | friendly.css | Cambia la tipografía |
+| frontend/assets/fonts/OFL.txt | Licencia de Lexend | Fuente local | Cambia el archivo tipográfico |
+| frontend/styles/friendly.css | Paleta, tipografía, tarjetas y navegación adaptable | Pantallas, tokens y componentes | Cambia la presentación general |
+| frontend/styles/companion.css | Distribución del retrato y gestos de Clara | Guía y retrato | Cambia el espacio de acompañamiento |
+| frontend/styles/mobile-clara.css | Burbuja y retrato de Clara en celular | mobile-clara.js | Cambia la ayuda móvil |
+| frontend/js/ui/mobile-clara.js | Apertura, foco, voz y cierre de la burbuja móvil | Guía, espacio de práctica y reproductor | Cambia la interacción móvil |
+| tests/friendly-browser.cjs | Comprobación opcional del nuevo diseño | Interfaz y Playwright | Cambian navegación o contraste |
+| tests/companion-browser.cjs | Comprobación opcional del retrato y la distribución | Clara y Playwright | Cambia la composición |
+| tests/mobile-clara-browser.cjs | Comprobación opcional de ayuda móvil | Clara móvil y Playwright | Cambia la burbuja |
+| tests/audio-browser.cjs | Comprobación opcional del respaldo de voz | Reproductor y Playwright | Cambia la reproducción |
 | .git/, .venv/, __pycache__/ | Metadatos y archivos generados | Git y Python | Los mantiene cada herramienta |
 
 - Para cambiar la instrucción de verificación, edite `prompt` en `mission.js`. Los ejemplos y pistas de la guía están en `guidance.js`. Si edita una pista, regenere sus MP3 y ejecute las pruebas de interfaz. [Instrucciones de voz](frontend/audio/CREDITOS.md)

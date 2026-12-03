@@ -274,7 +274,7 @@ class PracticeBrowserTests(unittest.TestCase):
         self.assertIn("Resultado del Nivel 3: Completado", self.page.locator("textarea").input_value())
         self.page.once("dialog", lambda dialog: dialog.accept())
         self.activate("Empezar de nuevo")
-        expect(self.page.locator("h1")).to_have_text("Trámites en línea")
+        expect(self.page.locator("h1")).to_have_text("Vamos paso a paso")
 
 
 if __name__ == "__main__":

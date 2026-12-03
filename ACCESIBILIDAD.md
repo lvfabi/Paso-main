@@ -49,3 +49,7 @@ En la actualización de pistas por intento se comprobó en Chromium el recorrido
 | Distribución del mapa | Chromium, a 1280 px las cuatro tarjetas forman dos filas de dos. A 320 y 360 px caben sin desplazamiento horizontal. | En celular se recorre la lista verticalmente para mantener el tamaño de lectura. |
 | Vistas previas | En DOM simulado, Salud y Banco Seguro muestran cuatro pasos. Volver al mapa devuelve el foco al botón que abrió el recorrido. | Pendiente probar con lector de pantalla y participantes. |
 | Comprobante de luz | Chromium cargó los recursos locales desde el origen de prueba. Se activaron las acciones con teclado y se comprobó el contenido del TXT descargado, incluido el importe de práctica y el número de operación. | La navegación directa a file:// en este Chromium quedó bloqueada por la configuración del navegador. |
+
+## Integración del diseño de version-gabo
+
+Se ejecutaron de nuevo las 64 comprobaciones de contraste de tokens, las 12 pruebas del motor, las 16 de DOM y las 11 del backend. En Chromium se comprobó el regreso al mapa y la recuperación del código escrito. Los anchos 1280, 700, 360 y 320 px quedaron sin desplazamiento horizontal en la verificación. La nueva portada mide 1677 px de alto a 1366 × 768 y requiere desplazamiento vertical. Las comprobaciones anteriores de ausencia de scroll corresponden al diseño previo. Las pruebas visuales adicionales aportadas por version-gabo quedan pendientes de ejecutar en esta integración.

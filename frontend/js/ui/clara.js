@@ -17,17 +17,25 @@
     art.querySelector(".cl-avatar-head").addEventListener("animationend", () => { delete art.dataset.gesture; });
     art.toggleAttribute("hidden", hidden);
     art.classList.toggle("still", still);
+    art.dataset.pose = "welcome";
     return art;
   }
 
   function gesture(name) {
-    const art = document.querySelector("main .cl-art");
-    if (art && !art.hasAttribute("hidden") && !still) art.dataset.gesture = name;
+    for (const art of document.querySelectorAll("main .cl-art")) {
+    if (art.hasAttribute("hidden")) continue;
+    art.dataset.pose = { nod: "celebrate", welcome: "welcome", explain: "explain", review: "review" }[name] ?? "explain";
+    if (!still) {
+      delete art.dataset.gesture;
+      void art.getBoundingClientRect();
+      art.dataset.gesture = name;
+    }
+    }
   }
 
   function settings(onVisibilityChange) {
     const group = el("div", "", "guide-actions");
-    const current = () => document.querySelector("main .cl-art");
+    const current = () => document.querySelectorAll("main .cl-art");
     function toggle(label, pressed, change) {
       const control = button(label, () => {
         pressed = !pressed;
@@ -39,14 +47,12 @@
     }
     toggle("Sin movimiento", still, value => {
       still = value;
-      const art = current();
-      if (art) { art.classList.toggle("still", value); delete art.dataset.gesture; }
+      current().forEach(art => { art.classList.toggle("still", value); delete art.dataset.gesture; });
     });
     toggle("Ocultar a Clara", hidden, value => {
       hidden = value;
       onVisibilityChange?.(hidden);
-      const art = current();
-      if (art) { art.toggleAttribute("hidden", value); delete art.dataset.gesture; }
+      current().forEach(art => { art.toggleAttribute("hidden", value); delete art.dataset.gesture; });
     });
     return group;
   }

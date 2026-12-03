@@ -11,6 +11,8 @@ function setup() {
   });
   const { window } = dom;
   window.confirm = () => true;
+  window.HTMLMediaElement.prototype.play = () => Promise.resolve();
+  window.HTMLMediaElement.prototype.pause = () => {};
   window.fetch = () => { throw new Error("El modo local no debe llamar a fetch"); };
   window.document.querySelectorAll("script[src]").forEach(script => {
     window.eval(fs.readFileSync(path.join(frontend, script.getAttribute("src")), "utf8"));
@@ -123,7 +125,7 @@ test("Interfaz local: tres niveles, ayudas, refuerzo, descarga, resumen y reinic
     assert.match(window.document.querySelector("textarea").value, /Intento 1 · Nivel 1 · Servicios en línea[^\n]*\n[^\n]*Otras ayudas: ejemplo/);
     assert.equal(requests, 0);
     click("Empezar de nuevo");
-    assert.equal(title(), "Trámites en línea");
+    assert.equal(title(), "Vamos paso a paso");
     assert.equal(window.document.documentElement.style.fontSize, "150%");
   } finally {
     dom.window.close();
@@ -137,7 +139,7 @@ test("Modo equipo muestra datos ficticios y puede volver a la práctica normal",
     window.location.hash = "equipo";
     window.dispatchEvent(new window.HashChangeEvent("hashchange"));
     click("Cargar desempeño ficticio y ver recomendación");
-    click("Mis solicitudes");
+    click("Mis documentos");
     assert.match(window.document.querySelector(".receipt").textContent, /PASO-0001/);
     click("Retomar mi práctica");
     click("Ver resumen de la sesión");
@@ -146,7 +148,7 @@ test("Modo equipo muestra datos ficticios y puede volver a la práctica normal",
     click("Volver a la sesión normal");
     assert.equal(title(), "Certificados de talleres");
     assert.doesNotMatch(window.document.querySelector("main").textContent, /Datos de demostración/);
-    click("Mis solicitudes");
+    click("Mis documentos");
     assert.equal(window.document.querySelectorAll(".receipt").length, 0);
   } finally {
     dom.window.close();
@@ -219,7 +221,7 @@ test("Clara conserva la progresión y el borrador al volver de la carpeta", () =
     click("Dame una pista");
     click("Otra pista");
     assert.equal(document.querySelector('[name="codigo"]').value, "42");
-    click("Mis solicitudes");
+    click("Mis documentos");
     assert.match(document.querySelector("main").textContent, /en preparación/);
     assert.equal(document.querySelectorAll(".receipt").length, 0);
     click("Retomar mi práctica");
@@ -241,7 +243,7 @@ test("Clara conserva la progresión y el borrador al volver de la carpeta", () =
     click("Comprobar información");
     click("Confirmar y enviar solicitud");
     const issued = document.querySelector(".receipt").textContent;
-    click("Mis solicitudes");
+    click("Mis documentos");
     assert.equal(document.querySelector(".receipt").textContent, issued);
     click("Retomar mi práctica");
     click("Repetir este paso");
@@ -253,7 +255,7 @@ test("Clara conserva la progresión y el borrador al volver de la carpeta", () =
     assert.match(report, /Pistas: 1, 2, 3. Otras ayudas: ninguna/);
     assert.match(report, /Intentos incorrectos: 0/);
     click("Empezar de nuevo");
-    click("Mis solicitudes");
+    click("Mis documentos");
     assert.equal(document.querySelectorAll(".receipt").length, 0);
   } finally {
     dom.window.close();
@@ -344,10 +346,10 @@ test("Volver desde la guía o la carpeta conserva el dato y su referencia", () =
     assert.equal(document.querySelector(".step-layout").dataset.panel, "guide");
     click("Ocultar ayuda y volver al trámite");
     assert.equal(document.activeElement.value, "DEMO-24");
-    click("Dato anterior");
+    click("Volver un paso");
     assert.equal(document.querySelector(".task-form input").value, "Persona Demo");
     click("Siguiente dato");
-    click("Mis solicitudes");
+    click("Mis documentos");
     click("Retomar mi práctica");
     assert.equal(document.querySelector(".task-form input").value, "DEMO-24");
     assert.equal(document.querySelector(".field-reference strong").textContent, "DEMO-2401");
@@ -373,7 +375,6 @@ test("Escuchar, repetir y detener usan la pista visible y mantienen los conteos 
     };
     window.HTMLMediaElement.prototype.pause = function () { this.didPause = true; };
     button("Dame una pista").click();
-    button("Escuchar a Clara").click();
     assert.equal(guide.classList.contains("is-speaking"), true);
     assert.equal(clips[0].getAttribute("src"), "audio/documento-asistencia-1.mp3");
     button("Detener voz").click();
@@ -382,7 +383,6 @@ test("Escuchar, repetir y detener usan la pista visible y mantienen los conteos 
     button("Escuchar a Clara").click();
     button("Otra pista").click();
     assert.equal(clips[1].didPause, true);
-    button("Escuchar a Clara").click();
     assert.match(guide.querySelector(".guide-feedback").textContent, /Certificado de asistencia/);
     assert.equal(clips[2].getAttribute("src"), "audio/documento-asistencia-2.mp3");
     clips[2].dispatchEvent(new window.Event("ended"));
@@ -397,9 +397,7 @@ test("Escuchar, repetir y detener usan la pista visible y mantienen los conteos 
     assert.equal(session.active.aids.length, 3);
     Paso.state.enter(session, 3);
     const documentGuide = Paso.guide.forStep(session, "documento_guion", []);
-    const listen = [...documentGuide.querySelectorAll("button")].find(node => node.textContent === "Escuchar a Clara");
     [...documentGuide.querySelectorAll("button")].find(node => node.textContent === "Dame una pista").click();
-    listen.click();
     await Promise.resolve();
     assert.match(documentGuide.querySelector(".audio-status").textContent, /leer la pista/);
     assert.ok(documentGuide.querySelector(".guide-feedback").textContent.includes(
