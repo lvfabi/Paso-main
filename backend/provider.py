@@ -46,7 +46,7 @@ async def request_json(instruction, data, name, schema):
     if not key or not model:
         raise ValueError("Proveedor sin configuración")
     payload = {
-        "model": model, "store": False, "instructions": instruction,
+        "model": model, "store": False, "instructions": instruction + " Nunca describa índices ni posiciones de caracteres.",
         "input": json.dumps(data, ensure_ascii=False),
         "text": {"format": {"type": "json_schema", "name": name, "strict": True, "schema": schema}},
     }

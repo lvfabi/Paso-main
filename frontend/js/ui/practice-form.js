@@ -23,7 +23,7 @@
     const key = step.fields[index];
     const total = step.fields.length;
     const verify = key === "codigo";
-    const labelText = (session.scenario.fields ?? Paso.mission.fields)[key] ?? "Código de cuatro números";
+    const labelText = Paso.mission.fieldLabel(session.scenario, key);
     const form = el("form", "", "stack task-form");
     form.noValidate = true;
     const count = el("h3", `Dato ${index + 1} de ${total}`, "field-count");
@@ -68,6 +68,9 @@
     });
     edit.append(input, Paso.clipboard.paste(session, input, status));
     field.append(label, edit, error, status);
+    const helpActions = el("div", "", "field-help-actions");
+    helpActions.append(button("Pedir ayuda", () => document.querySelector('[data-nav="help"]').click(), "help-button"));
+    field.append(helpActions);
     card.append(Paso.clipboard.copy(session, session.scenario.expected[key], labelText));
     if (!verify && total === 1) card.firstElementChild.textContent = labelText + " · Copie este dato";
     form.append(card, field);
@@ -78,10 +81,11 @@
     const actions = el("div", "", "actions field-actions");
     actions.append(submit);
     if (index > 0) {
-      actions.append(button("Dato anterior", () => {
+      const previous = button("Volver un paso", () => {
         Paso.state.previousField(session, input.value);
         context.fieldChanged();
-      }));
+      });
+      actions.append(previous);
     }
     form.append(actions);
     form.addEventListener("submit", event => {
@@ -93,7 +97,10 @@
           input.value.trim() === obstacle.corrupt(session.scenario.expected[key]);
         if (document.activeElement === input) error.setAttribute("role", "alert");
         else error.removeAttribute("role");
-        const message = "Revise este dato. " + (baseline ? obstacle.feedback : (Paso.mission.fieldMessages[key] ?? "Compare este dato con la ficha de práctica."));
+        const missingDigits = verify && /^\d{0,3}$/.test(input.value.trim()) ? 4 - input.value.trim().length : 0;
+        const detailed = Paso.hints.local(Paso.hints.payload(session, step.guide || step.id, input.value, true));
+        const explanation = missingDigits ? `Faltan ${missingDigits} ${missingDigits === 1 ? "número" : "números"} en el código. Revise la ficha y complete los cuatro.` : baseline ? obstacle.feedback : detailed.message;
+        const message = "Revisemos juntos. " + explanation;
         if (error.textContent !== message) error.textContent = message;
         input.setAttribute("aria-invalid", "true");
         input.focus();

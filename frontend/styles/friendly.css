@@ -1,0 +1,162 @@
+@font-face { font-family: Lexend; src: url('../assets/fonts/Lexend.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+body { font-family: Lexend, system-ui, sans-serif; background: var(--page); line-height: 1.65; }
+button, input, textarea { font-family: inherit; }
+button { min-height: 60px; border-radius: 999px; padding: .6rem 1.1rem; border-color: var(--line); font-size: 1rem; font-weight: 550; line-height: 1.45; }
+button:hover:enabled { background: var(--soft); color: var(--ink); }
+button.primary:hover:enabled { background: var(--banner); color: var(--on-banner); outline: 2px solid var(--accent); outline-offset: 2px; }
+input { min-height: 60px; padding: .7rem .9rem; border-radius: 16px; }
+a { text-underline-offset: .2em; }
+h1, .page-head h1, .screen-mission .page-head h1 { font-size: 2.1rem; line-height: 1.24; font-weight: 650; letter-spacing: -.035em; }
+h2, .work-panel > h2, .practice-guide h2 { font-size: 1.4rem; line-height: 1.35; font-weight: 600; }
+h3, .service-copy h3 { font-size: 1.1rem; font-weight: 600; }
+p { line-height: 1.65; }
+.kicker, small, .service-copy .service-status, .guide-detail, .hint-source, .brand-caption, .copy-status, .paste-status, .sheet-marker, .field-count, .receipt-caption, .search-status, .settings button, .step-layout .field-count { font-size: .8rem; }
+.stack { gap: 1rem; }
+.card, .work-panel, .practice-guide, .receipt, .practice-sheet { border: 1px solid var(--edge); border-radius: 24px; background: var(--surface); box-shadow: none; }
+.card, .work-panel, .practice-guide { padding: 1.25rem; }
+.header { background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--edge); }
+.header { position: static; }
+.header .brand { color: var(--accent); text-decoration: none; }
+#home-shortcut { color: var(--accent); background: var(--surface); border-color: var(--line); }
+.header-inner { max-width: none; padding: 1rem 1.5rem; gap: 1rem; align-items: center; }
+.brand { font-size: 2rem; letter-spacing: -.06em; color: var(--accent); }
+.brand-caption { font-weight: 450; color: var(--muted); letter-spacing: 0; }
+.mark { background: var(--soft); width: 2.6rem; height: 2.6rem; border-radius: 16px; }
+.mark i { background: var(--accent); }
+.header .settings button, .header .quick-settings button { color: var(--accent); border-color: var(--line); min-height: 60px; padding: .4rem .8rem; }
+.header .quick-settings button[aria-disabled="true"] { color: var(--muted); opacity: 1; border-style: dashed; }
+.header :focus-visible { outline-color: var(--focus); }
+#office-menu { color: var(--accent); border-color: var(--edge); }
+#office-menu summary { min-height: 60px; }
+.office-menu-body { border: 1px solid var(--edge); border-radius: 22px; padding: 1rem; }
+.notice { position: sticky; top: 0; z-index: 10; padding: .55rem 1rem; background: var(--soft); color: var(--ink); border-bottom: 1px solid var(--edge); font-size: .8rem; font-weight: 450; }
+.side-menu { position: fixed; top: 185px; left: 24px; width: 220px; display: grid; gap: .6rem; z-index: 2; }
+.side-menu button { display: flex; align-items: center; gap: .65rem; border-color: transparent; background: transparent; color: var(--muted); text-align: left; font-size: .9rem; }
+.side-menu button span { display: inline-grid; place-items: center; width: 1.4rem; font-size: 1.25rem; }
+.side-menu button[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+.side-menu button[aria-current="page"]::after { content: '✓'; margin-left: auto; }
+.side-caption { padding: 0 1rem .4rem; color: var(--muted); font-size: .8rem; }
+.side-note { font-size: .8rem; padding: 1rem; color: var(--muted); border-top: 1px solid var(--edge); margin-top: 1.5rem; }
+.side-menu .help-button, .help-button, .practice-guide .request-hint { background: var(--warm); color: var(--ink); border: 1px solid transparent; }
+.bottom-menu { display: none; }
+main, main.screen-home, main.screen-mission, main.screen-file, main.screen-folder, main.wide { max-width: 1500px; width: calc(100% - 280px); margin-left: 270px; margin-right: 0; padding: 1.5rem 1.5rem 3rem; gap: 1.25rem; }
+.page-head { gap: .65rem; margin-bottom: .25rem; }
+.page-head .kicker { font-size: .8rem; letter-spacing: .07em; }
+.home-dashboard { display: grid; grid-template-columns: minmax(0, 1fr) 330px; align-items: start; gap: 1.25rem; }
+.home-center, .home-widgets { min-width: 0; gap: 1.25rem; }
+.home-center .page-head p:last-child { color: var(--muted); }
+.resume-widget { background: var(--guide-bg); color: var(--ink); padding: 1.4rem; border: 1px solid var(--edge); border-radius: 26px; gap: .65rem; }
+.resume-widget .kicker { color: var(--ink); font-size: .9rem; }
+.resume-widget h2 { font-size: 1.4rem; }
+.resume-widget button { justify-self: start; margin-top: .3rem; }
+.mission-map > h2 { font-size: 1.4rem; }
+.mission-map .service-directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; border: 0; }
+.mission-map .service-card, .mission-map .service-card + .service-card { display: block; padding: 1.1rem; border: 1px solid var(--edge); border-radius: 24px; background: var(--surface); }
+.service-copy { display: flex; flex-direction: column; align-items: stretch; gap: .65rem; height: 100%; }
+.mission-card-heading { display: grid; gap: .8rem; }
+.service-icon { width: 2.5rem; height: 2.5rem; border-radius: 15px; background: var(--soft); color: var(--accent); }
+.service-copy p { font-size: .9rem; color: var(--muted); }
+.service-copy .service-status { font-size: .8rem; color: var(--accent); }
+.service-copy button { margin-top: auto; font-size: .8rem; min-height: 60px; padding: .6rem .8rem; }
+.mission-map .service-card.coming-soon { background: #E7EEEB; }
+.coming-soon .service-copy .service-status { color: var(--muted); }
+.coming-soon button { background: transparent; color: var(--muted); border: 0; border-radius: 0; text-decoration: underline; text-align: left; padding-inline: 0; }
+.scoreboard { background: var(--surface); color: var(--ink); border: 1px solid var(--edge); padding: 1.1rem; border-radius: 24px; }
+.scoreboard strong { color: var(--accent); }
+.scoreboard h2 { font-size: 1.1rem; }
+.scoreboard progress { accent-color: var(--accent); width: 100%; border: 1px solid var(--line); background: var(--soft); }
+.scoreboard progress::-webkit-progress-bar { background: var(--soft); }
+.scoreboard progress::-webkit-progress-value { background: var(--accent); }
+.scoreboard progress::-moz-progress-bar { background: var(--accent); }
+.scoreboard p { font-size: .8rem; }
+.home-widgets .practice-guide { display: grid; background: var(--surface); border: 1px solid var(--edge); padding: 1.2rem; border-radius: 26px; }
+.home-guide .guide-heading { display: flex; flex-direction: column; gap: .5rem; align-items: center; }
+.home-guide .cl-art { width: 8rem; height: auto; }
+.home-guide .guide-direction { background: var(--soft); border-radius: 20px 20px 20px 4px; padding: 1rem; font-size: 1rem; }
+.home-guide .guide-detail, .home-guide > button:not(.listen), .home-guide .document-sample { font-size: .8rem; }
+.listen { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.documents-widget p { font-size: .9rem; color: var(--muted); }
+.documents-widget button { font-size: .8rem; }
+.comfort-widget h2 { font-size: 1.2rem; }
+.comfort-sizes { display: flex; flex-wrap: wrap; gap: .4rem; }
+.comfort-sizes button, .comfort-contrast { font-size: .8rem; flex: 1 1 auto; padding: .5rem .7rem; }
+.comfort-widget button[aria-pressed="true"] { background: var(--soft); color: var(--ink); border: 2px solid var(--accent); }
+.comfort-widget button[aria-pressed="true"]::before { content: '✓ '; }
+.practice-workspace { gap: 1rem; }
+.practice-workspace .work-panel, .step-layout .work-panel, .step-layout .practice-guide { padding: 1.2rem; border-radius: 24px; gap: .8rem; }
+.practice-workspace .work-panel { align-content: start; }
+.practice-workspace .practice-guide { background: var(--surface); border-top: 1px solid var(--edge); }
+.sheet-header { background: var(--soft); color: var(--ink); padding: 1rem; }
+.sheet-header h2 { font-size: 1.2rem; }
+.sheet-row { padding: .8rem 1rem; }
+.sheet-row dt, .sheet-row .copy-field { font-size: .8rem; }
+.sheet-row dd { font-size: 1rem; }
+.practice-workspace .guide-direction, .practice-workspace .guide-invitation { background: var(--soft); border: 0; border-radius: 20px; }
+.practice-guide .guide-actions button, .step-layout .practice-guide button { min-height: 60px; font-size: .8rem; padding: .6rem .8rem; }
+.practice-guide .clara-title-row h2 { font-size: 1.2rem; }
+.practice-guide .guide-toggle { font-size: .8rem; }
+.practice-guide .hint-actions { gap: .6rem; }
+.choice-row { border: 1px solid var(--line); border-radius: 22px; padding: .9rem; background: var(--surface); }
+.choice-row:hover, .choice-row.hint-match { background: var(--soft); }
+.row-arrow { background: var(--soft); color: var(--accent); }
+.choice-description { font-size: .9rem; }
+.goal-note { background: var(--soft); border-color: var(--accent); border-radius: 16px; }
+.error:not(:empty), .choice-feedback:not(:empty) { background: var(--error-bg); color: var(--error); border: 1px solid var(--error); border-radius: 18px; padding: .85rem; font-size: 1rem; }
+.error:not(:empty)::before, .choice-feedback:not(:empty)::before { content: 'ⓘ '; font-weight: 700; }
+.guide-feedback:not(:empty) { background: var(--soft); color: var(--ink); border-color: var(--accent); border-radius: 18px; }
+.task-form, .work-panel > .task-form { max-width: none; }
+.field-reference, .sample-message { border-radius: 18px; padding: .8rem; }
+.field-reference strong { color: var(--ink); }
+.field-actions { gap: .65rem; }
+.field-help-actions { display: none; }
+.field:has(.error:not(:empty)) .field-help-actions { display: flex; }
+.encouragement { background: var(--soft); color: var(--ink); border-radius: 18px; padding: .7rem 1rem; font-size: .9rem; }
+.field-actions button { font-size: 1rem; }
+.work-panel .review-data { background: var(--copy-bg); border-radius: 18px; padding: 1rem; }
+.receipt .issued { border-radius: 12px; }
+.header .comfort-widget { max-width: 480px; }
+:root[data-contrast="true"] .mission-map .service-card.coming-soon { background: var(--soft); }
+:root[data-contrast="true"] :is(.card, .work-panel, .practice-guide, .receipt, .practice-sheet, .resume-widget, .scoreboard, .mission-map .service-card) { border-width: 2px; }
+:root[data-contrast="true"] :is(input, textarea, .choice-row) { border-width: 2px; }
+:root[data-contrast="true"] .header #contrast[aria-pressed="true"] { background: var(--soft); color: var(--ink); border: 2px solid var(--accent); }
+@media (max-width: 1250px) { .side-menu { width: 195px; left: 12px; } main, main.screen-home, main.screen-mission, main.screen-file, main.screen-folder, main.wide { width: calc(100% - 225px); margin-left: 220px; padding-inline: 1rem; } .home-dashboard { grid-template-columns: minmax(0, 1fr) 290px; } .mission-map .service-directory { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1000px) {
+  .side-menu { display: none; }
+  main, main.screen-home, main.screen-mission, main.screen-file, main.screen-folder, main.wide { width: 100%; margin: 0; padding: 1.25rem 1rem 6rem; }
+  .header-inner { padding: .75rem 1rem; flex-wrap: wrap; }
+  .home-dashboard { grid-template-columns: minmax(0, 1fr) 300px; }
+  .bottom-menu { position: fixed; bottom: 0; left: 0; right: 0; display: flex; justify-content: space-around; gap: .3rem; padding: .4rem .5rem max(.4rem, env(safe-area-inset-bottom)); border-top: 1px solid var(--edge); background: var(--surface); z-index: 20; }
+  .bottom-menu button { font-size: .8rem; padding: .4rem .6rem; border: 0; color: var(--muted); }
+  .bottom-menu button[aria-current] { color: var(--accent); background: var(--soft); }
+}
+@media (max-width: 700px) {
+  #home-shortcut { display: none; }
+  .header-inner .brand > div { display: block; }
+  .header-inner:has(#home-shortcut:not([hidden])) .brand > div { display: block; }
+  h1, .page-head h1, .screen-mission .page-head h1, .screen-home .page-head h1 { font-size: 1.6rem; }
+  .home-dashboard { display: flex; flex-direction: column; }
+  .home-center, .home-widgets { width: 100%; }
+  .home-widgets { display: contents; }
+  .home-guide { order: -1; }
+  .home-guide .guide-heading { flex-direction: row; }
+  .home-guide .cl-art { width: 4.5rem; }
+  .home-guide .guide-detail, .home-guide .document-sample, .home-guide > button[aria-controls="ejemplo-inicial"] { display: none; }
+  .header .quick-settings { gap: .25rem; }
+  .header .quick-settings button { font-size: .8rem; padding: .3rem .5rem; }
+  .brand { font-size: 1.5rem; }
+  .header-inner .brand { font-size: 1.5rem; }
+  .header .quick-settings { display: none; }
+  .header-inner { flex-wrap: nowrap; justify-content: space-between; }
+  .header .mark { display: none; }
+  .notice { padding: .45rem .6rem; font-size: .8rem; }
+  .mission-map .service-directory { grid-template-columns: minmax(0, 1fr); }
+  .practice-workspace .work-panel, .step-layout .work-panel, .step-layout .practice-guide { padding: 1rem; }
+  .bottom-menu button { min-width: 0; font-size: .8rem; }
+  .office-menu-body .portal-nav-inner { padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+@media print { .side-menu, .bottom-menu, .notice { display: none; } main { margin: 0 !important; width: 100% !important; } }
+
+.title-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.return-home { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); min-height: 48px; }
+.screen-end > button.primary { width: 100%; min-height: 58px; font-size: 1.2rem; font-weight: 700; padding: 14px 28px; }

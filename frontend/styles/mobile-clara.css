@@ -1,0 +1,20 @@
+.mobile-clara { display: none; }
+.side-menu .help-button, .help-button, .practice-guide .request-hint { color: var(--on-warm); }
+@media (max-width: 700px) {
+  .practice-workspace.step-layout[data-panel] > .practice-guide { display: none; }
+  .practice-workspace.step-layout.mobile-guide-open[data-panel] > .practice-guide { display: grid; }
+  .practice-workspace > .mobile-clara { display: flex; flex-direction: column; align-items: flex-end; gap: .55rem; position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: var(--clara-bottom, 94px); width: 84px; z-index: 25; }
+  .mobile-clara .clara-circle { flex: none; position: relative; width: 84px; min-width: 84px; max-width: 84px; height: 84px; padding: 0; border: 3px solid var(--accent); background: var(--soft); border-radius: 50%; box-shadow: 0 3px 12px #17292b1c; overflow: hidden; }
+  .mobile-clara .clara-circle .cl-art { width: 78px; height: 78px; max-width: none; transform: translate(0, 3px); display: block; }
+  .clara-circle-label { position: absolute; bottom: 0; left: 0; right: 0; background: var(--accent); color: var(--on-accent); text-align: center; font-size: 16px; line-height: 1.4; white-space: nowrap; }
+  .clara-bubble { flex: none; width: min(350px, calc(100vw - 32px)); max-height: min(55dvh, 440px); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); color: var(--ink); border: 2px solid var(--accent); border-radius: 24px 24px 6px 24px; padding: 1rem; gap: .6rem; box-shadow: 0 4px 20px #17292b20; }
+  .clara-bubble p { font-size: 1rem; }
+  .clara-bubble .clara-voice-status { font-size: .8rem; color: var(--muted); }
+  .clara-voice-status:empty { display: none; }
+  .clara-bubble-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .clara-bubble button { font-size: .8rem; min-height: 60px; padding: .5rem .7rem; }
+  .clara-bubble-actions button:last-child { background: var(--accent); color: var(--on-accent); }
+  main.screen-file, main.screen-mission { padding-bottom: 10rem; }
+  .practice-workspace .mobile-clara:has(.cl-art[hidden]) .clara-circle { width: 72px; height: 72px; }
+  .practice-workspace .mobile-clara:has(.cl-art[hidden]) .clara-circle-label { inset: 0; display: grid; place-items: center; }
+}

@@ -29,6 +29,7 @@
     const header = el("div", "", "page-head");
     if (context) header.append(el("p", context, "kicker"));
     if (progress) {
+      header.firstElementChild.setAttribute("aria-current", "step");
       const blocks = el("span", "", "step-blocks");
       blocks.setAttribute("aria-hidden", "true");
       for (let i = 1; i <= progress.total; i++) {
@@ -56,6 +57,8 @@
       layout.dataset.panel = "guide";
       guideHeading.focus();
       if (practice) Paso.clara.gesture("welcome");
+      Paso.hintPlayer.stop();
+      guide.querySelector(".listen")?.click();
       if (practice) Paso.access.frameStep(layout.parentElement, guideHeading);
     }, "panel-jump");
     if (practice) jump.setAttribute("aria-label", "Necesito ayuda con este paso");

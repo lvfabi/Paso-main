@@ -1,0 +1,166 @@
+/* El texto ampliado conserva su tamaño y permite crecer a la página. */
+@media (min-width: 1001px) {
+  body { grid-template-columns: 170px minmax(0, 1fr); }
+  .header-inner { padding: .3rem 1rem; gap: .6rem; }
+  .header .brand { font-size: 1.4rem; }
+  .header .mark { width: 2rem; height: 2rem; }
+  .header .quick-settings button, #office-menu summary { min-height: 48px; }
+  .notice { position: static; padding: .15rem .6rem; }
+  .side-menu { margin: .8rem .4rem 0; gap: .25rem; }
+  .side-menu button { min-height: 48px; padding: .4rem .65rem; }
+  .side-note { margin-top: .4rem; padding: .5rem; }
+  body > main:is(.screen-home, .screen-mission, .screen-file, .screen-end, .screen-folder) {
+    padding: .5rem .8rem; gap: .45rem; align-content: start;
+  }
+  :is(.screen-home, .screen-mission, .screen-file, .screen-end) h1 { font-size: 1.5rem; }
+  .page-head { margin: 0; gap: .2rem; }
+  .home-dashboard { grid-template-columns: minmax(0, 1fr) 270px; gap: .8rem; }
+  .home-center, .home-widgets { gap: .5rem; align-content: start; }
+  .home-center > .page-head .kicker { display: none; }
+  .home-center > .page-head p { font-size: .9rem; }
+  .mission-map { gap: .4rem; margin: 0; }
+  .mission-map > h2 { font-size: 1.1rem; }
+  .mission-map .service-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .mission-map .service-card, .mission-map .service-card + .service-card { padding: .65rem; border-radius: 20px; }
+  .mission-map .service-copy { display: flex; gap: .25rem; }
+  .mission-card-heading { display: flex; align-items: center; gap: .4rem; }
+  .mission-card-heading h3 { font-size: 1rem; }
+  .service-icon { width: 1.5rem; height: 1.5rem; flex: none; }
+  .service-copy p { font-size: .9rem; line-height: 1.5; }
+  .service-copy .service-status { font-size: .8rem; }
+  .service-copy button { min-height: 48px; padding: .35rem .5rem; }
+  .scoreboard { padding: .4rem .65rem; border-radius: 16px; gap: 0 .5rem; line-height: 1.5; }
+  .scoreboard h2 { font-size: .9rem; }
+  .scoreboard strong { font-size: 1rem; }
+  .scoreboard p { font-size: .8rem; }
+  .home-widgets .home-guide { padding: .6rem; gap: .35rem; }
+  .home-guide .cl-art { width: 170px; }
+  .home-guide .guide-heading { gap: .2rem; }
+  .home-guide h2 { font-size: 1.1rem; }
+  .home-guide .guide-direction { font-size: .9rem; padding: .5rem .65rem; }
+  .home-guide .guide-detail { display: none; }
+  .home-guide button { min-height: 48px; padding: .35rem .6rem; }
+  .home-extras > summary { font-size: .85rem; }
+  .resume-widget { padding: .5rem .7rem; gap: .15rem; }
+  .resume-widget > .kicker, .resume-widget > h2 { display: none; }
+  .resume-widget button { min-height: 48px; padding: .3rem .6rem; }
+  .encouragement { padding: .25rem .6rem; font-size: .85rem; }
+  .screen-mission .page-head, .screen-file .page-head {
+    display: grid; gap: .2rem; padding: 0;
+  }
+  .title-navigation { flex-wrap: nowrap; gap: .7rem; }
+  .title-navigation .return-home { flex: none; min-height: 48px; padding: .3rem .65rem; font-size: .9rem; }
+  .page-head .kicker { order: 1; font-size: .8rem; }
+  .practice-workspace.step-layout {
+    display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr) minmax(0, .95fr);
+    grid-template-areas: "sheet task guide"; gap: .6rem; align-items: start;
+  }
+  .practice-workspace > .practice-sheet { display: block; grid-area: sheet; }
+  .practice-workspace > .work-panel { grid-area: task; }
+  .practice-workspace > .practice-guide { grid-area: guide; }
+  .practice-workspace .work-panel { padding: .7rem .8rem; align-content: start; gap: .5rem; }
+  .work-panel > h2 { font-size: 1.15rem; }
+  .practice-workspace .practice-guide {
+    padding: .6rem; gap: .35rem; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-areas: "title title" "speech art" "listen listen";
+  }
+  .practice-workspace .clara-title-row h2 { font-size: 1rem; }
+  .practice-workspace .cl-art { width: 100%; }
+  .practice-workspace .guide-direction, .practice-workspace .guide-feedback:not(:empty) {
+    padding: .45rem; font-size: .9rem; line-height: 1.5;
+  }
+  .practice-workspace .guide-toggle { display: block; }
+  .practice-workspace .clara-title-row .panel-jump { display: none; }
+  .practice-workspace .hint-actions { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+  .practice-workspace .practice-guide button { min-height: 48px; padding: .3rem .6rem; }
+  .practice-workspace .sheet-header { padding: .45rem .6rem; }
+  .sheet-header h2 { font-size: 1.1rem; }
+  .practice-workspace .sheet-row { padding: .35rem .6rem; }
+  .practice-workspace .sheet-row dd { font-size: .95rem; }
+  .practice-workspace .copy-control button { min-height: 48px; padding: .25rem .35rem; }
+  .practice-workspace .task-form { gap: .4rem; }
+  .practice-workspace .field-reference, .practice-workspace .sample-message { display: none; }
+  .practice-workspace input { min-height: 56px; padding: .65rem; }
+  .practice-workspace .field-actions { gap: .3rem; }
+  .practice-workspace .field-actions button { min-height: 48px; padding: .45rem .65rem; }
+  .practice-workspace .choice-row { padding: .4rem .6rem; min-height: 48px; }
+  .choice-description { font-size: .85rem; line-height: 1.5; }
+  .practice-workspace .review-data { padding: .5rem; }
+  .receipt { padding: .6rem; gap: .4rem; }
+  .receipt h2 { font-size: 1.1rem; }
+  .practice-workspace.guide-collapsed { grid-template-columns: minmax(0, .95fr) minmax(0, 1.6fr) auto; grid-template-areas: "sheet task restore"; }
+  .screen-end { max-width: 56rem; }
+  .screen-end > .primary { padding-block: .7rem; }
+}
+@media (min-width: 1001px) {
+  .mission-map > h2, .encouragement {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .mission-map > .search-status:empty { display: none; }
+  .home-center .mission-map { gap: 0; }
+}
+@media (min-width: 1001px) {
+  .side-menu button { font-size: .85rem; padding-inline: .35rem; gap: .3rem; }
+  .side-menu button span { width: 1rem; flex: none; }
+}
+@media (min-width: 1001px) {
+  .home-guide:has(.primary) .cl-art { width: 145px; }
+}
+@media (min-width: 1001px) {
+  .screen-mission .page-head, .screen-file .page-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .35rem .8rem; }
+  .page-head .title-navigation { flex: 1 1 auto; }
+  .page-head .kicker { flex: 0 1 auto; margin-inline-start: auto; }
+  .home-center, .home-widgets { gap: .4rem; }
+  .mission-map .service-card, .mission-map .service-card + .service-card { padding-block: .5rem; }
+  .scoreboard { padding-block: .3rem; }
+  .header { position: sticky; top: 0; z-index: 50; }
+  .notice { position: sticky; top: var(--header-height, 81px); z-index: 40; }
+}
+@media (min-width: 1001px) {
+  body { min-height: 100dvh; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  body > .header { grid-row: 1; }
+  body > .notice { grid-row: 2; }
+  body > .side-menu, body > main#contenido { grid-row: 3; }
+  body > .practice-footer { grid-column: 1 / -1; grid-row: 4; padding: .1rem .8rem; }
+}
+.practice-footer { font-size: .85rem; line-height: 1.5; background: var(--page); border: 0; text-align: center; }
+@media (max-width: 1000px) {
+  .practice-footer { padding: .5rem 1rem 6rem; }
+}
+@media (min-width: 1001px) {
+  body.sidebar-pinned > main#contenido.screen-home { width: min(100%, 1120px); justify-self: center; }
+  .home-dashboard { gap: 1rem; }
+  .screen-end .title-navigation { justify-content: center; }
+  body > main#contenido.screen-end { width: min(100%, 1120px); justify-self: center; max-width: none; gap: .65rem; }
+  .result-layout { gap: 1rem; grid-template-columns: minmax(0, 1fr) 300px; max-width: 960px; }
+  .result-card { padding: .8rem; gap: .5rem; }
+  .result-card .points-award { min-height: 8rem; width: 11rem; }
+  .result-card .points-award strong { font-size: 2.4rem; }
+  .result-card .result-links { gap: .4rem; }
+  .result-card .autonomy-card { padding: .5rem; }
+  .result-card .autonomy-card h2 { font-size: 1rem; }
+  .result-card .autonomy-card p { font-size: .85rem; }
+  .result-guide { padding: .65rem; gap: .35rem; }
+  .result-guide h2 { font-size: 1.1rem; }
+  .result-guide .cl-art { width: 120px; }
+  .result-guide .guide-heading { gap: .2rem; }
+  .result-guide .guide-direction { font-size: .9rem; line-height: 1.5; }
+  .result-guide button { min-height: 48px; padding: .3rem .6rem; font-size: .9rem; }
+}
+@media (min-width: 1001px) {
+  .result-card .points-award span { font-size: .8rem; line-height: 1.5; }
+  .result-card .points-award { padding: .5rem; }
+  .result-card > .card:not(.autonomy-card) { padding: .45rem; font-size: .9rem; }
+  .result-card > button:not(.primary), .result-links button { min-height: 48px; padding-block: .35rem; font-size: .85rem; }
+  .result-card > [role="status"]:empty { display: none; }
+  .result-card .result-links { padding-top: .35rem; }
+}
+@media (min-width: 1001px) {
+  body.sidebar-pinned > main#contenido.screen-home { align-self: stretch; align-content: center; }
+  .result-guide.practice-guide .hint-actions { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1001px) {
+  .page-head .title-navigation { flex: 1 1 0; min-width: 0; }
+  .page-head .title-navigation h1 { font-size: 1.35rem; min-width: 0; }
+}

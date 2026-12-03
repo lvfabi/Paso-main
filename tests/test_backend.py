@@ -88,3 +88,26 @@ class VariantTests(unittest.TestCase):
         self.assertIn("guion", baseline["message"])
         with patch("backend.provider.request_json", AsyncMock(return_value='{"message":"Instrucción ajena"}')):
             self.assertEqual(self.client.post("/api/hint", json=data).json(), baseline)
+
+    def test_progressive_hint_fallback(self):
+        payload = dict(level=2, step_id="formulario", skill_id="completar_formulario", field="correo",
+                       expected_value="practica01@example.com", user_input="practica01@examplecom",
+                       incorrect_count=1, seconds_idle=5)
+        messages = []
+        with patch("backend.provider.request_json", AsyncMock(side_effect=TimeoutError)):
+            for tier in (1, 2, 3):
+                hint = self.client.post("/api/hint", json=dict(payload, hints_used=tier,
+                                        previous_hint=messages[-1] if messages else None)).json()
+                self.assertEqual(hint["origin"], "reviewed_fallback")
+                messages.append(hint["message"])
+        self.assertEqual(len(set(messages)), 3)
+        self.assertIn(payload["expected_value"], messages[-1])
+
+    def test_extra_space_in_practice_document(self):
+        data = dict(level=2, step_id="formulario", skill_id="completar_formulario", field="documento",
+                    expected_value="DEMO-2401", user_input="DEMO-24 01", hints_used=2, incorrect_count=1, seconds_idle=0)
+        with patch("backend.provider.request_json", AsyncMock(side_effect=TimeoutError)):
+            response = self.client.post("/api/hint", json=data)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("espacio de más", response.json()["message"])
+        self.assertNotIn("posición", response.text)

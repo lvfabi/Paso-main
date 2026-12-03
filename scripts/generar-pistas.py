@@ -16,10 +16,21 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = """
 global.window = global;
 require('./frontend/js/config.js');
+require('./frontend/js/data/household.js');
 require('./frontend/js/data/mission.js');
 require('./frontend/js/data/guidance.js');
 const { mission, guidance } = Paso;
-const catalog = {};
+const catalog = { "bienvenida-indicacion": guidance.greeting };
+for (const id of ["certificados", "hogar"]) {
+  const scenario = mission.setup(1, null, id);
+  for (const field of Object.keys(scenario.expected)) {
+    catalog["campo-" + field + "-indicacion"] = guidance.fieldDirection(mission.fieldLabel(scenario, field));
+  }
+}
+for (const [key, guide] of Object.entries(guidance.resultGuides)) {
+  catalog["cierre-" + key + "-indicacion"] = guide.direction;
+  guide.hints.forEach((hint, index) => { catalog["cierre-" + key + "-" + (index + 1)] = hint; });
+}
 function add(key, scenario) {
   const guide = guidance.forStep(key, scenario);
   catalog[guide.audioGroup + '-indicacion'] = guide.direction;

@@ -5,7 +5,7 @@
     cancel?.();
   }
 
-  function play(group, tier, update, { reportEnd = false } = {}) {
+  function play(group, tier, update, fallbackText) {
     stop();
     const audio = document.createElement("audio");
     let active = true;
@@ -15,11 +15,12 @@
       cancel = null;
       audio.onplaying = audio.onended = audio.onerror = null;
       audio.pause();
-      update(state);
+      if (state === "error" && fallbackText) read(fallbackText, update);
+      else update(state);
     }
     cancel = () => finish("idle");
     audio.onplaying = () => { if (active) update("playing"); };
-    audio.onended = () => finish(reportEnd ? "ended" : "idle");
+    audio.onended = () => finish("idle");
     audio.onerror = () => finish("error");
     update("loading");
     audio.src = "audio/" + group + "-" + tier + ".mp3";
@@ -31,27 +32,44 @@
     }
   }
 
-  function read(text, update, { reportEnd = false } = {}) {
+  function read(text, update) {
     stop();
     const synth = window.speechSynthesis;
-    const voices = synth?.getVoices().filter(voice => voice.localService && /^es($|[-_])/i.test(voice.lang)) ?? [];
-    const voice = voices.find(v => v.lang === "es-CL") ?? voices[0];
-    if (!voice || !window.SpeechSynthesisUtterance) { update("error"); return; }
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.voice = voice;
-    speech.lang = voice.lang;
-    speech.rate = 0.9;
+    if (!synth || !window.SpeechSynthesisUtterance) { update("error"); return; }
+    let active = true, timer, speech;
     const finish = state => {
-      speech.onstart = speech.onend = speech.onerror = null;
+      if (!active) return;
+      active = false;
+      clearTimeout(timer);
+      synth.removeEventListener?.("voiceschanged", ready);
+      if (speech) speech.onstart = speech.onend = speech.onerror = null;
       cancel = null;
       update(state);
     };
     cancel = () => { finish("idle"); synth.cancel(); };
-    speech.onstart = () => update("playing");
-    speech.onend = () => finish(reportEnd ? "ended" : "idle");
-    speech.onerror = () => finish("error");
+    function ready() {
+      if (!active || speech) return;
+      clearTimeout(timer);
+      synth.removeEventListener?.("voiceschanged", ready);
+      const voices = synth.getVoices().filter(voice => /^es[-_]/i.test(voice.lang));
+      const voice = voices.find(v => /^es[-_]CL$/i.test(v.lang)) ?? voices.find(v => v.localService) ?? voices[0];
+      speech = new SpeechSynthesisUtterance(text);
+      if (voice) speech.voice = voice;
+      speech.lang = voice?.lang || "es-CL";
+      speech.rate = .9;
+      speech.onstart = () => { if (active) update("playing"); };
+      speech.onend = () => finish("idle");
+      speech.onerror = () => finish("error");
+      try { synth.resume?.(); synth.speak(speech); } catch { finish("error"); }
+    }
     update("loading");
-    try { synth.speak(speech); } catch { finish("error"); }
+    if (synth.getVoices().length) ready();
+    else {
+      synth.addEventListener?.("voiceschanged", ready);
+      // Some mobile engines expose no voices until first use. Let the device
+      // choose its default Spanish voice instead of refusing to speak.
+      timer = setTimeout(ready, 500);
+    }
   }
 
   window.addEventListener("pagehide", stop);

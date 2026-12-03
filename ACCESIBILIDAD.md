@@ -49,3 +49,41 @@ En la actualización de pistas por intento se comprobó en Chromium el recorrido
 | Distribución del mapa | Chromium, a 1280 px las cuatro tarjetas forman dos filas de dos. A 320 y 360 px caben sin desplazamiento horizontal. | En celular se recorre la lista verticalmente para mantener el tamaño de lectura. |
 | Vistas previas | En DOM simulado, Salud y Banco Seguro muestran cuatro pasos. Volver al mapa devuelve el foco al botón que abrió el recorrido. | Pendiente probar con lector de pantalla y participantes. |
 | Comprobante de luz | Chromium cargó los recursos locales desde el origen de prueba. Se activaron las acciones con teclado y se comprobó el contenido del TXT descargado, incluido el importe de práctica y el número de operación. | La navegación directa a file:// en este Chromium quedó bloqueada por la configuración del navegador. |
+
+## Integración del diseño de version-gabo
+
+Se ejecutaron de nuevo las 64 comprobaciones de contraste de tokens, las 12 pruebas del motor, las 16 de DOM y las 11 del backend. En Chromium se comprobó el regreso al mapa y la recuperación del código escrito. Los anchos 1280, 700, 360 y 320 px quedaron sin desplazamiento horizontal en la verificación. La nueva portada mide 1677 px de alto a 1366 × 768 y requiere desplazamiento vertical. Las comprobaciones anteriores de ausencia de scroll corresponden al diseño previo. Las pruebas visuales adicionales aportadas por version-gabo quedan pendientes de ejecutar en esta integración.
+
+## Ajuste compacto del diseño de Gabriel
+
+La prueba test_laptop_missions_fit pasó en Chromium. Completa los tres niveles de Hogar y Certificados a 1280 × 720 y 1366 × 768. Comprueba la altura total del documento en cada paso, con las tres pistas del segundo dato y al regresar al mapa. En esas condiciones cabe sin desplazamiento vertical. Abrir detalles, el resumen o ampliar el texto puede necesitar desplazamiento.
+
+La comprobación adicional de texto a 150 % y 200 % en el formulario de luz conservó el campo visible y sin desbordamiento horizontal. Los controles de accesibilidad y documentos del inicio se reúnen en un desplegable. El lector de pantalla y el teclado virtual en dispositivos físicos siguen pendientes.
+
+Pasaron nuevamente 12 pruebas del motor, 16 de DOM y 64 pares de contraste. Los valores de referencia, errores y lógica del formulario de luz coinciden con version-gabo. Se conservaron el dibujo de Clara, Lexend local y la paleta verde.
+
+## Barra lateral plegable
+
+En Chromium se verificaron Inicio, tres niveles de ambas misiones, pistas y regreso al mapa a 1280 × 720 y 1366 × 768, sin scroll vertical con tamaño normal. La barra ocupa 200 px en el Inicio y desaparece del espacio de trabajo durante el recorrido. El título, el regreso al Inicio y el progreso comparten una fila en escritorio.
+
+El menú superpuesto usa dialog modal nativo. La prueba comprueba que al abrirlo se conserva el ancho de las tres columnas, que Escape lo cierra y que el foco vuelve al control de apertura. Regresar al mapa y retomar conserva el código escrito. Se comprobó que al ampliar texto el campo sigue accesible y que a 320 y 360 px no aparece scroll horizontal. El buscador se trasladó al menú superior. Queda pendiente la comprobación con lector de pantalla.
+
+Las 12 pruebas de motor, 16 de DOM y 64 pares de contraste pasaron. También pasaron las dos pruebas de Chromium de barra lateral y recorrido de laptop.
+
+## Referencia dentro del formulario de luz y pie de página
+
+La verificación y el formulario de Hogar muestran el dato ficticio en un recuadro junto al campo dentro de la tarjeta central, siguiendo la distribución observada en version-gabo. La ficha izquierda se oculta en estos pasos de escritorio. Las pistas, evaluación y registro conservan el comportamiento previo.
+
+El mensaje de ánimo se trasladó desde la barra lateral a un pie de página en el flujo del documento. La prueba de laptop verifica en los tres niveles el valor de referencia, su visibilidad y la ausencia de scroll en ambas resoluciones.
+
+## Inicio centrado y acompañamiento al cerrar niveles
+
+Se limitó el ancho del Inicio en escritorio a 1120 px y se centró su contenido. El cierre usa una tarjeta de puntuación y una acción principal centradas, con Clara en una tarjeta adyacente. El detalle de los indicadores de Aplicar puede desplegarse. Cada cierre ofrece tres indicaciones revisadas y audio local, sin contabilizarlas como ayudas de la misión.
+
+Las pruebas de DOM verifican la presencia de Clara y que consultar sus indicaciones de cierre conserva el puntaje. Las pruebas de Chromium comprueban el centrado del botón y los puntos, la presencia del retrato y los tres niveles de ambas misiones sin scroll con texto normal en las dos resoluciones de laptop. En el cierre se comprobó el reflujo sin scroll horizontal a 320 y 360 px y con texto ampliado al 200 %. No se ha evaluado esta distribución con participantes ni lector de pantalla.
+
+## Resumen visual y restauración del formulario de luz
+
+El resumen incorpora seis indicadores, tarjetas por nivel, avance con progress y ayudas con meter. Ambos incluyen rótulos y cifras, y los pasos tienen estados escritos. Los detalles técnicos y el historial están en desplegables. El reporte copiado conserva el contenido completo. Se comprobó el respaldo de selección manual cuando el portapapeles no está disponible y la visibilidad del historial al imprimir en Chromium.
+
+La prueba de DOM verifica que los totales incluyen repeticiones y el avance por nivel usa el último intento. En Chromium se comprobó el reflujo del resumen a 320 y 360 px. El formulario de luz se restauró a ficha izquierda, campo central y Clara derecha en escritorio. El resumen largo permite desplazarse. La captura del informe usa datos del modo equipo y lo indica visiblemente. Sigue pendiente una prueba con lector de pantalla.

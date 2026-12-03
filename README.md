@@ -1,33 +1,25 @@
 # Paso
 
-## Probar la consulta de tramo
-
-**Ayuda de Clara.** Pulse su retrato en la esquina inferior derecha para leer la indicación de la pantalla, escucharla o pedir una pista. En la consulta de tramo, Clara lee la corrección si el dispositivo dispone de voz en español. La corrección también queda escrita junto a las opciones.
-
-Abra `frontend/index.html` o inicie FastAPI con los comandos de este documento. Seleccione **Salud → Practicar consulta de tramo**. Entre por **Ir a Mi Fonasa**, continúe con la **ClaveÚnica de práctica** y abra **Mi información de afiliación** para leer el tramo de Rosa. El acceso está inspirado en la ruta pública de Mi Fonasa y el menú autenticado es una representación didáctica. Para ver cómo interviene Clara, elija **Mis bonos** dentro del área personal. El acceso de práctica usa el perfil preparado de Rosa y funciona con archivos locales.
-
 Paso es un videojuego educativo para personas mayores en Chile. Ofrece un espacio para practicar cómo encontrar un servicio, usar un código, completar y revisar datos y reconocer el resultado. La falta de espacios de práctica es la hipótesis de trabajo del proyecto.
 
 El mapa ofrece dos misiones de seis pasos y tres niveles. **Pensión y Certificados** permite obtener un certificado ficticio de taller. **Cuentas del Hogar** permite pagar una boleta de luz simulada y guardar un comprobante de texto. **Salud** y **Banco Seguro** ofrecen una vista previa de cuatro acciones. Todo el recorrido funciona con datos ficticios.
 
-Para probar Hogar, elija **Practicar pago de luz**, seleccione **Luz eléctrica** y siga la ficha. En Practicar deberá corregir el guion del número de cliente. En Aplicar cambian la boleta, el código y el perfil, y deberá corregir el punto del correo. Al final de cada nivel puede continuar o elegir **Volver al mapa de misiones**. El mapa permite alternar entre las prácticas conservando sus borradores y resultados hasta la recarga.
+Para probar Hogar, elija **Practicar pago de luz**, seleccione **Luz eléctrica** y siga la ficha. En Practicar deberá corregir el guion del número de cliente. En Aplicar cambian la boleta, el código y el perfil, y deberá corregir el punto del correo. Al final de cada nivel puede continuar o elegir **← Volver al inicio**. El mapa permite alternar entre las prácticas conservando sus borradores y resultados hasta la recarga.
 
 **Puntos de Autonomía.** Cada intento de paso completado suma 10 puntos y cada corrección registrada suma 20. Completar los seis pasos de Aplicar suma un bono de 30 por recorrido si no se pidió ninguna pista o si Clara estaba oculta al completar cada paso. Repetir permite seguir sumando. El contador del mapa cuenta cada misión una sola vez al terminar Aplicar. Los rangos del juego son Explorador (0–99), Practicante (100–249) y Autónomo (250 o más). Describen la actividad en el juego. Evaluar autonomía en un portal real requeriría otro estudio.
 
 ## Abrir sin conexión
 
-La portada presenta cuatro áreas: Salud, Pensión, Banco y Hogar. Solo Salud está habilitada y ofrece la práctica de consulta de tramo. Pensión, Banco y Hogar están deshabilitadas y los certificados quedaron en pausa, sin acceso desde la portada. Quedan en preparación la revisión y copia de bonos, la compra simulada de un bono y la devolución. Los campos, las rutas autenticadas y el canal de devolución se contrastarán con capturas antes de construir los formularios. El acceso público documentado de Mi Fonasa utiliza ClaveÚnica. La práctica de Salud usa un perfil de ejemplo y no otorga puntos. El objetivo es practicar acciones en un portal simulado con información ficticia.
-
-El catálogo y los recorridos propuestos están en `frontend/js/data/areas.js`; la portada y preparación de Salud, en `frontend/js/screens/dashboard.js`. La prueba opcional `node tests/journey-browser.cjs` utiliza Playwright y un Chrome local (o `CHROMIUM_PATH`); `PASO_SCREENSHOTS` permite guardar capturas de revisión. El recorrido de certificados descrito a continuación se conserva como código anterior y no está disponible desde la portada actual.
-
 Desde la carpeta clonada de Paso-main, abra `frontend/index.html` en su navegador. Mantenga las carpetas `styles`, `js`, `assets` y `audio` junto al archivo. Para actualizar desde la terminal de VS Code en esa carpeta, ejecute `git pull --ff-only` y recargue la página.
 
-1. En el directorio, elija **Ver ficha de certificados** y luego **Iniciar solicitud**.
+1. En el directorio, elija **Practicar certificados** y luego **Iniciar solicitud**.
 2. En **Seleccione un certificado**, compare la palabra destacada en el objetivo con las opciones. La segunda pista nombra el título exacto del nivel.
-3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Dato anterior** permiten recorrer la ficha. **A−**, **A+** y **Contraste** están en la cabecera. Para repetir el paso, abra **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
-4. Para escuchar a **Clara**, abra **Necesito ayuda** si usa una pantalla estrecha y pulse **Escuchar a Clara**. Puede detenerla, volver a escucharla o usar **Dame una pista** para avanzar a la siguiente. **Ocultar ayuda** recupera el campo o la opción donde estaba. Desde la segunda pista se ofrecen un ejemplo y **Ver otra explicación**. Puede leer el texto y pulsar **Escuchar a Clara**. En **Menú**, **Sin movimiento** y **Ocultar a Clara** mantienen disponible el texto. Los 55 audios locales usan Copihue, una voz sintética femenina de español chileno.
+3. En **Datos del solicitante**, lea el recuadro **Copie este dato** y complete el campo. **Siguiente dato** y **Volver un paso** permiten recorrer la ficha. **Ver más cómodo** ofrece tres tamaños y **Contraste** activa la paleta oscura en verdes. Estos controles también están en **Menú**. Al terminar el correo, **Comprobar información** abre la revisión.
+4. Clara utiliza la bienvenida y las indicaciones de cada campo de los 78 audios locales de Copihue. **Dame una pista** y **Otra pista** avanzan por tres grados de ayuda por campo y reproducen la indicación. **Escuchar a Clara** permite repetirla o detenerla. En celular, Clara aparece en un círculo sobre la barra inferior: los errores abren la corrección y activan la lectura, y el mensaje se cierra un segundo después del audio. Lo escrito y la corrección junto al campo se conservan. Puede volver a abrir el mensaje y elegir **Ver más ayuda**. La lectura de mensajes variables depende de la voz disponible en el dispositivo. **Sin movimiento** y **Ocultar a Clara** siguen disponibles en **Menú**.
 
-**Mis solicitudes** permite consultar el borrador o descargar los comprobantes emitidos. [Ver el mapa de misiones](docs/capturas/mapa-de-misiones.png) **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Distribución del nivel Practicar](docs/capturas/distribucion-practicar.png) · [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
+**← Volver al inicio** o el logo **Paso** permiten volver al mapa y retomar el borrador. La tarjeta de bienvenida reproduce un saludo local en español de Chile. Cada campo tiene tres grados de ayuda: orientación, corrección guiada y ejemplo literal.
+
+**Mis documentos** permite consultar el borrador o descargar los comprobantes emitidos. [Ver el mapa de misiones](docs/capturas/mapa-de-misiones.png) **Retomar mi práctica** vuelve al punto en que estaba. El recorrido usa scripts clásicos y contenido local. En el modo de archivo, el refuerzo usa el catálogo revisado y la voz lee los MP3 de la carpeta local. [Distribución del nivel Practicar](docs/capturas/distribucion-practicar.png) · [Paso 3 en escritorio](docs/capturas/pista-certificado.png) · [Paso 4 en celular](docs/capturas/dato-de-practica.png)
 
 ## Iniciar con el backend
 
@@ -79,6 +71,10 @@ Use el enlace **Menú → Modo equipo** o agregue `#equipo` a la dirección. Pue
 
 Para alojamiento estático puede publicar únicamente `frontend/` en un servidor HTTP de archivos o un host de páginas estáticas. El catálogo revisado funciona igual en ese alojamiento. La variante conectada requiere un proceso FastAPI y credenciales del lado servidor. La entrega es para ejecución local.
 
+## Diseño de la interfaz
+
+La rama `clara-inicio-pistas` incorpora el diseño de `version-gabo`. Usa Lexend desde un archivo local, tonos verdes, tarjetas redondeadas, navegación lateral y una barra inferior para celular. Conserva las dos misiones jugables, sus métricas, los datos ficticios y el botón de regreso junto al título. La distribución compacta cabe a 1280 × 720 y 1366 × 768 con texto normal, incluidas las dos misiones en sus tres niveles. Al ampliar el texto, abrir detalles o consultar el resumen se permite desplazamiento vertical. El formulario de luz vuelve a mostrar la ficha a la izquierda, el campo en el centro y Clara a la derecha en escritorio. Se conservan Copiar, Pegar y los datos ficticios. [Formulario de luz](docs/capturas/formulario-luz.png) Los recursos permanecen disponibles sin conexión.
+
 ## Arquitectura y archivos
 
 HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se cargan en orden bajo `Paso`. El motor no usa el DOM. La sesión, los ajustes y los intentos viven en memoria. [Arquitectura](ARQUITECTURE.md) · [Plan](PLAN.md)
@@ -101,7 +97,7 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/styles/workspace.css | Ficha a la izquierda, trámite al centro, Clara a la derecha y ayudas al pie cuando caben | Pantalla de misión y componentes de práctica | Cambia la distribución adaptable |
 | frontend/styles/practice.css | Dato destacado, guía en una columna y personaje con movimiento opcional | Formulario y guía | Cambian los pasos, la distribución o los gestos del retrato |
 | frontend/audio/CREDITOS.md | Licencia de la voz y regeneración de los clips | Pistas y herramienta de edición | Cambia la voz o el procedimiento |
-| frontend/audio/*.mp3 | 55 clips generados con pistas y explicaciones | Guía y reproductor | Cambia una pista o una variante de documento |
+| frontend/audio/*.mp3 | 78 clips generados con la bienvenida, pistas y explicaciones | Guía y reproductor | Cambia una pista o una variante de documento |
 | frontend/js/config.js | Plazo del cliente y ajustes | Accesibilidad y proveedor | Cambia la escala de texto |
 | frontend/js/main.js | Composición, pantallas y sesiones | Motor y pantallas | Cambia una transición |
 | frontend/js/data/hints.js | Prepara señales, filtra valores de práctica y explica diferencias localmente | Motor y proveedor de escenarios | Se amplían perfiles o diagnósticos |
@@ -128,6 +124,8 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | frontend/js/screens/home.js | Mapa de cuatro áreas, marcador, vistas previas y buscador | Controlador | Cambia el inicio |
 | frontend/js/screens/office.js | Ficha de servicio, comprobante y carpeta de solicitudes | Motor y comprobantes | Cambia la presentación de una solicitud |
 | frontend/js/screens/mission.js | Seis pasos y refuerzo | Motor, contenido y componentes | Se agrega un control de práctica |
+| frontend/js/screens/summary.js | Indicadores, avance visual y detalles desplegables del resumen | Servicio de resumen, métricas y controlador | Cambia la lectura o exportación del reporte |
+| frontend/styles/summary.css | Tarjetas, barras, reflujo e impresión del resumen | Pantalla de resumen y paleta | Cambia el diseño del informe |
 | frontend/js/screens/results.js | Recomendación, cierre y resumen | Adaptación y proveedor | Cambian acciones posteriores al nivel |
 | frontend/js/screens/team.js | Navegación y datos de demo | Motor y controlador | Cambia el caso de muestra |
 | backend/main.py | API y servicio estático | FastAPI, contratos y escenarios | Cambia una ruta |
@@ -142,6 +140,18 @@ HTML y CSS contienen la interfaz base. Los módulos JavaScript clásicos se carg
 | tests/dom-tests.cjs | Recorrido y respaldo en DOM simulado | Interfaz y servicios | Cambia el flujo principal |
 | tests/practica_browser.py | Teclado, descarga, reflujo y reproducción en Chromium | Archivos distribuidos en frontend | Cambian los controles o la navegación |
 | tests/test_backend.py | Contrato, servicio y respaldo | FastAPI y escenarios | Cambia el contrato |
+| frontend/assets/fonts/Lexend.ttf | Fuente incluida para uso local | friendly.css | Cambia la tipografía |
+| frontend/assets/fonts/OFL.txt | Licencia de Lexend | Fuente local | Cambia el archivo tipográfico |
+| frontend/styles/friendly.css | Paleta, tipografía, tarjetas y navegación adaptable | Pantallas, tokens y componentes | Cambia la presentación general |
+| frontend/styles/laptop.css | Ajusta el diseño de Gabriel para laptop con texto normal | Pantallas de inicio, misión y resultados | Cambian tamaños, contenido o distribución de escritorio |
+| frontend/styles/companion.css | Distribución del retrato y gestos de Clara | Guía y retrato | Cambia el espacio de acompañamiento |
+| frontend/styles/mobile-clara.css | Burbuja y retrato de Clara en celular | mobile-clara.js | Cambia la ayuda móvil |
+| frontend/js/ui/sidebar.js | Barra plegable en el Inicio y menú superpuesto durante la práctica | Controlador, navegación y diálogo nativo | Cambian el foco o el comportamiento del menú |
+| frontend/js/ui/mobile-clara.js | Apertura, foco, voz y cierre de la burbuja móvil | Guía, espacio de práctica y reproductor | Cambia la interacción móvil |
+| tests/friendly-browser.cjs | Comprobación opcional del nuevo diseño | Interfaz y Playwright | Cambian navegación o contraste |
+| tests/companion-browser.cjs | Comprobación opcional del retrato y la distribución | Clara y Playwright | Cambia la composición |
+| tests/mobile-clara-browser.cjs | Comprobación opcional de ayuda móvil | Clara móvil y Playwright | Cambia la burbuja |
+| tests/audio-browser.cjs | Comprobación opcional del respaldo de voz | Reproductor y Playwright | Cambia la reproducción |
 | .git/, .venv/, __pycache__/ | Metadatos y archivos generados | Git y Python | Los mantiene cada herramienta |
 
 - Para cambiar la instrucción de verificación, edite `prompt` en `mission.js`. Los ejemplos y pistas de la guía están en `guidance.js`. Si edita una pista, regenere sus MP3 y ejecute las pruebas de interfaz. [Instrucciones de voz](frontend/audio/CREDITOS.md)
@@ -173,3 +183,22 @@ El indicador de autonomía suma las pistas, las demás ayudas y los errores de t
 En Practicar, llegue al correo precargado y pulse **Dame una pista**, o compruebe dos veces el dato sin corregirlo. Clara señala el punto que falta antes de «com» y muestra el motivo y el origen. **Copiar** toma el dato de la ficha. **Pegar** usa la última copia de esta sesión aunque el navegador deniegue el permiso del portapapeles. Una copia enviada al portapapeles del dispositivo puede seguir disponible después de cerrar Paso.
 
 El navegador mantiene el último valor del intento y la hora de actividad en memoria. Al pedir ayuda envía únicamente coincidencias literales con el catálogo ficticio, junto con el paso, los conteos y los segundos desde la última actividad. Ante errores repetidos se usa la pausa inmediatamente anterior al envío. Una entrada libre se compara en el dispositivo. El tiempo solo aporta contexto para la pista. Los MP3 de indicaciones y pistas generales se distribuyen con Paso. El diagnóstico variable se lee con una voz española local cuando el dispositivo la ofrece; el texto sigue visible si falta esa voz.
+
+Para comprobar el ajuste de laptop con Chromium y Playwright disponibles, ejecute el comando siguiente. Recorre Hogar y Certificados en sus tres niveles a ambas resoluciones, abre las tres pistas del segundo dato y vuelve al mapa con progreso.
+
+    python tests/practica_browser.py PracticeBrowserTests.test_laptop_missions_fit -v
+
+
+La barra del Inicio ocupa 200 px en escritorio. Puede plegarla con **Plegar barra** o **Ocultar barra**. Al entrar en una práctica se retrae automáticamente. **Mostrar barra** abre un panel superpuesto durante el recorrido. Puede cerrarlo con **Cerrar menú** o Escape. El cierre devuelve el foco al botón que lo abrió. El buscador del mapa está dentro del menú superior, junto a documentos y ajustes. La práctica conserva el borrador al volver al Inicio.
+
+La prueba de laptop incluye ahora el menú superpuesto. Para verificar también apertura, cierre con Escape y conservación del formulario, ejecute:
+
+    python tests/practica_browser.py PracticeBrowserTests.test_sidebar_drawer PracticeBrowserTests.test_laptop_missions_fit -v
+
+El mensaje Puede volver a intentar. Aquí aprendemos con calma aparece al pie de la página, fuera de la barra lateral.
+
+
+El Inicio limita el contenido a 1120 px y lo centra en escritorio. Al terminar un nivel, la puntuación aparece en una tarjeta compacta junto a Clara. El botón para continuar queda centrado dentro de la tarjeta. Clara explica las opciones del cierre y ofrece tres pistas de navegación con audios locales en español chileno. Estas indicaciones del cierre orientan la navegación y no se suman a las métricas de los pasos de aprendizaje. [Cierre de Conocer](docs/capturas/cierre-conocer.png) · [Inicio centrado](docs/capturas/inicio-centrado.png)
+
+
+El resumen muestra seis indicadores de sesión y tres tarjetas de nivel por misión practicada. Las barras de avance y de ayudas incluyen valores escritos y nombres accesibles. Los indicadores globales reúnen todas las repeticiones. El avance y las ayudas por nivel usan el último intento de cada paso. El detalle técnico y el historial se consultan en desplegables. Copiar e imprimir conservan el reporte completo y la copia manual sigue disponible. [Resumen visual con datos de demostración](docs/capturas/resumen-visual.png)

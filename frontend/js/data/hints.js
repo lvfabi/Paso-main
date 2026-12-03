@@ -30,7 +30,14 @@
     } else {
       Object.keys(labels).concat(["horarios", "consultas", "inscripcion", "formulario", "inicio"]).forEach(value => values.add(value));
     }
-    return values.has(data.user_input) && values.has(data.expected_value);
+    const typed = data.user_input;
+    const expected = data.expected_value;
+    if (data.field && typeof expected === "string" && values.has(expected) && typeof typed === "string") {
+      if (data.field === "correo" && typed === expected.replace("@", "")) return true;
+      if (typed.length === expected.length + 1 && [...typed].some((c, i) =>
+        c === " " && typed.slice(0, i) + typed.slice(i + 1) === expected)) return true;
+    }
+    return values.has(typed) && values.has(expected);
   }
 
   function local(data) {
@@ -45,20 +52,29 @@
     } else if (!field) {
       message = "Seleccione «" + labels[target] + "».";
       reason = value ? "Eligió «" + labels[value] + "» y el objetivo pide «" + labels[target] + "»." : "Es la opción indicada por el objetivo.";
+    } else if (value && value.trim() === target) {
+      message = "Hay un espacio sobrante al principio o al final. Bórrelo y vuelva a intentar.";
+      reason = "Hay un espacio sobrante.";
+    } else if (value && value.length > target.length && value.replace(/ /g, "") === target.replace(/ /g, "")) {
+      message = "Hay un espacio de más en el texto. Bórrelo para que quede así: «" + target + "».";
+      reason = "Hay un espacio de más.";
     } else if (field === "correo" && value === target.replace(".com", "com")) {
-      message = "Agregue un punto justo antes de «com».";
-      reason = "Falta el punto al final del correo.";
-    } else if (field === "documento" && value === target.replace("-", "")) {
-      message = "Escriba un guion entre DEMO y los números.";
-      reason = "Falta el guion del documento.";
+      message = "Falta el punto antes de «com».";
+      reason = "Revise el final del correo.";
+    } else if (field === "correo" && value === target.replace("@", "")) {
+      message = "Falta el símbolo «@» en el correo.";
+      reason = "Revise el correo de la ficha.";
+    } else if (target.includes("-") && value === target.replace("-", "")) {
+      message = "Falta el guion «-» entre las letras y los números. Debe quedar así: «" + target + "».";
+      reason = "Falta el guion.";
     } else if (!value) {
       message = "Pulse «Copiar» junto a «" + target + "» y luego «Pegar» en el campo.";
       reason = "El campo está vacío.";
     } else {
-      const index = [...target].findIndex((char, i) => char !== value[i]);
-      message = index < 0 ? "Borre lo que aparece después de «" + target + "»." :
-        "En la posición " + (index + 1) + " debe aparecer " + (target[index] === " " ? "un espacio" : "«" + target[index] + "»") + ". Compare con «" + target + "».";
-      reason = index < 0 ? "Sobran caracteres al final." : "El dato difiere de la ficha en esa posición.";
+      const area = ["documento", "cliente"].includes(field) ? "las letras y los números del final" : field === "codigo" ? "los cuatro números" : "el dato";
+      message = "Compare " + area + " con su ficha. Debe quedar «" + target + "».";
+      reason = "El dato difiere de la ficha.";
+
     }
     return { message, reason, origin: "reviewed_fallback" };
   }

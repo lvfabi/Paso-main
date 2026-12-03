@@ -1,17 +1,19 @@
 (() => {
   const { el, button } = Paso.ui;
   const services = [
-    { id: "certificados", title: "Pensión y Certificados", action: "Ver ficha de certificados", icon: "document",
-      description: "Practique buscar un servicio, ingresar un código y obtener un certificado en línea." },
+    { id: "certificados", title: "Pensión y Certificados", action: "Practicar certificados", icon: "document",
+      description: "Busque un servicio y obtenga su certificado." },
     { id: "hogar", title: "Cuentas del Hogar", action: "Practicar pago de luz", icon: "energy",
-      description: "Practique elegir su cuenta de luz, ingresar el número de cliente y reconocer el comprobante de pago." },
-    { id: "salud", title: "Salud", icon: "calendar", description: "Explore cómo pedir hora en un CESFAM o prestador de Fonasa y guardar el comprobante.",
+      description: "Pague una boleta de luz de práctica y guarde el comprobante." },
+    { id: "salud", title: "Salud", icon: "calendar", description: "Conozca los pasos para pedir hora en un CESFAM.",
       preview: ["Identificar el centro de atención y el canal de reserva disponible.", "Elegir la prestación y revisar los horarios disponibles.", "Revisar la fecha y confirmar la solicitud de hora.", "Guardar el comprobante de la reserva para la atención."] },
-    { id: "banco", title: "Banco Seguro", icon: "bank", description: "Revisar movimientos, validar un destinatario y detectar mensajes sospechosos.",
+    { id: "banco", title: "Banco Seguro", icon: "bank", description: "Revise movimientos y reconozca mensajes sospechosos.",
       preview: ["Acceder por el canal habitual del banco.", "Revisar fechas, montos y movimientos de la cuenta ficticia.", "Comparar los datos del destinatario antes de confirmar.", "Reconocer un mensaje sospechoso y consultar por el canal habitual."] }
   ];
 
   function preview(root, service, context) {
+    Paso.hintPlayer.stop();
+    Paso.sidebar.update("preview");
     root.replaceChildren();
     if (context.session.demo) root.append(el("p", "Solo demostración · Datos de demostración"));
     root.append(Paso.ui.pageHead(service.title, "Próxima misión"));
@@ -29,16 +31,18 @@
   function serviceCard(service, context, root) {
     const card = el("article", "", "card service-card");
     const info = el("div", "", "service-copy");
-    const launch = button(service.action ?? "Ver recorrido de " + service.title, () => {
+    const launch = button(service.action ?? "Ver pasos", () => {
       if (service.preview) preview(root, service, context);
       else context.openFromCatalog(service.id);
     }, service.preview ? "subtle" : "primary");
+    if (service.preview) launch.setAttribute("aria-label", "Ver pasos de " + service.title);
     launch.id = "abrir-" + service.id;
     const icon = el("span", "", "service-icon " + service.icon);
     icon.setAttribute("aria-hidden", "true");
     const header = el("div", "", "mission-card-heading");
     header.append(icon, el("h3", service.title));
-    info.append(header, el("p", service.preview ? "Próxima misión" : "Disponible · 3 niveles", "service-status"),
+    if (service.preview) card.classList.add("coming-soon");
+    info.append(header, el("p", service.preview ? "Pronto · Puede conocer el recorrido" : "Puede comenzar · 3 niveles", "service-status"),
       el("p", service.description), launch);
     card.append(info);
     return { card, service };
@@ -54,7 +58,7 @@
     progress.setAttribute("aria-label", "Avance hacia el rango Autónomo");
     progress.setAttribute("aria-valuetext", score + " puntos. El rango Autónomo se alcanza con 250.");
     panel.append(el("h2", "Puntos de Autonomía"), el("strong", score + " pts · " + Paso.metrics.rank(score)),
-      progress, el("p", count + " de 2 misiones disponibles completadas"));
+      progress, el("p", count + " de 2 misiones completadas"));
     return panel;
   }
 
@@ -106,7 +110,7 @@
     const empty = el("p", "Pruebe con otra palabra o seleccione Ver todos.", "card");
     empty.hidden = true;
 
-    const heading = el("h2", "Mapa de misiones");
+    const heading = el("h2", "¿Qué necesita hacer?");
     heading.id = "catalogo";
     heading.tabIndex = -1;
     const directory = el("section", "", "mission-map stack");
@@ -115,9 +119,18 @@
     rows.append(...entries.map(entry => entry.card));
     const finder = el("details");
     finder.append(el("summary", "Buscar en el mapa"), search(entries, status, empty));
-    directory.append(heading, rows, finder, status, empty);
-    root.append(Paso.ui.pageHead("Trámites en línea"), scoreboard(context.session), directory,
-      Paso.guide.introduction(context));
+    directory.append(heading, rows, status, empty);
+    const session = context.session;
+    const layout = el("div", "", "home-dashboard");
+    const center = el("div", "", "home-center stack");
+    const welcome = Paso.ui.pageHead("Vamos paso a paso", "SU ESPACIO DE PRÁCTICA");
+    welcome.append(el("p", "Practique con tranquilidad. Equivocarse también es aprender."));
+    center.append(welcome, scoreboard(session));
+    center.append(directory);
+    const widgets = el("aside", "", "home-widgets stack"); widgets.setAttribute("aria-label", "Su acompañamiento y sus documentos");
+    document.getElementById("catalog-tools").append(finder);
+    widgets.append(Paso.guide.introduction(context));
+    layout.append(center, widgets); root.append(layout);
   }
 
   Paso.home = home;

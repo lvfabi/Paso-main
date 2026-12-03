@@ -1,0 +1,73 @@
+/* The navigation scrolls with the page instead of remaining fixed over it. */
+@media (min-width: 1001px) {
+  body { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; }
+  body > .header, body > .notice, body > .bottom-menu { grid-column: 1 / -1; }
+  .side-menu { position: static; grid-column: 1; width: auto; margin: 1.5rem 16px 0 24px; align-self: start; }
+  body > main, body > main.screen-home, body > main.screen-mission, body > main.screen-file, body > main.screen-folder, body > main.wide { grid-column: 2; width: 100%; margin: 0; min-width: 0; }
+}
+/* Portrait and speech use the complete width, without an empty side column. */
+.practice-workspace.step-layout[data-panel] > .practice-guide { display: grid; }
+.practice-workspace.step-layout[data-panel] > .work-panel { display: grid; }
+.practice-workspace.step-layout.guide-collapsed > .practice-guide { display: none; }
+.screen-mission:has(.step-layout[data-panel="guide"]) .page-head h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+.practice-workspace.step-layout[data-panel] .hint-actions button { padding: .6rem .8rem; }
+.home-guide .cl-art { width: min(100%, 12rem); }
+.practice-workspace .practice-guide {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "title" "art" "speech" "listen";
+  align-content: start;
+}
+.practice-workspace .guide-heading { display: contents; }
+.practice-workspace .clara-title-row { grid-area: title; }
+.practice-workspace .cl-art { grid-area: art; width: min(100%, 12rem); height: auto; justify-self: center; align-self: center; }
+.practice-workspace .guide-direction, .practice-workspace .guide-invitation,
+.practice-workspace .guide-feedback:not(:empty) { grid-area: speech; }
+.practice-workspace .hint-actions { grid-area: listen; }
+.practice-workspace .guide-feedback:not(:empty) { margin: 0; }
+.cl-art { overflow: visible; }
+.cl-avatar-body { transform-origin: 650px 1100px; }
+.cl-pose-badge { display: none; }
+.cl-art[data-pose="explain"] .cl-pose-explain,
+.cl-art[data-pose="review"] .cl-pose-review,
+.cl-art[data-pose="celebrate"] .cl-pose-celebrate { display: block; }
+.cl-art[data-pose="explain"] .cl-avatar-head { transform: rotate(-3deg); }
+.cl-art[data-pose="review"] .cl-avatar-head { transform: rotate(4deg) translateY(8px); }
+.cl-art[data-pose="celebrate"] .cl-avatar-head { transform: translateY(-10px) rotate(-1deg); }
+.cl-art[data-pose="explain"] .cl-avatar-body { transform: rotate(-1deg); }
+.cl-art[data-pose="review"] .cl-avatar-body { transform: rotate(1deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .cl-art:not(.still)[data-gesture="explain"] .cl-avatar-head { animation: clara-explica 1.4s ease-in-out; }
+  .cl-art:not(.still)[data-gesture="review"] .cl-avatar-head { animation: clara-revisa 1.4s ease-in-out; }
+  .cl-art:not(.still)[data-gesture="nod"] .cl-avatar-head { animation: clara-felicita 1.2s ease-in-out; }
+  .cl-art:not(.still)[data-gesture] .cl-pose-badge { animation: clara-indica .5s ease-out; }
+  .is-speaking .cl-art:not(.still) .cl-blink { animation: clara-parpadea 4s ease-in-out infinite; }
+}
+@keyframes clara-explica { 0%, 100% { transform: rotate(-3deg); } 45% { transform: rotate(2deg) translateY(-8px); } }
+@keyframes clara-revisa { 0%, 100% { transform: rotate(4deg) translateY(8px); } 50% { transform: rotate(0deg); } }
+@keyframes clara-felicita { 0%, 100% { transform: translateY(-10px); } 45% { transform: translateY(10px); } }
+@keyframes clara-indica { from { opacity: 0; } to { opacity: 1; } }
+@keyframes clara-parpadea { 0%, 44%, 49%, 100% { opacity: 0; } 46%, 47% { opacity: 1; } }
+@media (max-width: 1250px) {
+  .screen-mission:has(.step-layout[data-panel="guide"]) .page-head h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  /* Help stays beside the task in the document, instead of replacing it. */
+  .practice-workspace.step-layout { display: flex; flex-direction: column; align-items: stretch; }
+  .practice-workspace.step-layout[data-panel] > .practice-guide { display: grid; order: -1; flex: none; width: 100%; }
+  .practice-workspace.step-layout[data-panel] > .work-panel { display: grid; flex: none; width: 100%; }
+  .practice-workspace .practice-guide {
+    grid-template-columns: 110px minmax(0, 1fr);
+    grid-template-areas: "art title" "speech speech" "listen listen";
+    padding: .85rem 1rem; gap: .65rem;
+  }
+  .practice-workspace .cl-art { width: 110px; }
+  .practice-workspace .clara-title-row { align-self: center; }
+  .practice-workspace .clara-title-row h2 { font-size: 1.1rem; }
+  .practice-workspace .guide-toggle, .practice-workspace .clara-title-row .panel-jump { display: none; }
+  .practice-workspace .guide-direction, .practice-workspace .guide-feedback:not(:empty) { font-size: 1rem; padding: .75rem; }
+  .practice-workspace .hint-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .practice-workspace.step-layout[data-panel] .hint-actions button { padding: .6rem .8rem; }
+  .practice-workspace .guide-invitation { display: none; }
+  .practice-workspace .panel-jump { font-size: .8rem; }
+  .home-guide .cl-art { width: 125px; }
+}
+@media (prefers-reduced-motion: reduce) { .cl-art * { animation: none !important; } }
+.cl-art.still * { animation: none !important; }

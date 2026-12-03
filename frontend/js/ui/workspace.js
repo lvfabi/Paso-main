@@ -23,11 +23,14 @@
         term.append(el("span", "Copie este dato", "sheet-marker"));
       }
       row.append(term, el("dd", value));
-      row.append(Paso.clipboard.copy(session, value, label));
+      if (step.kind === "fields") {
+        if (session.level === 1 && key !== active) row.classList.add("sheet-inactive");
+        row.append(Paso.clipboard.copy(session, value, label));
+      }
       data.append(row);
     };
     fields.forEach(key => add(key, (session.scenario.fields ?? Paso.mission.fields)[key], session.scenario.profile[key]));
-    if (step.id === "verificacion") add("codigo", "Código de práctica", session.scenario.expected.codigo);
+    if (step.id === "verificacion") add("codigo", Paso.mission.fieldLabel(session.scenario, "codigo"), session.scenario.expected.codigo);
     sheet.append(header, data);
     return sheet;
   }
@@ -60,6 +63,7 @@
     titleRow.append(heading, hide, back);
     layout.classList.toggle("guide-collapsed", Boolean(session.guideCollapsed));
     layout.append(restore);
+    Paso.mobileClara.mount(layout, guide, work);
     return layout;
   }
 
