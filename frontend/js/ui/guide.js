@@ -204,7 +204,6 @@
     const text = el("p", content.direction, "guide-direction");
     const status = el("p", "", "audio-status");
     status.setAttribute("role", "status");
-    const source = el("small", "Orientación revisada", "hint-source");
     let tier = 0;
     let speaking = false;
     const next = button("Dame una pista", () => {
@@ -226,7 +225,7 @@
     }, "listen");
     const actions = el("div", "", "guide-actions hint-actions");
     actions.append(next, listen);
-    guide.append(text, actions, source, status);
+    guide.append(text, actions, status);
     return guide;
   }
 
